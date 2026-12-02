@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP | Delivery Portal</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f4f8;
+      color: #202536;
+    }
+    header {
+      background: #102b50;
+      color: white;
+      text-align: center;
+      padding: 22px;
+    }
+    .container {
+      max-width: 450px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0002;
+    }
+    h2 { text-align: center; }
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      background: #f2a900;
+      border: 0;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    #message {
+      text-align: center;
+      color: #1675ad;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DAMIC APP</h1>
+    <p>Delivery Personnel Portal</p>
+  </header>
+
+  <div class="container">
+    <h2>Delivery Personnel Login</h2>
+
+    <form id="deliveryForm">
+      <input type="email" placeholder="Email address" required>
+      <input type="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    document.getElementById("deliveryForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      document.getElementById("message").textContent =
+        "Delivery login screen ready. Secure login and assigned orders will be connected next.";
+    });
+  </script>
+</body>
+</html>
