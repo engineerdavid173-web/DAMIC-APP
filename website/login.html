@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP | Customer Account</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f4f8;
+      color: #202536;
+    }
+    header {
+      background: #102b50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 420px;
+      margin: 35px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0002;
+    }
+    h2 { text-align: center; }
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      background: #f2a900;
+      border: 0;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .switch {
+      text-align: center;
+      margin-top: 20px;
+    }
+    a { color: #1675ad; }
+    #message {
+      text-align: center;
+      color: #1675ad;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DAMIC APP</h1>
+    <p>Customer Account</p>
+  </header>
+
+  <div class="container">
+    <h2>Create Account</h2>
+
+    <form id="registerForm">
+      <input type="text" placeholder="Full name" required>
+      <input type="email" placeholder="Email address" required>
+      <input type="tel" placeholder="Phone number" required>
+      <input type="password" placeholder="Create password" required minlength="8">
+      <button type="submit">Create Account</button>
+    </form>
+
+    <div class="switch">
+      Already registered?
+      <a href="#" id="showLogin">Login here</a>
+    </div>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      document.getElementById("message").textContent =
+        "Registration page ready. Account creation will be connected to the secure backend next.";
+    });
+
+    document.getElementById("showLogin").addEventListener("click", function(e) {
+      e.preventDefault();
+      document.querySelector(".container h2").textContent = "Customer Login";
+      document.getElementById("registerForm").innerHTML = `
+        <input type="email" placeholder="Email address" required>
+        <input type="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+      `;
+      document.querySelector(".switch").innerHTML =
+        'New customer? <a href="#" onclick="location.reload()">Create account</a>';
+      document.getElementById("message").textContent =
+        "Login screen ready. Secure sign-in will be connected to the backend next.";
+    });
+  </script>
+</body>
+</html>
