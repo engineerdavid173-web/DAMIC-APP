@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP | Shopping Cart</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f4f8;
+      color: #202536;
+    }
+    header {
+      background: #102b50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 0;
+      border-bottom: 1px solid #ddd;
+    }
+    button {
+      background: #f2a900;
+      border: 0;
+      padding: 10px 15px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .total {
+      text-align: right;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 25px;
+    }
+    a { color: #1675ad; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DAMIC APP</h1>
+    <p>My Shopping Cart</p>
+  </header>
+
+  <div class="container">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <p class="total" id="total">Total: UGX 0</p>
+    <button onclick="checkout()">Proceed to Checkout</button>
+    <p><a href="home.html">Continue Shopping</a></p>
+  </div>
+
+  <script>
+    const products = [
+      { name: "Smartphone", price: 350000 },
+      { name: "Fashion Shoes", price: 85000 },
+      { name: "Laptop", price: 1200000 },
+      { name: "Home Products", price: 150000 }
+    ];
+
+    let cart = [];
+
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      container.innerHTML = "";
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        total += item.price * item.quantity;
+        container.innerHTML += `
+          <div class="cart-item">
+            <div>
+              <strong>${item.name}</strong><br>
+              UGX ${item.price.toLocaleString()} × ${item.quantity}
+            </div>
+            <button onclick="removeItem(${index})">Remove</button>
+          </div>`;
+      });
+
+      if (cart.length === 0) {
+        container.innerHTML = "<p>Your cart is empty.</p>";
+      }
+
+      document.getElementById("total").textContent =
+        "Total: UGX " + total.toLocaleString();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function checkout() {
+      alert("Checkout will be connected to customer accounts and payment services next.");
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>
