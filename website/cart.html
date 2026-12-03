@@ -105,12 +105,12 @@
   }
 
   function checkout() {
-    if (cart.length === 0) {
-      alert("Your cart is empty!");
-      return;
-    }
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
 
-    alert("Checkout will be connected to payments next.");
+  window.location.href = "checkout.html";
   }
 
   renderCart();
