@@ -250,7 +250,50 @@
         status.textContent = "Status: " + app.status;
 
         card.append(heading, details, status);
+        if (app.status === "approved") {
+          const activate = document.createElement("button");
+          activate.textContent = "Generate Activation Code";
 
+          activate.addEventListener("click", async () => {
+            if (!confirm("Generate an activation code for this seller?")) {
+              return;
+            }
+
+            activate.disabled = true;
+
+            try {
+              const response = await fetch(
+                API_URL + "/api/admin/seller-applications/" +
+                encodeURIComponent(app.id) + "/activation-code",
+                {
+                  method: "POST",
+                  headers: {
+                    Authorization: "Bearer " + adminToken
+                  }
+                }
+              );
+
+              const result = await response.json();
+
+              if (!response.ok) {
+                throw new Error(result.message || "Could not generate code.");
+              }
+
+              alert(
+                "SELLER ACTIVATION CODE\n\n" +
+                result.activation_code +
+                "\n\nExpires in 30 minutes. Share this code securely with the seller."
+              );
+
+            } catch (error) {
+              alert(error.message);
+            } finally {
+              activate.disabled = false;
+            }
+          });
+
+           card.appendChild(activate);
+        }
         if (app.status === "pending") {
           const approve = document.createElement("button");
           approve.textContent = "Approve";
