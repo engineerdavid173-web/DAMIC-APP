@@ -591,6 +591,321 @@ app.patch(
   }
 );
 
+// =====================================
+// SELLER ACCOUNT ACTIVATION AND LOGIN
+// =====================================
+
+// Create seller login token
+function createSellerToken(sellerId) {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    throw new Error("JWT_SECRET is not configured.");
+  }
+
+  const header = Buffer.from(
+    JSON.stringify({ alg: "HS256", typ: "JWT" })
+  ).toString("base64url");
+
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: String(sellerId),
+      role: "seller",
+      exp: Math.floor(Date.now() / 1000) + 86400
+    })
+  ).toString("base64url");
+
+  const unsigned = `${header}.${payload}`;
+
+  const signature = crypto
+    .createHmac("sha256", secret)
+    .update(unsigned)
+    .digest("base64url");
+
+  return `${unsigned}.${signature}`;
+}
+
+// Verify seller login token
+function authenticateSeller(req, res, next) {
+  try {
+    const secret = process.env.JWT_SECRET;
+    const auth = req.headers.authorization || "";
+    const parts = auth.split(" ");
+
+    if (!secret || parts.length !== 2 || parts[0] !== "Bearer") {
+      return res.status(401).json({
+        message: "Seller login required."
+      });
+    }
+
+    const tokenParts = parts[1].split(".");
+
+    if (tokenParts.length !== 3) {
+      throw new Error("Invalid token.");
+    }
+
+    const unsigned = `${tokenParts[0]}.${tokenParts[1]}`;
+
+    const expected = crypto
+      .createHmac("sha256", secret)
+      .update(unsigned)
+      .digest();
+
+    const received = Buffer.from(tokenParts[2], "base64url");
+
+    if (
+      expected.length !== received.length ||
+      !crypto.timingSafeEqual(expected, received)
+    ) {
+      throw new Error("Invalid signature.");
+    }
+
+    const payload = JSON.parse(
+      Buffer.from(tokenParts[1], "base64url").toString()
+    );
+
+    if (
+      payload.role !== "seller" ||
+      !payload.sub ||
+      !Number.isSafeInteger(payload.exp) ||
+      payload.exp <= Math.floor(Date.now() / 1000)
+    ) {
+      throw new Error("Invalid seller session.");
+    }
+
+    req.sellerId = payload.sub;
+    next();
+
+  } catch (error) {
+    return res.status(401).json({
+      message: "Seller session invalid or expired. Please log in again."
+    });
+  }
+}
+
+// ADMIN GENERATES SELLER ACTIVATION CODE
+app.post(
+  "/api/admin/seller-applications/:id/activation-code",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const id = req.params.id;
+
+      if (!/^[0-9]+$/.test(id)) {
+        return res.status(400).json({
+          message: "Invalid seller application ID."
+        });
+      }
+
+      const code = crypto.randomBytes(16).toString("hex").toUpperCase();
+
+      const codeHash = crypto
+        .createHash("sha256")
+        .update(code)
+        .digest("hex");
+
+      const result = await pool.query(
+        `UPDATE seller_applications
+         SET activation_code_hash = $1,
+             activation_expires_at = NOW() + INTERVAL '30 minutes'
+         WHERE id = $2
+           AND status = 'approved'
+         RETURNING id, business_name, email`,
+        [codeHash, id]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: "Approved seller application not found."
+        });
+      }
+
+      res.json({
+        message: "Seller activation code generated. Share it securely with the seller.",
+        activation_code: code,
+        expires_in_minutes: 30,
+        seller: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Activation code error:", error.message);
+
+      res.status(500).json({
+        message: "Could not generate activation code."
+      });
+    }
+  }
+);
+
+// SELLER ACTIVATES ACCOUNT AND CREATES PASSWORD
+app.post("/api/seller/activate", async (req, res) => {
+  try {
+    const { email, activation_code, password } = req.body;
+
+    if (
+      typeof email !== "string" ||
+      typeof activation_code !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !activation_code.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        message: "Please enter your email, activation code and password."
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters."
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const codeHash = crypto
+      .createHash("sha256")
+      .update(activation_code.trim().toUpperCase())
+      .digest("hex");
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const result = await pool.query(
+      `UPDATE seller_applications
+       SET password_hash = $1,
+           activation_code_hash = NULL,
+           activation_expires_at = NULL
+       WHERE email = $2
+         AND activation_code_hash = $3
+         AND activation_expires_at > NOW()
+         AND status = 'approved'
+         AND password_hash IS NULL
+       RETURNING id, business_name, email, status`,
+      [passwordHash, normalizedEmail, codeHash]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(400).json({
+        message: "Invalid, expired or already-used activation code, or seller is not approved."
+      });
+    }
+
+    res.json({
+      message: "Seller account activated successfully. You can now log in.",
+      seller: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Seller activation error:", error.message);
+
+    res.status(500).json({
+      message: "Seller account activation failed."
+    });
+  }
+});
+
+// SELLER LOGIN
+app.post("/api/seller/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        message: "Please enter your email and password."
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT id, business_name, contact_person, email,
+              phone, business_location, category, status,
+              password_hash
+       FROM seller_applications
+       WHERE email = $1 AND status = 'approved'`,
+      [email.trim().toLowerCase()]
+    );
+
+    if (
+      result.rows.length === 0 ||
+      !result.rows[0].password_hash
+    ) {
+      return res.status(401).json({
+        message: "Invalid seller email or password, or account not activated."
+      });
+    }
+
+    const seller = result.rows[0];
+
+    const validPassword = await bcrypt.compare(
+      password,
+      seller.password_hash
+    );
+
+    if (!validPassword) {
+      return res.status(401).json({
+        message: "Invalid seller email or password."
+      });
+    }
+
+    res.json({
+      message: "Seller login successful.",
+      token: createSellerToken(seller.id),
+      seller: {
+        id: seller.id,
+        business_name: seller.business_name,
+        contact_person: seller.contact_person,
+        email: seller.email,
+        phone: seller.phone,
+        business_location: seller.business_location,
+        category: seller.category
+      }
+    });
+
+  } catch (error) {
+    console.error("Seller login error:", error.message);
+
+    res.status(500).json({
+      message: "Seller login failed."
+    });
+  }
+});
+
+// GET LOGGED-IN SELLER PROFILE
+app.get("/api/seller/me", authenticateSeller, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, business_name, contact_person, email,
+              phone, business_location, category,
+              description, status, created_at
+       FROM seller_applications
+       WHERE id = $1 AND status = 'approved'
+         AND password_hash IS NOT NULL`,
+      [req.sellerId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Approved seller account not found."
+      });
+    }
+
+    res.json({
+      seller: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Seller profile error:", error.message);
+
+    res.status(500).json({
+      message: "Could not load seller profile."
+    });
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
