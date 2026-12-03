@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - Checkout</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    h1 { color: #087b45; text-align: center; }
+    label { display: block; margin-top: 15px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 20px;
+      background: #087b45;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    #summary { margin-top: 20px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>DAMIC APP Checkout</h1>
+
+  <h3>Order Summary</h3>
+  <div id="summary"></div>
+  <h3 id="total">Total: UGX 0</h3>
+
+  <form id="checkoutForm">
+    <label>Full Name</label>
+    <input id="name" required>
+
+    <label>Phone Number</label>
+    <input id="phone" type="tel" placeholder="07XXXXXXXX" required>
+
+    <label>Delivery Address</label>
+    <textarea id="address" required></textarea>
+
+    <label>Payment Method</label>
+    <select id="payment" required>
+      <option value="">Choose payment method</option>
+      <option>MTN Mobile Money</option>
+      <option>Airtel Money</option>
+      <option>Cash on Delivery</option>
+    </select>
+
+    <button type="submit">Place Order</button>
+  </form>
+  <p><a href="cart.html">Back to Cart</a></p>
+</div>
+
+<script>
+const cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+const summary = document.getElementById("summary");
+let total = 0;
+
+cart.forEach(item => {
+  total += item.price * item.quantity;
+  summary.innerHTML +=
+    `<p>${item.name} × ${item.quantity} - UGX ${(item.price * item.quantity).toLocaleString()}</p>`;
+});
+
+document.getElementById("total").textContent =
+  "Total: UGX " + total.toLocaleString();
+
+document.getElementById("checkoutForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  const order = {
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    address: document.getElementById("address").value,
+    payment: document.getElementById("payment").value,
+    items: cart,
+    total: total,
+    date: new Date().toISOString()
+  };
+
+  localStorage.setItem("damicLastOrder", JSON.stringify(order));
+
+  alert("Order details saved. Payment connection is the next step.");
+});
+</script>
+</body>
+</html>
