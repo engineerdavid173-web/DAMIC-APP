@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -44,6 +45,7 @@
       font-weight: bold;
       cursor: pointer;
     }
+    button:disabled { opacity: .6; }
     .switch {
       text-align: center;
       margin-top: 20px;
@@ -63,20 +65,22 @@
   </header>
 
   <div class="container">
-    <h2>Create Account</h2>
+    <h2 id="formTitle">Create Account</h2>
 
     <form id="registerForm">
-      <input type="text" id="full_name"
-        placeholder="Full name" required maxlength="150">
+      <div id="registrationFields">
+        <input type="text" id="full_name"
+          placeholder="Full name" required maxlength="150">
+
+        <input type="tel" id="phone"
+          placeholder="Phone number" required maxlength="30">
+      </div>
 
       <input type="email" id="email"
         placeholder="Email address" required maxlength="255">
 
-      <input type="tel" id="phone"
-        placeholder="Phone number" required maxlength="30">
-
       <input type="password" id="password"
-        placeholder="Create password" required minlength="8">
+        placeholder="Password" required minlength="8">
 
       <button type="submit" id="submitButton">
         Create Account
@@ -84,8 +88,8 @@
     </form>
 
     <div class="switch">
-      Already registered?
-      <a href="#" id="showLogin">Login here</a>
+      <span id="switchText">Already registered?</span>
+      <a href="#" id="switchLink">Login here</a>
     </div>
 
     <p id="message" role="status" aria-live="polite"></p>
@@ -98,24 +102,70 @@
     const form = document.getElementById("registerForm");
     const message = document.getElementById("message");
     const button = document.getElementById("submitButton");
+    const title = document.getElementById("formTitle");
+    const fields = document.getElementById("registrationFields");
+    const switchText = document.getElementById("switchText");
+    const switchLink = document.getElementById("switchLink");
+    const password = document.getElementById("password");
+
+    let mode = "register";
+
+    switchLink.addEventListener("click", function(e) {
+      e.preventDefault();
+
+      mode = mode === "register" ? "login" : "register";
+
+      fields.hidden = mode === "login";
+
+      document.getElementById("full_name").required =
+        mode === "register";
+
+      document.getElementById("phone").required =
+        mode === "register";
+
+      password.minLength = mode === "register" ? 8 : 1;
+
+      title.textContent =
+        mode === "register" ? "Create Account" : "Customer Login";
+
+      button.textContent =
+        mode === "register" ? "Create Account" : "Login";
+
+      switchText.textContent =
+        mode === "register" ? "Already registered?" : "New customer?";
+
+      switchLink.textContent =
+        mode === "register" ? "Login here" : "Create account";
+
+      message.textContent = "";
+      form.reset();
+    });
 
     form.addEventListener("submit", async function(e) {
       e.preventDefault();
 
+      const isRegister = mode === "register";
+
       const customer = {
-        full_name: document.getElementById("full_name").value.trim(),
         email: document.getElementById("email").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        password: document.getElementById("password").value
+        password: password.value
       };
 
+      if (isRegister) {
+        customer.full_name =
+          document.getElementById("full_name").value.trim();
+
+        customer.phone =
+          document.getElementById("phone").value.trim();
+      }
+
       button.disabled = true;
-      button.textContent = "Creating account...";
-      message.textContent = "Please wait...";
+      button.textContent = "Please wait...";
+      message.textContent = "Connecting to DAMIC APP...";
 
       try {
         const response = await fetch(
-          API_URL + "/api/register",
+          API_URL + (isRegister ? "/api/register" : "/api/login"),
           {
             method: "POST",
             headers: {
@@ -128,32 +178,57 @@
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            result.message || "Registration failed."
-          );
+          throw new Error(result.message || "Request failed.");
         }
 
-        message.textContent =
-          "Account created successfully! Welcome to DAMIC APP.";
+        if (isRegister) {
+          message.textContent =
+            "Account created! You can now log in.";
 
-        form.reset();
+          mode = "login";
+          fields.hidden = true;
+          document.getElementById("full_name").required = false;
+          document.getElementById("phone").required = false;
+          password.minLength = 1;
+          title.textContent = "Customer Login";
+          button.textContent = "Login";
+          switchText.textContent = "New customer?";
+          switchLink.textContent = "Create account";
+          form.reset();
+
+        } else {
+          if (!result.token || !result.customer) {
+            throw new Error("Invalid login response.");
+          }
+
+          sessionStorage.setItem(
+            "damic_customer_token", result.token
+          );
+
+          sessionStorage.setItem(
+            "damic_customer",
+            JSON.stringify(result.customer)
+          );
+
+          message.textContent =
+            "Login successful! Your account is ready.";
+
+          // Dashboard will be connected in the next step.
+        }
 
       } catch (error) {
         message.textContent =
-          error.message || "Could not connect. Please try again.";
+          error.message || "Connection failed. Please try again.";
       } finally {
         button.disabled = false;
-        button.textContent = "Create Account";
+
+        if (mode === "login") {
+          button.textContent = "Login";
+        } else {
+          button.textContent = "Create Account";
+        }
       }
     });
-
-    document.getElementById("showLogin")
-      .addEventListener("click", function(e) {
-        e.preventDefault();
-
-        message.textContent =
-          "Customer login is being prepared. Please use account registration for now.";
-      });
   </script>
 </body>
 </html>
