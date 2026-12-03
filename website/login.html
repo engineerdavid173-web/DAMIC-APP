@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,6 +42,7 @@
       border: 0;
       border-radius: 6px;
       font-weight: bold;
+      cursor: pointer;
     }
     .switch {
       text-align: center;
@@ -52,6 +52,7 @@
     #message {
       text-align: center;
       color: #1675ad;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
@@ -65,11 +66,21 @@
     <h2>Create Account</h2>
 
     <form id="registerForm">
-      <input type="text" placeholder="Full name" required>
-      <input type="email" placeholder="Email address" required>
-      <input type="tel" placeholder="Phone number" required>
-      <input type="password" placeholder="Create password" required minlength="8">
-      <button type="submit">Create Account</button>
+      <input type="text" id="full_name"
+        placeholder="Full name" required maxlength="150">
+
+      <input type="email" id="email"
+        placeholder="Email address" required maxlength="255">
+
+      <input type="tel" id="phone"
+        placeholder="Phone number" required maxlength="30">
+
+      <input type="password" id="password"
+        placeholder="Create password" required minlength="8">
+
+      <button type="submit" id="submitButton">
+        Create Account
+      </button>
     </form>
 
     <div class="switch">
@@ -77,29 +88,72 @@
       <a href="#" id="showLogin">Login here</a>
     </div>
 
-    <p id="message"></p>
+    <p id="message" role="status" aria-live="polite"></p>
   </div>
 
   <script>
-    document.getElementById("registerForm").addEventListener("submit", function(e) {
+    const API_URL =
+      "https://damic-app-backend-api.onrender.com";
+
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async function(e) {
       e.preventDefault();
-      document.getElementById("message").textContent =
-        "Registration page ready. Account creation will be connected to the secure backend next.";
+
+      const customer = {
+        full_name: document.getElementById("full_name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        password: document.getElementById("password").value
+      };
+
+      button.disabled = true;
+      button.textContent = "Creating account...";
+      message.textContent = "Please wait...";
+
+      try {
+        const response = await fetch(
+          API_URL + "/api/register",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(customer)
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || "Registration failed."
+          );
+        }
+
+        message.textContent =
+          "Account created successfully! Welcome to DAMIC APP.";
+
+        form.reset();
+
+      } catch (error) {
+        message.textContent =
+          error.message || "Could not connect. Please try again.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+      }
     });
 
-    document.getElementById("showLogin").addEventListener("click", function(e) {
-      e.preventDefault();
-      document.querySelector(".container h2").textContent = "Customer Login";
-      document.getElementById("registerForm").innerHTML = `
-        <input type="email" placeholder="Email address" required>
-        <input type="password" placeholder="Password" required>
-        <button type="submit">Login</button>
-      `;
-      document.querySelector(".switch").innerHTML =
-        'New customer? <a href="#" onclick="location.reload()">Create account</a>';
-      document.getElementById("message").textContent =
-        "Login screen ready. Secure sign-in will be connected to the backend next.";
-    });
+    document.getElementById("showLogin")
+      .addEventListener("click", function(e) {
+        e.preventDefault();
+
+        message.textContent =
+          "Customer login is being prepared. Please use account registration for now.";
+      });
   </script>
 </body>
 </html>
