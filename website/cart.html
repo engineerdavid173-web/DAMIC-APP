@@ -64,51 +64,57 @@
     <p><a href="home.html">Continue Shopping</a></p>
   </div>
 
-  <script>
-    const products = [
-      { name: "Smartphone", price: 350000 },
-      { name: "Fashion Shoes", price: 85000 },
-      { name: "Laptop", price: 1200000 },
-      { name: "Home Products", price: 150000 }
-    ];
+  
+<script>
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
 
-    let cart = [];
+  function saveCart() {
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+  }
 
-    function renderCart() {
-      const container = document.getElementById("cartItems");
-      container.innerHTML = "";
-      let total = 0;
+  function renderCart() {
+    const container = document.getElementById("cartItems");
+    container.innerHTML = "";
+    let total = 0;
 
-      cart.forEach((item, index) => {
-        total += item.price * item.quantity;
-        container.innerHTML += `
-          <div class="cart-item">
-            <div>
-              <strong>${item.name}</strong><br>
-              UGX ${item.price.toLocaleString()} × ${item.quantity}
-            </div>
-            <button onclick="removeItem(${index})">Remove</button>
-          </div>`;
-      });
+    cart.forEach((item, index) => {
+      total += item.price * item.quantity;
 
-      if (cart.length === 0) {
-        container.innerHTML = "<p>Your cart is empty.</p>";
-      }
+      container.innerHTML += `
+        <div class="cart-item">
+          <div>
+            <strong>${item.name}</strong><br>
+            UGX ${item.price.toLocaleString()} × ${item.quantity}
+          </div>
+          <button onclick="removeItem(${index})">Remove</button>
+        </div>`;
+    });
 
-      document.getElementById("total").textContent =
-        "Total: UGX " + total.toLocaleString();
+    if (cart.length === 0) {
+      container.innerHTML = "<p>Your cart is empty.</p>";
     }
 
-    function removeItem(index) {
-      cart.splice(index, 1);
-      renderCart();
-    }
+    document.getElementById("total").textContent =
+      "Total: UGX " + total.toLocaleString();
+  }
 
-    function checkout() {
-      alert("Checkout will be connected to customer accounts and payment services next.");
-    }
-
+  function removeItem(index) {
+    cart.splice(index, 1);
+    saveCart();
     renderCart();
-  </script>
+  }
+
+  function checkout() {
+    if (cart.length === 0) {
+      alert("Your cart is empty!");
+      return;
+    }
+
+    alert("Checkout will be connected to payments next.");
+  }
+
+  renderCart();
+</script>
+
 </body>
 </html>
