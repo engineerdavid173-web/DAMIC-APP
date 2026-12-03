@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP | Customer Dashboard</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f4f8;
+  color: #202536;
+}
+header {
+  background: #102b50;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+header h1 { margin: 0; }
+.container {
+  max-width: 650px;
+  margin: 25px auto;
+  padding: 15px;
+}
+.card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0002;
+}
+h2 { color: #102b50; }
+.info {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+button {
+  background: #f2a900;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.logout {
+  background: #c62828;
+  color: white;
+  width: 100%;
+}
+a { color: #1675ad; }
+#message { color: #c62828; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<p>Customer Dashboard</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2 id="welcome">Welcome!</h2>
+<p>Your customer account is ready.</p>
+<p id="message">Loading your account...</p>
+</div>
+
+<div class="card">
+<h2>My Account</h2>
+<div class="info"><strong>Full Name:</strong> <span id="name">Loading...</span></div>
+<div class="info"><strong>Email:</strong> <span id="email">Loading...</span></div>
+<div class="info"><strong>Phone:</strong> <span id="phone">Loading...</span></div>
+<div class="info"><strong>Account Created:</strong> <span id="created">Loading...</span></div>
+</div>
+
+<div class="card">
+<h2>Shopping</h2>
+<p>Continue shopping on DAMIC APP.</p>
+<a href="home.html">Go to Shopping Homepage</a>
+</div>
+
+<div class="card">
+<button class="logout" onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<script>
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadProfile() {
+  const token = sessionStorage.getItem("damic_customer_token");
+
+  if (!token) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  try {
+    const response = await fetch(API_URL + "/api/me", {
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Unable to load account.");
+    }
+
+    const customer = result.customer;
+
+    document.getElementById("welcome").textContent =
+      "Welcome, " + customer.full_name + "!";
+
+    document.getElementById("name").textContent =
+      customer.full_name || "";
+
+    document.getElementById("email").textContent =
+      customer.email || "";
+
+    document.getElementById("phone").textContent =
+      customer.phone || "";
+
+    document.getElementById("created").textContent =
+      customer.created_at
+        ? new Date(customer.created_at).toLocaleDateString()
+        : "Not available";
+
+    document.getElementById("message").textContent =
+      "Your account loaded successfully.";
+
+  } catch (error) {
+    document.getElementById("message").textContent =
+      error.message;
+
+    if (error.message.toLowerCase().includes("session") ||
+        error.message.toLowerCase().includes("log in")) {
+      sessionStorage.removeItem("damic_customer_token");
+      sessionStorage.removeItem("damic_customer");
+      setTimeout(() => {
+        window.location.replace("login.html");
+      }, 1500);
+    }
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem("damic_customer_token");
+  sessionStorage.removeItem("damic_customer");
+  window.location.replace("login.html");
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>
