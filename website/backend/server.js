@@ -302,6 +302,90 @@ app.get("/api/me", authenticate, async (req, res) => {
   }
 });
 
+// Seller application registration
+app.post("/api/seller/apply", async (req, res) => {
+  try {
+    const {
+      business_name,
+      contact_person,
+      email,
+      phone,
+      business_location,
+      category,
+      description
+    } = req.body;
+
+    const fields = [
+      business_name,
+      contact_person,
+      email,
+      phone,
+      business_location,
+      category,
+      description
+    ];
+
+    if (
+      fields.some(value =>
+        typeof value !== "string" || !value.trim()
+      )
+    ) {
+      return res.status(400).json({
+        message: "Please complete all seller application fields."
+      });
+    }
+
+    if (
+      business_name.length > 150 ||
+      contact_person.length > 150 ||
+      email.length > 255 ||
+      phone.length > 30 ||
+      business_location.length > 255 ||
+      category.length > 100 ||
+      description.length > 5000
+    ) {
+      return res.status(400).json({
+        message: "One or more fields are too long."
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO seller_applications
+       (business_name, contact_person, email, phone,
+        business_location, category, description)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING id, business_name, email, status, created_at`,
+      [
+        business_name.trim(),
+        contact_person.trim(),
+        email.trim().toLowerCase(),
+        phone.trim(),
+        business_location.trim(),
+        category.trim(),
+        description.trim()
+      ]
+    );
+
+    res.status(201).json({
+      message: "Seller application submitted successfully. Await administrator approval.",
+      application: result.rows[0]
+    });
+
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message: "This email already has a seller application."
+      });
+    }
+
+    console.error("Seller application error:", error.message);
+
+    res.status(500).json({
+      message: "Seller application failed. Please try again."
+    });
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
