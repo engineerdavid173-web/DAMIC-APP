@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - Seller Activation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+    .container {
+      max-width: 420px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+    }
+    h2 { text-align: center; }
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      box-sizing: border-box;
+    }
+    button {
+      background: #b8860b;
+      color: white;
+      border: none;
+      border-radius: 6px;
+    }
+    #message { text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Activate Seller Account</h2>
+    <form id="activationForm">
+      <input type="email" id="email" placeholder="Seller email" required>
+      <input type="text" id="code" placeholder="Activation code" required>
+      <input type="password" id="password" placeholder="Create password (8 characters minimum)" minlength="8" required>
+      <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+      <button type="submit">Activate Account</button>
+    </form>
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const API_URL = "https://damic-app-backend-api.onrender.com";
+
+    document.getElementById("activationForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const activation_code = document.getElementById("code").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const message = document.getElementById("message");
+
+      if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        return;
+      }
+
+      message.textContent = "Activating account...";
+
+      try {
+        const response = await fetch(API_URL + "/api/seller/activate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, activation_code, password })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Activation failed.");
+        }
+
+        message.textContent = "Account activated successfully! You can now log in.";
+        document.getElementById("activationForm").reset();
+
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
