@@ -386,6 +386,211 @@ app.post("/api/seller/apply", async (req, res) => {
   }
 });
 
+// ADMINISTRATOR TOKEN
+function createAdminToken() {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    throw new Error("JWT_SECRET is not configured.");
+  }
+
+  const header = Buffer.from(
+    JSON.stringify({ alg: "HS256", typ: "JWT" })
+  ).toString("base64url");
+
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: "admin",
+      role: "admin",
+      exp: Math.floor(Date.now() / 1000) + 86400
+    })
+  ).toString("base64url");
+
+  const unsigned = `${header}.${payload}`;
+
+  const signature = crypto
+    .createHmac("sha256", secret)
+    .update(unsigned)
+    .digest("base64url");
+
+  return `${unsigned}.${signature}`;
+}
+
+// VERIFY ADMINISTRATOR TOKEN
+function authenticateAdmin(req, res, next) {
+  try {
+    const secret = process.env.JWT_SECRET;
+    const auth = req.headers.authorization || "";
+    const parts = auth.split(" ");
+
+    if (!secret || parts.length !== 2 || parts[0] !== "Bearer") {
+      return res.status(401).json({ message: "Administrator login required." });
+    }
+
+    const tokenParts = parts[1].split(".");
+
+    if (tokenParts.length !== 3) {
+      throw new Error("Invalid token.");
+    }
+
+    const unsigned = `${tokenParts[0]}.${tokenParts[1]}`;
+
+    const expected = crypto
+      .createHmac("sha256", secret)
+      .update(unsigned)
+      .digest();
+
+    const received = Buffer.from(tokenParts[2], "base64url");
+
+    if (
+      expected.length !== received.length ||
+      !crypto.timingSafeEqual(expected, received)
+    ) {
+      throw new Error("Invalid signature.");
+    }
+
+    const payload = JSON.parse(
+      Buffer.from(tokenParts[1], "base64url").toString()
+    );
+
+    if (
+      payload.role !== "admin" ||
+      payload.sub !== "admin" ||
+      !Number.isSafeInteger(payload.exp) ||
+      payload.exp <= Math.floor(Date.now() / 1000)
+    ) {
+      throw new Error("Invalid administrator session.");
+    }
+
+    next();
+
+  } catch (error) {
+    return res.status(401).json({
+      message: "Administrator session invalid or expired. Please log in again."
+    });
+  }
+}
+
+// ADMINISTRATOR LOGIN
+app.post("/api/admin/login", (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const adminEmail = process.env.ADMIN_EMAIL || "";
+    const adminPassword = process.env.ADMIN_PASSWORD || "";
+
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !adminEmail ||
+      !adminPassword
+    ) {
+      return res.status(401).json({
+        message: "Invalid administrator email or password."
+      });
+    }
+
+    const suppliedEmail = email.trim().toLowerCase();
+    const configuredEmail = adminEmail.trim().toLowerCase();
+
+    const suppliedPassword = Buffer.from(password);
+    const configuredPassword = Buffer.from(adminPassword);
+
+    const validPassword =
+      suppliedPassword.length === configuredPassword.length &&
+      crypto.timingSafeEqual(suppliedPassword, configuredPassword);
+
+    if (suppliedEmail !== configuredEmail || !validPassword) {
+      return res.status(401).json({
+        message: "Invalid administrator email or password."
+      });
+    }
+
+    res.json({
+      message: "Administrator login successful.",
+      token: createAdminToken()
+    });
+
+  } catch (error) {
+    console.error("Admin login error:", error.message);
+
+    res.status(500).json({
+      message: "Administrator login failed."
+    });
+  }
+});
+
+// VIEW SELLER APPLICATIONS
+app.get(
+  "/api/admin/seller-applications",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        `SELECT id, business_name, contact_person, email,
+                phone, business_location, category,
+                description, status, created_at
+         FROM seller_applications
+         ORDER BY created_at DESC`
+      );
+
+      res.json({ applications: result.rows });
+
+    } catch (error) {
+      console.error("Admin applications error:", error.message);
+
+      res.status(500).json({
+        message: "Could not load seller applications."
+      });
+    }
+  }
+);
+
+// APPROVE OR REJECT SELLER APPLICATION
+app.patch(
+  "/api/admin/seller-applications/:id/status",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const id = req.params.id;
+      const { status } = req.body;
+
+      if (!/^[0-9]+$/.test(id) ||
+          !["approved", "rejected"].includes(status)) {
+        return res.status(400).json({
+          message: "Invalid application ID or status."
+        });
+      }
+
+      const result = await pool.query(
+        `UPDATE seller_applications
+         SET status = $1
+         WHERE id = $2
+         RETURNING id, business_name, email, status`,
+        [status, id]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: "Seller application not found."
+        });
+      }
+
+      res.json({
+        message: `Seller application ${status} successfully.`,
+        application: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Admin status update error:", error.message);
+
+      res.status(500).json({
+        message: "Could not update seller application."
+      });
+    }
+  }
+);
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
