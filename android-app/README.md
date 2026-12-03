@@ -1,1 +1,1 @@
-DAMIC APP Android application project.
+DAMIC APP Android application project. 
