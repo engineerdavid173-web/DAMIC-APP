@@ -127,37 +127,77 @@
     <p>Discover great products and exciting deals.</p>
   </div>
 
-  <section class="section" id="products">
-    <h2>Featured Products</h2>
-    <div class="products">
-      <div class="item">
-        <div class="product-icon">📱</div>
-        <h3>Smartphones</h3>
-        <p>Coming soon</p>
-      </div>
-      <div class="item">
-        <div class="product-icon">👟</div>
-        <h3>Fashion</h3>
-        <p>Coming soon</p>
-      </div>
-      <div class="item">
-        <div class="product-icon">💻</div>
-        <h3>Electronics</h3>
-        <p>Coming soon</p>
-      </div>
-      <div class="item">
-        <div class="product-icon">🪑</div>
-        <h3>Home products</h3>
-        <p>Coming soon</p>
-      </div>
-    </div>
-  </section>
+<section class="section" id="products">
+  <h2>Featured Products</h2>
+  <div class="products">
 
-  <footer id="account">
-    <h2>DAMIC APP</h2>
-    <p>Your trusted online marketplace.</p>
-    <p>Customer | Seller | Delivery</p>
-    <p>© 2026 DAMIC APP</p>
-  </footer>
+    <div class="item">
+      <div class="product-icon">📱</div>
+      <h3>Smartphone</h3>
+      <p>UGX 350,000</p>
+      <button onclick="addToCart('Smartphone',350000)">
+        Add to Cart
+      </button>
+    </div>
+
+    <div class="item">
+      <div class="product-icon">👟</div>
+      <h3>Fashion Shoes</h3>
+      <p>UGX 85,000</p>
+      <button onclick="addToCart('Fashion Shoes',85000)">
+        Add to Cart
+      </button>
+    </div>
+
+    <div class="item">
+      <div class="product-icon">💻</div>
+      <h3>Laptop</h3>
+      <p>UGX 1,200,000</p>
+      <button onclick="addToCart('Laptop',1200000)">
+        Add to Cart
+      </button>
+    </div>
+
+    <div class="item">
+      <div class="product-icon">🪑</div>
+      <h3>Home Products</h3>
+      <p>UGX 150,000</p>
+      <button onclick="addToCart('Home Products',150000)">
+        Add to Cart
+      </button>
+    </div>
+
+  </div>
+</section>
+
+
+
+<footer id="account">
+  <h2>DAMIC APP</h2>
+  <p>Your trusted online marketplace.</p>
+  <p>Customer | Seller | Delivery</p>
+  <p>© 2026 DAMIC APP</p>
+</footer>
+
+<script>
+function addToCart(name, price) {
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  let existing = cart.find(item => item.name === name);
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({name: name, price: price, quantity: 1});
+  }
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(name + " added to your cart!");
+}
+</script>
+
 </body>
 </html>
+
+
+
