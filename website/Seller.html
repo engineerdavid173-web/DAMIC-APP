@@ -43,6 +43,11 @@
       border: 0;
       border-radius: 6px;
       font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     #message {
       text-align: center;
@@ -61,13 +66,22 @@
     <p>Apply to sell your products on DAMIC APP.</p>
 
     <form id="sellerForm">
-      <input type="text" placeholder="Business or seller name" required>
-      <input type="text" placeholder="Contact person" required>
-      <input type="email" placeholder="Email address" required>
-      <input type="tel" placeholder="Phone number" required>
-      <input type="text" placeholder="Business location" required>
+      <input id="business_name" type="text"
+        placeholder="Business or seller name" required>
 
-      <select required>
+      <input id="contact_person" type="text"
+        placeholder="Contact person" required>
+
+      <input id="email" type="email"
+        placeholder="Email address" required>
+
+      <input id="phone" type="tel"
+        placeholder="Phone number" required>
+
+      <input id="business_location" type="text"
+        placeholder="Business location" required>
+
+      <select id="category" required>
         <option value="">Select business category</option>
         <option>Electronics</option>
         <option>Fashion</option>
@@ -77,19 +91,70 @@
         <option>Other</option>
       </select>
 
-      <textarea placeholder="Describe your business and products" rows="4" required></textarea>
+      <textarea id="description"
+        placeholder="Describe your business and products"
+        rows="4" required></textarea>
 
-      <button type="submit">Submit Seller Application</button>
+      <button id="submitButton" type="submit">
+        Submit Seller Application
+      </button>
     </form>
 
-    <p id="message"></p>
+    <p id="message" role="status"></p>
   </div>
 
   <script>
-    document.getElementById("sellerForm").addEventListener("submit", function(e) {
+    const API_URL = "https://damic-app-backend-api.onrender.com";
+
+    const form = document.getElementById("sellerForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async function(e) {
       e.preventDefault();
-      document.getElementById("message").textContent =
-        "Seller application form is ready. Secure submission and administrator approval will be connected next.";
+
+      message.textContent = "Submitting your application...";
+      button.disabled = true;
+
+      const application = {
+        business_name: document.getElementById("business_name").value.trim(),
+        contact_person: document.getElementById("contact_person").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        business_location: document.getElementById("business_location").value.trim(),
+        category: document.getElementById("category").value,
+        description: document.getElementById("description").value.trim()
+      };
+
+      try {
+        const response = await fetch(
+          API_URL + "/api/seller/apply",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(application)
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Application submission failed.");
+        }
+
+        message.textContent =
+          "Application submitted successfully! Please wait for administrator approval.";
+
+        form.reset();
+
+      } catch (error) {
+        message.textContent =
+          error.message || "Could not submit application. Please try again.";
+      } finally {
+        button.disabled = false;
+      }
     });
   </script>
 </body>
