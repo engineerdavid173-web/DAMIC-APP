@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - Watches</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #222;
+    }
+    header {
+      background: #087a43;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+    header a { color: white; text-decoration: none; }
+    .container { padding: 15px; max-width: 1100px; margin: auto; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+    .item {
+      background: white;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 7px #00000015;
+    }
+    .item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .item h3 { margin: 10px 0 5px; }
+    .price { color: #087a43; font-weight: bold; }
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #087a43;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #056333; }
+    .description { font-size: 13px; color: #555; min-height: 34px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>DAMIC APP - Watches</h2>
+  <a href="fashion.html">← Back to Fashion</a>
+</header>
+
+<div class="container">
+  <h2>Explore Watches</h2>
+
+  <div class="products">
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30" alt="Classic wristwatch">
+      <h3>Classic Watches</h3>
+      <p class="price">UGX 85,000</p>
+      <p class="description">Classic wristwatch for everyday wear.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="w1">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Silver</option>
+        <option>Gold</option><option>Brown</option>
+      </select>
+      <button onclick="addToCart('Classic Watch',85000,'w1')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d" alt="Luxury watch">
+      <h3>Luxury Watches</h3>
+      <p class="price">UGX 250,000</p>
+      <p class="description">Elegant watch for special occasions.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="w2">
+        <option value="">Choose Colour</option>
+        <option>Gold</option><option>Silver</option>
+        <option>Black</option>
+      </select>
+      <button onclick="addToCart('Luxury Watch',250000,'w2')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1" alt="Sports watch">
+      <h3>Sports Watches</h3>
+      <p class="price">UGX 120,000</p>
+      <p class="description">Sporty design for active everyday use.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="w3">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Blue</option>
+        <option>Red</option>
+      </select>
+      <button onclick="addToCart('Sports Watch',120000,'w3')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1579586337278-3befd40fd17a" alt="Smart watch">
+      <h3>Smart Watches</h3>
+      <p class="price">UGX 180,000</p>
+      <p class="description">Modern smartwatch with a digital display.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="w4">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Silver</option>
+        <option>Pink</option>
+      </select>
+      <button onclick="addToCart('Smart Watch',180000,'w4')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1434056886845-dac89ffe9b56" alt="Women's watch">
+      <h3>Women's Watches</h3>
+      <p class="price">UGX 95,000</p>
+      <p class="description">Stylish wristwatch for everyday outfits.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="w5">
+        <option value="">Choose Colour</option>
+        <option>Gold</option><option>Silver</option>
+        <option>Rose Gold</option>
+      </select>
+      <button onclick="addToCart('Womens Watch',95000,'w5')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49" alt="Men's watch">
+      <h3>Men's Watches</h3>
+      <p class="price">UGX 110,000</p>
+      <p class="description">Smart and stylish watch for men.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="w6">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Silver</option>
+        <option>Brown</option>
+      </select>
+      <button onclick="addToCart('Mens Watch',110000,'w6')">Add to Cart</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function addToCart(name, price, selectId) {
+  const choice = document.getElementById(selectId).value;
+
+  if (!choice) {
+    alert("Please choose a colour first.");
+    return;
+  }
+
+  let cart = JSON.parse(localStorage.getItem("damicCart")) || [];
+
+  cart.push({
+    name: name,
+    price: price,
+    size: choice,
+    quantity: 1
+  });
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(name + " added to cart successfully!");
+}
+</script>
+
+</body>
+</html>
