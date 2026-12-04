@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Televisions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a45;color:white;padding:20px;text-align:center}
+nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
+h2{text-align:center;color:#087a45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
+.item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
+.item img{width:100%;height:170px;object-fit:contain}
+.price{color:#087a45;font-weight:bold;font-size:18px}
+select,button{width:100%;padding:11px;margin-top:9px;border-radius:6px}
+select{border:1px solid #bbb}
+button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2 style="color:white">Television Collection</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="electronics-shop.html">Electronics</a>
+<a href="phones-shop.html">Mobile Phones</a>
+<a href="laptops-shop.html">Laptops</a>
+<a href="headphones-shop.html">Headphones</a>
+</nav>
+</header>
+
+<h2>Shop Televisions</h2>
+
+<div class="products">
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1593359677879-a4bb92f829d1" alt="Samsung television">
+<h3>Samsung Smart TVs</h3>
+<p>Smart television for entertainment and streaming.</p>
+<p class="price">UGX 1,500,000</p>
+<select id="samsung">
+<option value="">Choose Screen Size</option>
+<option>32 inch</option><option>43 inch</option><option>55 inch</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Samsung Smart TVs',1500000,'samsung')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1567690187548-f07b1d7bf5a9" alt="LG television">
+<h3>LG Smart TVs</h3>
+<p>Smart entertainment with clear picture quality.</p>
+<p class="price">UGX 1,650,000</p>
+<select id="lg">
+<option value="">Choose Screen Size</option>
+<option>32 inch</option><option>43 inch</option><option>55 inch</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('LG Smart TVs',1650000,'lg')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1571415060716-baff5f717c37" alt="Hisense television">
+<h3>Hisense TVs</h3>
+<p>Home television for everyday viewing.</p>
+<p class="price">UGX 950,000</p>
+<select id="hisense">
+<option value="">Choose Screen Size</option>
+<option>32 inch</option><option>43 inch</option><option>50 inch</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Hisense TVs',950000,'hisense')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1601944179066-29786cb9d32a" alt="TCL television">
+<h3>TCL Smart TVs</h3>
+<p>Smart TV for movies, shows and streaming.</p>
+<p class="price">UGX 1,100,000</p>
+<select id="tcl">
+<option value="">Choose Screen Size</option>
+<option>32 inch</option><option>43 inch</option><option>55 inch</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('TCL Smart TVs',1100000,'tcl')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1593784991095-a205069470b6" alt="Sony television">
+<h3>Sony TVs</h3>
+<p>Televisions for home entertainment.</p>
+<p class="price">UGX 2,200,000</p>
+<select id="sony">
+<option value="">Choose Screen Size</option>
+<option>43 inch</option><option>55 inch</option><option>65 inch</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Sony TVs',2200000,'sony')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1461151304267-38535e780c79" alt="Android television">
+<h3>Android TVs</h3>
+<p>Enjoy apps and online entertainment on your TV.</p>
+<p class="price">UGX 850,000</p>
+<select id="android">
+<option value="">Choose Screen Size</option>
+<option>32 inch</option><option>43 inch</option><option>50 inch</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Android TVs',850000,'android')">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price,selectId){
+  const option=document.getElementById(selectId).value;
+  if(!option){
+    alert("Please choose a screen size first.");
+    return;
+  }
+
+  let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
+  cart.push({
+    name:name,
+    price:price,
+    option:option,
+    quantity:1,
+    seller:"Sample Seller"
+  });
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
