@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - Bags</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #222;
+    }
+    header {
+      background: #087a43;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+    header a {
+      color: white;
+      text-decoration: none;
+    }
+    .container {
+      padding: 15px;
+      max-width: 1100px;
+      margin: auto;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+    .item {
+      background: white;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 7px #00000015;
+    }
+    .item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .item h3 { margin: 10px 0 5px; }
+    .price {
+      color: #087a43;
+      font-weight: bold;
+    }
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #087a43;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #056333; }
+    .description {
+      font-size: 13px;
+      color: #555;
+      min-height: 34px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>DAMIC APP - Bags</h2>
+  <a href="fashion.html">← Back to Fashion</a>
+</header>
+
+<div class="container">
+  <h2>Explore Bags</h2>
+
+  <div class="products">
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3" alt="Handbag">
+      <h3>Women's Handbags</h3>
+      <p class="price">UGX 75,000</p>
+      <p class="description">Stylish handbag for everyday use.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="bag1">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Brown</option>
+        <option>White</option><option>Pink</option>
+      </select>
+      <button onclick="addToCart('Women Handbag',75000,'bag1')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62" alt="Backpack">
+      <h3>Backpacks</h3>
+      <p class="price">UGX 65,000</p>
+      <p class="description">Comfortable backpack for daily activities.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="bag2">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Blue</option>
+        <option>Grey</option><option>Green</option>
+      </select>
+      <button onclick="addToCart('Backpack',65000,'bag2')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7" alt="Shoulder bag">
+      <h3>Shoulder Bags</h3>
+      <p class="price">UGX 55,000</p>
+      <p class="description">Modern shoulder bag for casual outings.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="bag3">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Brown</option>
+        <option>Beige</option><option>Pink</option>
+      </select>
+      <button onclick="addToCart('Shoulder Bag',55000,'bag3')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1565026057447-bc90a3dceb87" alt="Travel bag">
+      <h3>Travel Bags</h3>
+      <p class="price">UGX 120,000</p>
+      <p class="description">Spacious bag for travel and trips.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="bag4">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Navy Blue</option>
+        <option>Grey</option><option>Brown</option>
+      </select>
+      <button onclick="addToCart('Travel Bag',120000,'bag4')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1627123424574-724758594e93" alt="Wallet">
+      <h3>Wallets</h3>
+      <p class="price">UGX 30,000</p>
+      <p class="description">Compact wallet for keeping essentials.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="bag5">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Brown</option>
+        <option>Tan</option>
+      </select>
+      <button onclick="addToCart('Wallet',30000,'bag5')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1504274066651-8d31a536b11a" alt="School bag">
+      <h3>School Bags</h3>
+      <p class="price">UGX 50,000</p>
+      <p class="description">Practical bag for books and school items.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="bag6">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Blue</option>
+        <option>Red</option><option>Pink</option>
+      </select>
+      <button onclick="addToCart('School Bag',50000,'bag6')">Add to Cart</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function addToCart(name, price, selectId) {
+  const choice = document.getElementById(selectId).value;
+
+  if (!choice) {
+    alert("Please choose a colour first.");
+    return;
+  }
+
+  let cart = JSON.parse(localStorage.getItem("damicCart")) || [];
+
+  cart.push({
+    name: name,
+    price: price,
+    size: choice,
+    quantity: 1
+  });
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(name + " added to cart successfully!");
+}
+</script>
+
+</body>
+</html>
