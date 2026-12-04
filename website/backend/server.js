@@ -906,9 +906,266 @@ app.get("/api/seller/me", authenticateSeller, async (req, res) => {
   }
 });
 
+// =====================================
+// SELLER PRODUCT MANAGEMENT
+// =====================================
+
+// Create products table
+async function createProductsTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS products (
+      id BIGSERIAL PRIMARY KEY,
+      seller_id TEXT NOT NULL,
+      name VARCHAR(200) NOT NULL,
+      description TEXT NOT NULL,
+      category VARCHAR(100) NOT NULL,
+      subcategory VARCHAR(100),
+      price NUMERIC(14,2) NOT NULL CHECK (price > 0),
+      stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+      image_url TEXT,
+      status VARCHAR(20) NOT NULL DEFAULT 'active',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+}
+
+// GET SELLER'S PRODUCTS
+app.get(
+  "/api/seller/products",
+  authenticateSeller,
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        `SELECT * FROM products
+         WHERE seller_id = $1
+         ORDER BY created_at DESC`,
+        [req.sellerId]
+      );
+
+      res.json({ products: result.rows });
+
+    } catch (error) {
+      console.error("Seller products error:", error.message);
+      res.status(500).json({
+        message: "Could not load your products."
+      });
+    }
+  }
+);
+
+// ADD NEW PRODUCT
+app.post(
+  "/api/seller/products",
+  authenticateSeller,
+  async (req, res) => {
+    try {
+      const {
+        name,
+        description,
+        category,
+        subcategory,
+        price,
+        stock,
+        image_url
+      } = req.body;
+
+      const productPrice = Number(price);
+      const productStock = Number(stock);
+
+      if (
+        typeof name !== "string" ||
+        typeof description !== "string" ||
+        typeof category !== "string" ||
+        !name.trim() ||
+        !description.trim() ||
+        !category.trim() ||
+        !Number.isFinite(productPrice) ||
+        productPrice <= 0 ||
+        !Number.isSafeInteger(productStock) ||
+        productStock < 0
+      ) {
+        return res.status(400).json({
+          message: "Enter valid product details, price and stock."
+        });
+      }
+
+      if (
+        name.length > 200 ||
+        description.length > 5000 ||
+        category.length > 100
+      ) {
+        return res.status(400).json({
+          message: "Some product details are too long."
+        });
+      }
+
+      if (
+        image_url &&
+        (typeof image_url !== "string" ||
+         image_url.length > 2048 ||
+         !/^https?:\/\//i.test(image_url))
+      ) {
+        return res.status(400).json({
+          message: "Enter a valid product image URL."
+        });
+      }
+
+      const result = await pool.query(
+        `INSERT INTO products
+         (seller_id, name, description, category,
+          subcategory, price, stock, image_url)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+         RETURNING *`,
+        [
+          req.sellerId,
+          name.trim(),
+          description.trim(),
+          category.trim(),
+          typeof subcategory === "string"
+            ? subcategory.trim()
+            : null,
+          productPrice,
+          productStock,
+          image_url || null
+        ]
+      );
+
+      res.status(201).json({
+        message: "Product added successfully.",
+        product: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Add product error:", error.message);
+      res.status(500).json({
+        message: "Could not add product."
+      });
+    }
+  }
+);
+
+// EDIT SELLER PRODUCT
+app.patch(
+  "/api/seller/products/:id",
+  authenticateSeller,
+  async (req, res) => {
+    try {
+      const id = req.params.id;
+
+      if (!/^[0-9]+$/.test(id)) {
+        return res.status(400).json({
+          message: "Invalid product ID."
+        });
+      }
+
+      const {
+        name,
+        description,
+        category,
+        subcategory,
+        price,
+        stock,
+        image_url
+      } = req.body;
+
+      const result = await pool.query(
+        `UPDATE products
+         SET name = COALESCE($1, name),
+             description = COALESCE($2, description),
+             category = COALESCE($3, category),
+             subcategory = COALESCE($4, subcategory),
+             price = COALESCE($5, price),
+             stock = COALESCE($6, stock),
+             image_url = COALESCE($7, image_url),
+             updated_at = NOW()
+         WHERE id = $8 AND seller_id = $9
+         RETURNING *`,
+        [
+          name ?? null,
+          description ?? null,
+          category ?? null,
+          subcategory ?? null,
+          price ?? null,
+          stock ?? null,
+          image_url ?? null,
+          id,
+          req.sellerId
+        ]
+      );
+
+      if (!result.rows.length) {
+        return res.status(404).json({
+          message: "Product not found."
+        });
+      }
+
+      res.json({
+        message: "Product updated successfully.",
+        product: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Update product error:", error.message);
+      res.status(500).json({
+        message: "Could not update product."
+      });
+    }
+  }
+);
+
+// DELETE SELLER PRODUCT
+app.delete(
+  "/api/seller/products/:id",
+  authenticateSeller,
+  async (req, res) => {
+    try {
+      const id = req.params.id;
+
+      if (!/^[0-9]+$/.test(id)) {
+        return res.status(400).json({
+          message: "Invalid product ID."
+        });
+      }
+
+      const result = await pool.query(
+        `DELETE FROM products
+         WHERE id = $1 AND seller_id = $2
+         RETURNING id`,
+        [id, req.sellerId]
+      );
+
+      if (!result.rows.length) {
+        return res.status(404).json({
+          message: "Product not found."
+        });
+      }
+
+      res.json({
+        message: "Product deleted successfully."
+      });
+
+    } catch (error) {
+      console.error("Delete product error:", error.message);
+      res.status(500).json({
+        message: "Could not delete product."
+      });
+    }
+  }
+);
+
+
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(`DAMIC APP API running on port ${PORT}`);
-});
+createProductsTable()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`DAMIC APP API running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Database table initialization failed:", error);
+    process.exit(1);
+  });
+
 
