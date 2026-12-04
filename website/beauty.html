@@ -2,131 +2,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAMIC APP - Beauty</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      color: #202536;
-    }
-    header {
-      background: #102b50;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
-    nav { margin-top: 15px; }
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin: 10px;
-    }
-    h2 { text-align: center; margin: 25px 0; }
-    .products {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 15px;
-      padding: 20px;
-    }
-    .item {
-      background: white;
-      padding: 20px 12px;
-      text-align: center;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px #00000012;
-    }
-    .icon { font-size: 45px; }
-    .price { font-weight: bold; color: #1675ad; }
-    button {
-      background: #f2a900;
-      border: none;
-      padding: 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Beauty Collection</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a3d;color:white;padding:20px;text-align:center}
+nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
+main{padding:20px;text-align:center}
+.shop-card{max-width:500px;margin:25px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 2px 8px #ccc}
+.icon{font-size:75px}
+button{background:#087a3d;color:white;border:0;padding:14px 25px;border-radius:7px;font-size:16px;font-weight:bold}
+button a{color:white;text-decoration:none}
+</style>
 </head>
 <body>
 
 <header>
-  <h1>DAMIC APP</h1>
-  <h2>Beauty Collection</h2>
-  <nav>
-    <a href="home.html">Home</a>
-    <a href="fashion.html">Fashion</a>
-    <a href="electronics.html">Electronics</a>
-    <a href="login.html">Login</a>
-  </nav>
+<h1>DAMIC APP</h1>
+<h2>Beauty Collection</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="fashion.html">Fashion</a>
+<a href="electronics-shop.html">Electronics</a>
+</nav>
 </header>
 
-<h2>Shop Beauty Products</h2>
+<main>
+<h2>Discover Beauty Products</h2>
+<p>Explore beauty and personal care products available on DAMIC APP.</p>
 
-<div class="products">
-
-  <div class="item">
-    <div class="icon">💄</div>
-    <h3>Lipstick</h3>
-    <p class="price">UGX 25,000</p>
-    <button onclick="addToCart('Lipstick',25000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="icon">🧴</div>
-    <h3>Skin Care</h3>
-    <p class="price">UGX 45,000</p>
-    <button onclick="addToCart('Skin Care',45000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="icon">🌸</div>
-    <h3>Perfumes</h3>
-    <p class="price">UGX 60,000</p>
-    <button onclick="addToCart('Perfumes',60000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="icon">💅</div>
-    <h3>Nail Care</h3>
-    <p class="price">UGX 20,000</p>
-    <button onclick="addToCart('Nail Care',20000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="icon">🪮</div>
-    <h3>Hair Care</h3>
-    <p class="price">UGX 35,000</p>
-    <button onclick="addToCart('Hair Care',35000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="icon">🧼</div>
-    <h3>Body Care</h3>
-    <p class="price">UGX 30,000</p>
-    <button onclick="addToCart('Body Care',30000)">Add to Cart</button>
-  </div>
-
+<div class="shop-card">
+<div class="icon">💄</div>
+<h2>Beauty & Personal Care</h2>
+<p>Skincare, makeup, perfumes, hair care, beauty tools and body care.</p>
+<button><a href="beauty-shop.html">Shop Beauty Products</a></button>
 </div>
 
-<script>
-function addToCart(name, price) {
-  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
-  let existing = cart.find(item => item.name === name);
-
-  if (existing) {
-    existing.quantity++;
-  } else {
-    cart.push({name: name, price: price, quantity: 1});
-  }
-
-  localStorage.setItem("damicCart", JSON.stringify(cart));
-  alert(name + " added to your cart!");
-}
-</script>
-
+</main>
 </body>
 </html>
