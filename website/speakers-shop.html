@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Speakers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a45;color:white;padding:20px;text-align:center}
+nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
+h2{text-align:center;color:#087a45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
+.item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
+.item img{width:100%;height:170px;object-fit:contain}
+.price{color:#087a45;font-weight:bold;font-size:18px}
+select,button{width:100%;padding:11px;margin-top:9px;border-radius:6px}
+select{border:1px solid #bbb}
+button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2 style="color:white">Speaker Collection</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="electronics-shop.html">Electronics</a>
+<a href="phones-shop.html">Mobile Phones</a>
+<a href="laptops-shop.html">Laptops</a>
+<a href="headphones-shop.html">Headphones</a>
+<a href="televisions-shop.html">Televisions</a>
+<a href="cameras-shop.html">Cameras</a>
+</nav>
+</header>
+
+<h2>Shop Speakers</h2>
+
+<div class="products">
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1" alt="Bluetooth speaker">
+<h3>Bluetooth Speakers</h3>
+<p>Portable wireless speakers for music anywhere.</p>
+<p class="price">UGX 85,000</p>
+<select id="bluetooth">
+<option value="">Choose Colour</option>
+<option>Black</option><option>Blue</option><option>Red</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Bluetooth Speakers',85000,'bluetooth')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1545454675-3531b543be5d" alt="Home speakers">
+<h3>Home Speakers</h3>
+<p>Speakers for enjoying music at home.</p>
+<p class="price">UGX 250,000</p>
+<select id="home">
+<option value="">Choose Colour</option>
+<option>Black</option><option>White</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Home Speakers',250000,'home')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1589003077984-894e133dabab" alt="Portable speaker">
+<h3>Portable Speakers</h3>
+<p>Compact speakers for travel and outdoor use.</p>
+<p class="price">UGX 65,000</p>
+<select id="portable">
+<option value="">Choose Colour</option>
+<option>Black</option><option>Blue</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Portable Speakers',65000,'portable')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1593078166033-9c7f1f5f6c8b" alt="Party speaker">
+<h3>Party Speakers</h3>
+<p>Loud speakers for parties and gatherings.</p>
+<p class="price">UGX 350,000</p>
+<select id="party">
+<option value="">Choose Type</option>
+<option>Standard</option><option>With LED Lights</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Party Speakers',350000,'party')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b" alt="Computer speakers">
+<h3>Computer Speakers</h3>
+<p>Speakers for desktop computers and laptops.</p>
+<p class="price">UGX 95,000</p>
+<select id="computer">
+<option value="">Choose Colour</option>
+<option>Black</option><option>White</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Computer Speakers',95000,'computer')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1608156639585-b3a032ef9689" alt="Soundbar">
+<h3>Soundbars</h3>
+<p>Improve your television sound experience.</p>
+<p class="price">UGX 450,000</p>
+<select id="soundbar">
+<option value="">Choose Type</option>
+<option>2.1 Channel</option><option>5.1 Channel</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Soundbars',450000,'soundbar')">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price,selectId){
+  const option=document.getElementById(selectId).value;
+  if(!option){
+    alert("Please choose an option first.");
+    return;
+  }
+
+  let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
+  cart.push({
+    name:name,
+    price:price,
+    option:option,
+    quantity:1,
+    seller:"Sample Seller"
+  });
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
