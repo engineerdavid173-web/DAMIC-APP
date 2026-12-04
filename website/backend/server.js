@@ -1,3 +1,5 @@
+
+
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
@@ -9,13 +11,16 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "20kb" }));
 
-// Neon PostgreSQL connection
+// DATABASE CONNECTION
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
 
-// Authentication token helpers
+// =====================================
+// CUSTOMER AUTHENTICATION
+// =====================================
+
 function createToken(customerId) {
   const secret = process.env.JWT_SECRET;
 
@@ -100,14 +105,16 @@ function authenticate(req, res, next) {
   }
 }
 
-// Home route
+// =====================================
+// HOME AND HEALTH
+// =====================================
+
 app.get("/", (req, res) => {
   res.json({
     message: "DAMIC APP API is running successfully!"
   });
 });
 
-// Health check
 app.get("/api/health", (req, res) => {
   res.json({
     status: "OK",
@@ -115,7 +122,6 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Database health check
 app.get("/api/db-health", async (req, res) => {
   try {
     const result = await pool.query("SELECT NOW() AS database_time");
@@ -135,7 +141,10 @@ app.get("/api/db-health", async (req, res) => {
   }
 });
 
-// Customer registration
+// =====================================
+// CUSTOMER REGISTRATION
+// =====================================
+
 app.post("/api/register", async (req, res) => {
   try {
     const { full_name, email, phone, password } = req.body;
@@ -207,7 +216,10 @@ app.post("/api/register", async (req, res) => {
   }
 });
 
-// Customer login
+// =====================================
+// CUSTOMER LOGIN
+// =====================================
+
 app.post("/api/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -273,7 +285,10 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
-// Get logged-in customer profile
+// =====================================
+// CUSTOMER PROFILE
+// =====================================
+
 app.get("/api/me", authenticate, async (req, res) => {
   try {
     const result = await pool.query(
@@ -302,64 +317,88 @@ app.get("/api/me", authenticate, async (req, res) => {
   }
 });
 
-// Seller application registration
-app.post("/api/seller/apply", async (req, res) => {
+// =====================================
+// SELLER APPLICATION
+// CUSTOMER MUST BE LOGGED IN
+// =====================================
+
+app.post("/api/seller/apply", authenticate, async (req, res) => {
   try {
     const {
       business_name,
-      contact_person,
-      email,
-      phone,
       business_location,
       category,
       description
     } = req.body;
 
-    const fields = [
-      business_name,
-      contact_person,
-      email,
-      phone,
-      business_location,
-      category,
-      description
-    ];
-
     if (
-      fields.some(value =>
-        typeof value !== "string" || !value.trim()
-      )
+      typeof business_name !== "string" ||
+      typeof business_location !== "string" ||
+      typeof category !== "string" ||
+      typeof description !== "string" ||
+      !business_name.trim() ||
+      !business_location.trim() ||
+      !category.trim() ||
+      !description.trim()
     ) {
       return res.status(400).json({
-        message: "Please complete all seller application fields."
+        message: "Please complete all business application fields."
       });
     }
 
     if (
-      business_name.length > 150 ||
-      contact_person.length > 150 ||
-      email.length > 255 ||
-      phone.length > 30 ||
-      business_location.length > 255 ||
-      category.length > 100 ||
-      description.length > 5000
+      business_name.trim().length > 150 ||
+      business_location.trim().length > 255 ||
+      category.trim().length > 100 ||
+      description.trim().length > 5000
     ) {
       return res.status(400).json({
         message: "One or more fields are too long."
       });
     }
 
+    const customerResult = await pool.query(
+      `SELECT id, full_name, email, phone
+       FROM customers
+       WHERE id = $1`,
+      [req.customerId]
+    );
+
+    if (customerResult.rows.length === 0) {
+      return res.status(404).json({
+        message: "Customer account not found. Please log in again."
+      });
+    }
+
+    const customer = customerResult.rows[0];
+
+    const existing = await pool.query(
+      `SELECT id, status
+       FROM seller_applications
+       WHERE customer_id = $1 OR email = $2
+       LIMIT 1`,
+      [String(customer.id), customer.email]
+    );
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({
+        message: "You already have a seller application.",
+        application: existing.rows[0]
+      });
+    }
+
     const result = await pool.query(
       `INSERT INTO seller_applications
-       (business_name, contact_person, email, phone,
-        business_location, category, description)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       (customer_id, business_name, contact_person, email,
+        phone, business_location, category, description)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, business_name, email, status, created_at`,
       [
+        String(customer.id),
         business_name.trim(),
-        contact_person.trim(),
-        email.trim().toLowerCase(),
-        phone.trim(),
+        customer.full_name,
+        customer.email,
+        customer.phone,
         business_location.trim(),
         category.trim(),
         description.trim()
@@ -372,12 +411,6 @@ app.post("/api/seller/apply", async (req, res) => {
     });
 
   } catch (error) {
-    if (error.code === "23505") {
-      return res.status(409).json({
-        message: "This email already has a seller application."
-      });
-    }
-
     console.error("Seller application error:", error.message);
 
     res.status(500).json({
@@ -386,7 +419,10 @@ app.post("/api/seller/apply", async (req, res) => {
   }
 });
 
-// ADMINISTRATOR TOKEN
+// =====================================
+// ADMINISTRATOR AUTHENTICATION
+// =====================================
+
 function createAdminToken() {
   const secret = process.env.JWT_SECRET;
 
@@ -416,7 +452,6 @@ function createAdminToken() {
   return `${unsigned}.${signature}`;
 }
 
-// VERIFY ADMINISTRATOR TOKEN
 function authenticateAdmin(req, res, next) {
   try {
     const secret = process.env.JWT_SECRET;
@@ -424,7 +459,9 @@ function authenticateAdmin(req, res, next) {
     const parts = auth.split(" ");
 
     if (!secret || parts.length !== 2 || parts[0] !== "Bearer") {
-      return res.status(401).json({ message: "Administrator login required." });
+      return res.status(401).json({
+        message: "Administrator login required."
+      });
     }
 
     const tokenParts = parts[1].split(".");
@@ -471,7 +508,10 @@ function authenticateAdmin(req, res, next) {
   }
 }
 
+// =====================================
 // ADMINISTRATOR LOGIN
+// =====================================
+
 app.post("/api/admin/login", (req, res) => {
   try {
     const { email, password } = req.body;
@@ -520,7 +560,10 @@ app.post("/api/admin/login", (req, res) => {
   }
 });
 
-// VIEW SELLER APPLICATIONS
+// =====================================
+// ADMIN VIEW SELLER APPLICATIONS
+// =====================================
+
 app.get(
   "/api/admin/seller-applications",
   authenticateAdmin,
@@ -534,7 +577,9 @@ app.get(
          ORDER BY created_at DESC`
       );
 
-      res.json({ applications: result.rows });
+      res.json({
+        applications: result.rows
+      });
 
     } catch (error) {
       console.error("Admin applications error:", error.message);
@@ -546,7 +591,10 @@ app.get(
   }
 );
 
-// APPROVE OR REJECT SELLER APPLICATION
+// =====================================
+// ADMIN APPROVE OR REJECT APPLICATION
+// =====================================
+
 app.patch(
   "/api/admin/seller-applications/:id/status",
   authenticateAdmin,
@@ -555,8 +603,10 @@ app.patch(
       const id = req.params.id;
       const { status } = req.body;
 
-      if (!/^[0-9]+$/.test(id) ||
-          !["approved", "rejected"].includes(status)) {
+      if (
+        !/^[0-9]+$/.test(id) ||
+        !["approved", "rejected"].includes(status)
+      ) {
         return res.status(400).json({
           message: "Invalid application ID or status."
         });
@@ -592,10 +642,9 @@ app.patch(
 );
 
 // =====================================
-// SELLER ACCOUNT ACTIVATION AND LOGIN
+// SELLER TOKEN AND AUTHENTICATION
 // =====================================
 
-// Create seller login token
 function createSellerToken(sellerId) {
   const secret = process.env.JWT_SECRET;
 
@@ -625,7 +674,6 @@ function createSellerToken(sellerId) {
   return `${unsigned}.${signature}`;
 }
 
-// Verify seller login token
 function authenticateSeller(req, res, next) {
   try {
     const secret = process.env.JWT_SECRET;
@@ -683,7 +731,10 @@ function authenticateSeller(req, res, next) {
   }
 }
 
+// =====================================
 // ADMIN GENERATES SELLER ACTIVATION CODE
+// =====================================
+
 app.post(
   "/api/admin/seller-applications/:id/activation-code",
   authenticateAdmin,
@@ -737,7 +788,10 @@ app.post(
   }
 );
 
-// SELLER ACTIVATES ACCOUNT AND CREATES PASSWORD
+// =====================================
+// SELLER ACCOUNT ACTIVATION
+// =====================================
+
 app.post("/api/seller/activate", async (req, res) => {
   try {
     const { email, activation_code, password } = req.body;
@@ -804,7 +858,10 @@ app.post("/api/seller/activate", async (req, res) => {
   }
 });
 
+// =====================================
 // SELLER LOGIN
+// =====================================
+
 app.post("/api/seller/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -874,7 +931,10 @@ app.post("/api/seller/login", async (req, res) => {
   }
 });
 
-// GET LOGGED-IN SELLER PROFILE
+// =====================================
+// SELLER PROFILE
+// =====================================
+
 app.get("/api/seller/me", authenticateSeller, async (req, res) => {
   try {
     const result = await pool.query(
@@ -882,7 +942,8 @@ app.get("/api/seller/me", authenticateSeller, async (req, res) => {
               phone, business_location, category,
               description, status, created_at
        FROM seller_applications
-       WHERE id = $1 AND status = 'approved'
+       WHERE id = $1
+         AND status = 'approved'
          AND password_hash IS NOT NULL`,
       [req.sellerId]
     );
@@ -910,7 +971,6 @@ app.get("/api/seller/me", authenticateSeller, async (req, res) => {
 // SELLER PRODUCT MANAGEMENT
 // =====================================
 
-// Create products table
 async function createProductsTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS products (
@@ -930,7 +990,7 @@ async function createProductsTable() {
   `);
 }
 
-// GET SELLER'S PRODUCTS
+// GET SELLER PRODUCTS
 app.get(
   "/api/seller/products",
   authenticateSeller,
@@ -943,10 +1003,13 @@ app.get(
         [req.sellerId]
       );
 
-      res.json({ products: result.rows });
+      res.json({
+        products: result.rows
+      });
 
     } catch (error) {
       console.error("Seller products error:", error.message);
+
       res.status(500).json({
         message: "Could not load your products."
       });
@@ -954,7 +1017,7 @@ app.get(
   }
 );
 
-// ADD NEW PRODUCT
+// ADD PRODUCT
 app.post(
   "/api/seller/products",
   authenticateSeller,
@@ -1038,6 +1101,7 @@ app.post(
 
     } catch (error) {
       console.error("Add product error:", error.message);
+
       res.status(500).json({
         message: "Could not add product."
       });
@@ -1045,7 +1109,7 @@ app.post(
   }
 );
 
-// EDIT SELLER PRODUCT
+// EDIT PRODUCT
 app.patch(
   "/api/seller/products/:id",
   authenticateSeller,
@@ -1107,6 +1171,7 @@ app.patch(
 
     } catch (error) {
       console.error("Update product error:", error.message);
+
       res.status(500).json({
         message: "Could not update product."
       });
@@ -1114,7 +1179,7 @@ app.patch(
   }
 );
 
-// DELETE SELLER PRODUCT
+// DELETE PRODUCT
 app.delete(
   "/api/seller/products/:id",
   authenticateSeller,
@@ -1147,6 +1212,7 @@ app.delete(
 
     } catch (error) {
       console.error("Delete product error:", error.message);
+
       res.status(500).json({
         message: "Could not delete product."
       });
@@ -1154,18 +1220,31 @@ app.delete(
   }
 );
 
+// =====================================
+// DATABASE MIGRATION
+// =====================================
+
+async function addSellerCustomerLink() {
+  await pool.query(`
+    ALTER TABLE seller_applications
+    ADD COLUMN IF NOT EXISTS customer_id TEXT
+  `);
+}
+
+// =====================================
+// START SERVER
+// =====================================
 
 const PORT = process.env.PORT || 3000;
 
-createProductsTable()
+addSellerCustomerLink()
+  .then(() => createProductsTable())
   .then(() => {
     app.listen(PORT, () => {
       console.log(`DAMIC APP API running on port ${PORT}`);
     });
   })
   .catch((error) => {
-    console.error("Database table initialization failed:", error);
+    console.error("Database initialization failed:", error);
     process.exit(1);
   });
-
-
