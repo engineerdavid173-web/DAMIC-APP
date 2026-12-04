@@ -256,15 +256,25 @@
           throw new Error("Invalid login response.");
         }
 
-        sessionStorage.setItem(
-          "damic_customer_token",
-          result.token
-        );
+      localStorage.setItem(
+  "damic_customer_token",
+  result.token
+);
 
-        sessionStorage.setItem(
-          "damic_customer",
-          JSON.stringify(result.customer)
-        );
+localStorage.setItem(
+  "damic_customer",
+  JSON.stringify(result.customer)
+);
+
+sessionStorage.setItem(
+  "damic_customer_token",
+  result.token
+);
+
+sessionStorage.setItem(
+  "damic_customer",
+  JSON.stringify(result.customer)
+);
 
         message.style.color = "green";
         message.textContent =
