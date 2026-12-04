@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Rental Houses</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+h2{text-align:center}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Rental Houses</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="houses.html">House Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<h2>Available Rental House Examples</h2>
+
+<div class="note">
+These are demonstration rental listings and sample monthly rents, not verified available properties. Confirm availability, landlord authority, tenancy terms, deposit and all charges before paying.
+</div>
+
+<div class="container">
+
+<div class="item">
+<div class="photo">🏠</div>
+<h3>Two-Bedroom House - Kampala</h3>
+<p>Location: Kampala</p>
+<p>Bedrooms: 2 | Bathrooms: 1</p>
+<p>Monthly rent</p>
+<p class="price">UGX 800,000</p>
+<p>Landlord: Sample Seller</p>
+<button onclick="addCart('Two-Bedroom Rental - Kampala',800000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏡</div>
+<h3>Three-Bedroom House - Wakiso</h3>
+<p>Location: Wakiso</p>
+<p>Bedrooms: 3 | Bathrooms: 2</p>
+<p>Monthly rent</p>
+<p class="price">UGX 650,000</p>
+<p>Landlord: Sample Seller</p>
+<button onclick="addCart('Three-Bedroom Rental - Wakiso',650000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏘️</div>
+<h3>One-Bedroom House - Mbarara</h3>
+<p>Location: Mbarara</p>
+<p>Bedrooms: 1 | Bathrooms: 1</p>
+<p>Monthly rent</p>
+<p class="price">UGX 350,000</p>
+<p>Landlord: Sample Seller</p>
+<button onclick="addCart('One-Bedroom Rental - Mbarara',350000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏠</div>
+<h3>Two-Bedroom House - Entebbe</h3>
+<p>Location: Entebbe</p>
+<p>Bedrooms: 2 | Bathrooms: 2</p>
+<p>Monthly rent</p>
+<p class="price">UGX 900,000</p>
+<p>Landlord: Sample Seller</p>
+<button onclick="addCart('Two-Bedroom Rental - Entebbe',900000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏡</div>
+<h3>Three-Bedroom House - Jinja</h3>
+<p>Location: Jinja</p>
+<p>Bedrooms: 3 | Bathrooms: 2</p>
+<p>Monthly rent</p>
+<p class="price">UGX 550,000</p>
+<p>Landlord: Sample Seller</p>
+<button onclick="addCart('Three-Bedroom Rental - Jinja',550000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏘️</div>
+<h3>Two-Bedroom House - Mukono</h3>
+<p>Location: Mukono</p>
+<p>Bedrooms: 2 | Bathrooms: 1</p>
+<p>Monthly rent</p>
+<p class="price">UGX 450,000</p>
+<p>Landlord: Sample Seller</p>
+<button onclick="addCart('Two-Bedroom Rental - Mukono',450000)">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price){
+let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
+cart.push({
+name:name,
+price:price,
+option:"Monthly rental",
+quantity:1,
+seller:"Sample Seller"
+});
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
