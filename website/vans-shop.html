@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Vans</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a3c;color:white;text-align:center;padding:20px}
+nav a{color:white;margin:8px;text-decoration:none}
+h2{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;padding:15px}
+.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
+.item img{width:100%;height:170px;object-fit:cover;border-radius:8px}
+.price{color:#087a3c;font-weight:bold}
+select,button{width:100%;padding:11px;margin-top:8px;border-radius:6px}
+button{background:#087a3c;color:white;border:0;font-weight:bold;cursor:pointer}
+.note{text-align:center;color:#555;padding:0 12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Vans</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="cars.html">Cars</a>
+</nav>
+</header>
+
+<h2>Browse Van Listings</h2>
+<p class="note">Sample vehicle listings and prices for demonstration only.</p>
+
+<div class="grid">
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=700&q=80" alt="Toyota Hiace">
+<h3>Toyota Hiace</h3>
+<p>Passenger and commercial van for transport.</p>
+<p class="price">UGX 95,000,000</p>
+<select id="p1"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
+<button onclick="addCart('Toyota Hiace',95000000,'p1')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=700&q=80" alt="Nissan Caravan">
+<h3>Nissan Caravan</h3>
+<p>Spacious van for passenger and business transport.</p>
+<p class="price">UGX 78,000,000</p>
+<select id="p2"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
+<button onclick="addCart('Nissan Caravan',78000000,'p2')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=700&q=80" alt="Toyota Noah">
+<h3>Toyota Noah</h3>
+<p>Family van with flexible passenger seating.</p>
+<p class="price">UGX 48,000,000</p>
+<select id="p3"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
+<button onclick="addCart('Toyota Noah',48000000,'p3')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=700&q=80" alt="Honda Stepwgn">
+<h3>Honda Stepwgn</h3>
+<p>Comfortable family van with spacious seating.</p>
+<p class="price">UGX 52,000,000</p>
+<select id="p4"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
+<button onclick="addCart('Honda Stepwgn',52000000,'p4')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&fit=crop&w=700&q=80" alt="Volkswagen Transporter">
+<h3>Volkswagen Transporter</h3>
+<p>Practical van for cargo and passenger transport.</p>
+<p class="price">UGX 88,000,000</p>
+<select id="p5"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
+<button onclick="addCart('Volkswagen Transporter',88000000,'p5')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1551830820-330a71b99659?auto=format&fit=crop&w=700&q=80" alt="Mercedes-Benz Sprinter">
+<h3>Mercedes-Benz Sprinter</h3>
+<p>Large van for commercial and passenger use.</p>
+<p class="price">UGX 135,000,000</p>
+<select id="p6"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
+<button onclick="addCart('Mercedes-Benz Sprinter',135000000,'p6')">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price,selectId){
+const option=document.getElementById(selectId).value;
+if(!option){alert("Please choose a condition first.");return;}
+let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
+cart.push({
+name:name,
+price:price,
+option:option,
+quantity:1,
+seller:"Sample Seller"
+});
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
