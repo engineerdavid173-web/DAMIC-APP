@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Cameras</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a45;color:white;padding:20px;text-align:center}
+nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
+h2{text-align:center;color:#087a45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
+.item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
+.item img{width:100%;height:170px;object-fit:contain}
+.price{color:#087a45;font-weight:bold;font-size:18px}
+select,button{width:100%;padding:11px;margin-top:9px;border-radius:6px}
+select{border:1px solid #bbb}
+button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2 style="color:white">Camera Collection</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="electronics-shop.html">Electronics</a>
+<a href="phones-shop.html">Mobile Phones</a>
+<a href="laptops-shop.html">Laptops</a>
+<a href="headphones-shop.html">Headphones</a>
+<a href="televisions-shop.html">Televisions</a>
+</nav>
+</header>
+
+<h2>Shop Cameras</h2>
+
+<div class="products">
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32" alt="Canon camera">
+<h3>Canon Cameras</h3>
+<p>Digital cameras for photography and video.</p>
+<p class="price">UGX 2,500,000</p>
+<select id="canon">
+<option value="">Choose Type</option>
+<option>Beginner</option><option>Professional</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Canon Cameras',2500000,'canon')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1510127034890-1e5892e1e2f4" alt="Nikon camera">
+<h3>Nikon Cameras</h3>
+<p>Digital cameras for everyday and professional photography.</p>
+<p class="price">UGX 2,300,000</p>
+<select id="nikon">
+<option value="">Choose Type</option>
+<option>Beginner</option><option>Professional</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Nikon Cameras',2300000,'nikon')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1516724562728-afc824a36e84" alt="Sony camera">
+<h3>Sony Cameras</h3>
+<p>Digital cameras for photos and video recording.</p>
+<p class="price">UGX 3,000,000</p>
+<select id="sony">
+<option value="">Choose Type</option>
+<option>Compact</option><option>Mirrorless</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Sony Cameras',3000000,'sony')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd" alt="DSLR camera">
+<h3>DSLR Cameras</h3>
+<p>Digital single-lens reflex cameras for photography.</p>
+<p class="price">UGX 1,800,000</p>
+<select id="dslr">
+<option value="">Choose Type</option>
+<option>Entry Level</option><option>Advanced</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('DSLR Cameras',1800000,'dslr')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4" alt="Action camera">
+<h3>Action Cameras</h3>
+<p>Compact cameras for recording outdoor activities.</p>
+<p class="price">UGX 650,000</p>
+<select id="action">
+<option value="">Choose Type</option>
+<option>Standard</option><option>4K</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Action Cameras',650000,'action')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1502982720700-bfff97f2ecac" alt="Digital camera">
+<h3>Compact Digital Cameras</h3>
+<p>Portable cameras for everyday photography.</p>
+<p class="price">UGX 550,000</p>
+<select id="compact">
+<option value="">Choose Type</option>
+<option>Basic</option><option>Advanced</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Compact Digital Cameras',550000,'compact')">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price,selectId){
+  const option=document.getElementById(selectId).value;
+  if(!option){
+    alert("Please choose a camera type first.");
+    return;
+  }
+
+  let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
+  cart.push({
+    name:name,
+    price:price,
+    option:option,
+    quantity:1,
+    seller:"Sample Seller"
+  });
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
