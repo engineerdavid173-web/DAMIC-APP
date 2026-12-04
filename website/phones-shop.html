@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - Mobile Phones</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #222;
+    }
+    header {
+      background: #087a43;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+    header a { color: white; text-decoration: none; }
+    .container { padding: 15px; max-width: 1100px; margin: auto; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+    .item {
+      background: white;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 7px #00000015;
+    }
+    .item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .item h3 { margin: 10px 0 5px; }
+    .price { color: #087a43; font-weight: bold; }
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #087a43;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .description { font-size: 13px; color: #555; min-height: 34px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>DAMIC APP - Mobile Phones</h2>
+  <a href="electronics-shop.html">← Back to Electronics</a>
+</header>
+
+<div class="container">
+  <h2>Explore Mobile Phones</h2>
+
+  <div class="products">
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9" alt="Smartphone">
+      <h3>Samsung Smartphones</h3>
+      <p class="price">UGX 650,000</p>
+      <p class="description">Modern smartphone for everyday communication.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="p1">
+        <option value="">Choose Storage</option>
+        <option>64GB</option><option>128GB</option><option>256GB</option>
+      </select>
+      <button onclick="addToCart('Samsung Smartphone',650000,'p1')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1592899677977-9c10ca588bbd" alt="iPhone">
+      <h3>Apple iPhones</h3>
+      <p class="price">UGX 1,500,000</p>
+      <p class="description">Apple smartphone with modern features.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="p2">
+        <option value="">Choose Storage</option>
+        <option>64GB</option><option>128GB</option><option>256GB</option>
+      </select>
+      <button onclick="addToCart('Apple iPhone',1500000,'p2')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1598327105666-5b89351aff97" alt="Xiaomi phone">
+      <h3>Xiaomi Phones</h3>
+      <p class="price">UGX 550,000</p>
+      <p class="description">Smartphone with useful everyday features.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="p3">
+        <option value="">Choose Storage</option>
+        <option>64GB</option><option>128GB</option><option>256GB</option>
+      </select>
+      <button onclick="addToCart('Xiaomi Phone',550000,'p3')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1605236453806-6ff36851218e" alt="Tecno phone">
+      <h3>Tecno Phones</h3>
+      <p class="price">UGX 380,000</p>
+      <p class="description">Affordable smartphone for daily use.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="p4">
+        <option value="">Choose Storage</option>
+        <option>64GB</option><option>128GB</option><option>256GB</option>
+      </select>
+      <button onclick="addToCart('Tecno Phone',380000,'p4')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1601944179066-29786cb9d32a" alt="Infinix phone">
+      <h3>Infinix Phones</h3>
+      <p class="price">UGX 420,000</p>
+      <p class="description">Smartphone designed for daily activities.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="p5">
+        <option value="">Choose Storage</option>
+        <option>64GB</option><option>128GB</option><option>256GB</option>
+      </select>
+      <button onclick="addToCart('Infinix Phone',420000,'p5')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1598327105666-5b89351aff97" alt="Google Pixel phone">
+      <h3>Google Pixel Phones</h3>
+      <p class="price">UGX 900,000</p>
+      <p class="description">Smartphone with a clean Android experience.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="p6">
+        <option value="">Choose Storage</option>
+        <option>128GB</option><option>256GB</option>
+      </select>
+      <button onclick="addToCart('Google Pixel Phone',900000,'p6')">Add to Cart</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function addToCart(name, price, selectId) {
+  const choice = document.getElementById(selectId).value;
+
+  if (!choice) {
+    alert("Please choose phone storage first.");
+    return;
+  }
+
+  let cart = JSON.parse(localStorage.getItem("damicCart")) || [];
+
+  cart.push({
+    name: name,
+    price: price,
+    size: choice,
+    quantity: 1
+  });
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(name + " added to cart successfully!");
+}
+</script>
+
+</body>
+</html>
