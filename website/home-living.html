@@ -1,132 +1,82 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAMIC APP - Home & Living</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      color: #202536;
-    }
-    header {
-      background: #102b50;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
-    nav { margin-top: 15px; }
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin: 10px;
-    }
-    h2 { text-align: center; margin: 25px 0; }
-    .products {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 15px;
-      padding: 20px;
-    }
-    .item {
-      background: white;
-      padding: 20px 12px;
-      text-align: center;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px #00000012;
-    }
-    .icon { font-size: 45px; }
-    .price { font-weight: bold; color: #1675ad; }
-    button {
-      background: #f2a900;
-      border: none;
-      padding: 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Home & Living</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a45;color:white;padding:22px;text-align:center}
+nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
+h2{text-align:center;color:#087a45;margin-top:25px}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:18px}
+.category{background:white;padding:22px 15px;text-align:center;border-radius:12px;box-shadow:0 2px 8px #ccc;text-decoration:none;color:#222;transition:.2s}
+.category:hover{transform:translateY(-4px);box-shadow:0 5px 14px #aaa}
+.icon{font-size:55px}
+.category h3{color:#087a45}
+.category p{color:#555}
+footer{text-align:center;padding:20px;background:#087a45;color:white;margin-top:20px}
+</style>
 </head>
 <body>
 
 <header>
-  <h1>DAMIC APP</h1>
-  <h2>Home & Living Collection</h2>
-  <nav>
-    <a href="home.html">Home</a>
-    <a href="electronics.html">Electronics</a>
-    <a href="fashion.html">Fashion</a>
-    <a href="login.html">Login</a>
-  </nav>
+<h1>DAMIC APP</h1>
+<h2 style="color:white">Home & Living Collection</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="fashion.html">Fashion</a>
+<a href="electronics-shop.html">Electronics</a>
+</nav>
 </header>
 
 <h2>Shop Home & Living</h2>
+<p style="text-align:center">Choose a category below.</p>
 
-<div class="products">
+<div class="categories">
 
-  <div class="item">
-    <div class="icon">🛋️</div>
-    <h3>Sofas</h3>
-    <p class="price">UGX 850,000</p>
-    <button onclick="addToCart('Sofas',850000)">Add to Cart</button>
-  </div>
+<a class="category" href="furniture-shop.html">
+<div class="icon">🛋️</div>
+<h3>Furniture</h3>
+<p>Sofas, beds, tables, chairs and cabinets.</p>
+</a>
 
-  <div class="item">
-    <div class="icon">🪑</div>
-    <h3>Chairs</h3>
-    <p class="price">UGX 150,000</p>
-    <button onclick="addToCart('Chairs',150000)">Add to Cart</button>
-  </div>
+<a class="category" href="kitchen-shop.html">
+<div class="icon">🍽️</div>
+<h3>Kitchen & Dining</h3>
+<p>Cookware, utensils, plates and dining items.</p>
+</a>
 
-  <div class="item">
-    <div class="icon">🛏️</div>
-    <h3>Beds</h3>
-    <p class="price">UGX 650,000</p>
-    <button onclick="addToCart('Beds',650000)">Add to Cart</button>
-  </div>
+<a class="category" href="bedding-shop.html">
+<div class="icon">🛏️</div>
+<h3>Bedding</h3>
+<p>Bedsheets, blankets, pillows and duvets.</p>
+</a>
 
-  <div class="item">
-    <div class="icon">🪞</div>
-    <h3>Mirrors</h3>
-    <p class="price">UGX 90,000</p>
-    <button onclick="addToCart('Mirrors',90000)">Add to Cart</button>
-  </div>
+<a class="category" href="home-decor-shop.html">
+<div class="icon">🖼️</div>
+<h3>Home Decor</h3>
+<p>Wall art, decorations, rugs and ornaments.</p>
+</a>
 
-  <div class="item">
-    <div class="icon">🍽️</div>
-    <h3>Kitchenware</h3>
-    <p class="price">UGX 75,000</p>
-    <button onclick="addToCart('Kitchenware',75000)">Add to Cart</button>
-  </div>
+<a class="category" href="lighting-shop.html">
+<div class="icon">💡</div>
+<h3>Lighting</h3>
+<p>Bulbs, lamps, chandeliers and light fittings.</p>
+</a>
 
-  <div class="item">
-    <div class="icon">💡</div>
-    <h3>Lighting</h3>
-    <p class="price">UGX 55,000</p>
-    <button onclick="addToCart('Lighting',55000)">Add to Cart</button>
-  </div>
+<a class="category" href="storage-shop.html">
+<div class="icon">🗄️</div>
+<h3>Storage & Organization</h3>
+<p>Shelves, storage boxes and organizers.</p>
+</a>
 
 </div>
 
-<script>
-function addToCart(name, price) {
-  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
-  let existing = cart.find(item => item.name === name);
-
-  if (existing) {
-    existing.quantity++;
-  } else {
-    cart.push({name: name, price: price, quantity: 1});
-  }
-
-  localStorage.setItem("damicCart", JSON.stringify(cart));
-  alert(name + " added to your cart!");
-}
-</script>
+<footer>
+<p>© 2026 DAMIC APP. All rights reserved.</p>
+</footer>
 
 </body>
 </html>
