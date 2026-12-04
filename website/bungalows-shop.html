@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Bungalows</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+h2{text-align:center}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Bungalows</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="houses.html">House Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<h2>Bungalows Listings</h2>
+
+<div class="note">
+These are demonstration listings and estimated prices, not verified properties for sale. Verify ownership, title, building condition, boundaries, approvals and seller authority independently.
+</div>
+
+<div class="container">
+
+<div class="item">
+<div class="photo">🏡</div>
+<h3>Three-Bedroom Bungalow - Wakiso</h3>
+<p>Location: Wakiso</p>
+<p>Bedrooms: 3 | Bathrooms: 2</p>
+<p>Sample family bungalow listing.</p>
+<p class="price">UGX 180,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Three-Bedroom Bungalow - Wakiso',180000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏠</div>
+<h3>Four-Bedroom Bungalow - Kampala</h3>
+<p>Location: Kampala</p>
+<p>Bedrooms: 4 | Bathrooms: 3</p>
+<p>Sample bungalow with family living space.</p>
+<p class="price">UGX 320,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Four-Bedroom Bungalow - Kampala',320000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏡</div>
+<h3>Two-Bedroom Bungalow - Mbarara</h3>
+<p>Location: Mbarara</p>
+<p>Bedrooms: 2 | Bathrooms: 2</p>
+<p>Sample compact residential property.</p>
+<p class="price">UGX 95,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Two-Bedroom Bungalow - Mbarara',95000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏘️</div>
+<h3>Three-Bedroom Bungalow - Mukono</h3>
+<p>Location: Mukono</p>
+<p>Bedrooms: 3 | Bathrooms: 2</p>
+<p>Sample residential home listing.</p>
+<p class="price">UGX 145,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Three-Bedroom Bungalow - Mukono',145000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏠</div>
+<h3>Four-Bedroom Bungalow - Jinja</h3>
+<p>Location: Jinja</p>
+<p>Bedrooms: 4 | Bathrooms: 3</p>
+<p>Sample spacious family home.</p>
+<p class="price">UGX 210,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Four-Bedroom Bungalow - Jinja',210000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏡</div>
+<h3>Three-Bedroom Bungalow - Hoima</h3>
+<p>Location: Hoima</p>
+<p>Bedrooms: 3 | Bathrooms: 2</p>
+<p>Sample bungalow property listing.</p>
+<p class="price">UGX 110,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Three-Bedroom Bungalow - Hoima',110000000)">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price){
+let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
+cart.push({
+name:name,
+price:price,
+option:"Bungalow property",
+quantity:1,
+seller:"Sample Seller"
+});
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
