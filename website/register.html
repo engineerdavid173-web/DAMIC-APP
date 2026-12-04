@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - Create Account</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef6ef;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: 35px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      text-align: center;
+      color: #16833c;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    button {
+      background: #16833c;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #999;
+    }
+
+    #message {
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    a {
+      color: #16833c;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>DAMIC APP</h2>
+  <h3 style="text-align:center;">Create Your Account</h3>
+
+  <p style="text-align:center;">
+    Register to shop on DAMIC APP.
+  </p>
+
+  <form id="registerForm">
+
+    <input
+      type="text"
+      id="full_name"
+      placeholder="Full Name"
+      maxlength="150"
+      autocomplete="name"
+      required
+    >
+
+    <input
+      type="email"
+      id="email"
+      placeholder="Email Address"
+      maxlength="255"
+      autocomplete="email"
+      required
+    >
+
+    <input
+      type="tel"
+      id="phone"
+      placeholder="Phone Number"
+      maxlength="30"
+      autocomplete="tel"
+      required
+    >
+
+    <input
+      type="password"
+      id="password"
+      placeholder="Create Password (minimum 8 characters)"
+      minlength="8"
+      autocomplete="new-password"
+      required
+    >
+
+    <input
+      type="password"
+      id="confirm_password"
+      placeholder="Confirm Password"
+      minlength="8"
+      autocomplete="new-password"
+      required
+    >
+
+    <button type="submit" id="registerButton">
+      Create Account
+    </button>
+
+  </form>
+
+  <p id="message" role="status"></p>
+
+  <div class="links">
+    <p>Already have an account?</p>
+    <p><a href="login.html">Login Here</a></p>
+    <p><a href="home.html">Back to Home</a></p>
+  </div>
+
+</div>
+
+<script>
+  const API_URL =
+    "https://damic-app-backend-api.onrender.com";
+
+  const form = document.getElementById("registerForm");
+  const message = document.getElementById("message");
+  const button = document.getElementById("registerButton");
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const full_name =
+      document.getElementById("full_name").value.trim();
+
+    const email =
+      document.getElementById("email").value.trim().toLowerCase();
+
+    const phone =
+      document.getElementById("phone").value.trim();
+
+    const password =
+      document.getElementById("password").value;
+
+    const confirm_password =
+      document.getElementById("confirm_password").value;
+
+    if (password.length < 8) {
+      message.style.color = "red";
+      message.textContent =
+        "Password must contain at least 8 characters.";
+      return;
+    }
+
+    if (password !== confirm_password) {
+      message.style.color = "red";
+      message.textContent = "Passwords do not match.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating Account...";
+    message.style.color = "#333";
+    message.textContent = "Please wait...";
+
+    try {
+      const response = await fetch(
+        API_URL + "/api/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            full_name,
+            email,
+            phone,
+            password
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Account registration failed."
+        );
+      }
+
+      message.style.color = "green";
+      message.textContent =
+        "Account created successfully! Redirecting to login...";
+
+      form.reset();
+
+      setTimeout(function() {
+        window.location.href = "login.html";
+      }, 1800);
+
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent =
+        error.message || "Unable to create account.";
+    }
+
+    button.disabled = false;
+    button.textContent = "Create Account";
+  });
+</script>
+
+</body>
+</html>
+
