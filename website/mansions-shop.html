@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Mansions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+h2{text-align:center}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Mansions</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="houses.html">House Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<h2>Luxury Mansions Listings</h2>
+
+<div class="note">
+These are demonstration listings and estimated prices, not verified properties for sale. Verify ownership, title, building condition, approvals, boundaries and seller authority independently.
+</div>
+
+<div class="container">
+
+<div class="item">
+<div class="photo">🏰</div>
+<h3>Luxury Mansion - Kampala</h3>
+<p>Location: Kampala</p>
+<p>Bedrooms: 6 | Bathrooms: 5</p>
+<p>Sample luxury family residence.</p>
+<p class="price">UGX 850,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Luxury Mansion - Kampala',850000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏡</div>
+<h3>Modern Mansion - Wakiso</h3>
+<p>Location: Wakiso</p>
+<p>Bedrooms: 5 | Bathrooms: 4</p>
+<p>Sample modern residential property.</p>
+<p class="price">UGX 620,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Modern Mansion - Wakiso',620000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏰</div>
+<h3>Executive Mansion - Entebbe</h3>
+<p>Location: Entebbe</p>
+<p>Bedrooms: 6 | Bathrooms: 5</p>
+<p>Sample executive home listing.</p>
+<p class="price">UGX 950,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Executive Mansion - Entebbe',950000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏠</div>
+<h3>Family Mansion - Mbarara</h3>
+<p>Location: Mbarara</p>
+<p>Bedrooms: 5 | Bathrooms: 4</p>
+<p>Sample spacious family residence.</p>
+<p class="price">UGX 480,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Family Mansion - Mbarara',480000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏘️</div>
+<h3>Contemporary Mansion - Jinja</h3>
+<p>Location: Jinja</p>
+<p>Bedrooms: 5 | Bathrooms: 4</p>
+<p>Sample contemporary home listing.</p>
+<p class="price">UGX 530,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Contemporary Mansion - Jinja',530000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏰</div>
+<h3>Luxury Mansion - Mukono</h3>
+<p>Location: Mukono</p>
+<p>Bedrooms: 7 | Bathrooms: 6</p>
+<p>Sample large luxury residential property.</p>
+<p class="price">UGX 700,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Luxury Mansion - Mukono',700000000)">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price){
+let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
+cart.push({
+name:name,
+price:price,
+option:"Mansion property",
+quantity:1,
+seller:"Sample Seller"
+});
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
+
