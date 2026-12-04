@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - Caps</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #222;
+    }
+    header {
+      background: #087a43;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+    header a { color: white; text-decoration: none; }
+    .container { padding: 15px; max-width: 1100px; margin: auto; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+    .item {
+      background: white;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 7px #00000015;
+    }
+    .item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .item h3 { margin: 10px 0 5px; }
+    .price { color: #087a43; font-weight: bold; }
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #087a43;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #056333; }
+    .description { font-size: 13px; color: #555; min-height: 34px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>DAMIC APP - Caps</h2>
+  <a href="fashion.html">← Back to Fashion</a>
+</header>
+
+<div class="container">
+  <h2>Explore Caps</h2>
+
+  <div class="products">
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b" alt="Baseball cap">
+      <h3>Baseball Caps</h3>
+      <p class="price">UGX 25,000</p>
+      <p class="description">Casual cap for everyday outfits.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="c1">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>White</option>
+        <option>Blue</option><option>Red</option>
+      </select>
+      <button onclick="addToCart('Baseball Cap',25000,'c1')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1521369909029-2afed882baee" alt="Snapback cap">
+      <h3>Snapback Caps</h3>
+      <p class="price">UGX 35,000</p>
+      <p class="description">Modern snapback with an adjustable fit.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="c2">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Grey</option>
+        <option>Blue</option><option>Red</option>
+      </select>
+      <button onclick="addToCart('Snapback Cap',35000,'c2')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1514327605112-b887c0e7a7a2" alt="Bucket hat">
+      <h3>Bucket Hats</h3>
+      <p class="price">UGX 30,000</p>
+      <p class="description">Comfortable hat for casual outdoor wear.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="c3">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Beige</option>
+        <option>White</option><option>Green</option>
+      </select>
+      <button onclick="addToCart('Bucket Hat',30000,'c3')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1575428652377-a2d80e2277fc" alt="Beanie hat">
+      <h3>Beanie Caps</h3>
+      <p class="price">UGX 28,000</p>
+      <p class="description">Soft knitted cap for cool weather.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="c4">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Grey</option>
+        <option>Brown</option><option>Blue</option>
+      </select>
+      <button onclick="addToCart('Beanie Cap',28000,'c4')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1534215754734-18e55d13e346" alt="Trucker cap">
+      <h3>Trucker Caps</h3>
+      <p class="price">UGX 32,000</p>
+      <p class="description">Lightweight cap with a breathable design.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="c5">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>White</option>
+        <option>Blue</option><option>Red</option>
+      </select>
+      <button onclick="addToCart('Trucker Cap',32000,'c5')">Add to Cart</button>
+    </div>
+
+    <div class="item">
+      <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f" alt="Fashion hat">
+      <h3>Fashion Hats</h3>
+      <p class="price">UGX 45,000</p>
+      <p class="description">Stylish hat for a fashionable look.</p>
+      <p>Seller: Sample Seller</p>
+      <select id="c6">
+        <option value="">Choose Colour</option>
+        <option>Black</option><option>Beige</option>
+        <option>Brown</option><option>White</option>
+      </select>
+      <button onclick="addToCart('Fashion Hat',45000,'c6')">Add to Cart</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function addToCart(name, price, selectId) {
+  const choice = document.getElementById(selectId).value;
+
+  if (!choice) {
+    alert("Please choose a colour first.");
+    return;
+  }
+
+  let cart = JSON.parse(localStorage.getItem("damicCart")) || [];
+
+  cart.push({
+    name: name,
+    price: price,
+    size: choice,
+    quantity: 1
+  });
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(name + " added to cart successfully!");
+}
+</script>
+
+</body>
+</html>
+
