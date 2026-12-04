@@ -14,7 +14,7 @@
       color: #202536;
     }
     header {
-      background: #102b50;
+      background: #087a43;
       color: white;
       padding: 20px;
       text-align: center;
@@ -38,17 +38,14 @@
       text-align: center;
       border-radius: 10px;
       box-shadow: 0 2px 8px #00000012;
+      text-decoration: none;
+      color: #202536;
+      transition: transform 0.2s;
     }
-    .icon { font-size: 45px; }
-    .price { font-weight: bold; color: #1675ad; }
-    button {
-      background: #f2a900;
-      border: none;
-      padding: 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-    }
+    .item:hover { transform: translateY(-3px); }
+    .icon { font-size: 50px; }
+    .item h3 { color: #087a43; }
+    .item p { color: #555; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -63,69 +60,47 @@
   </nav>
 </header>
 
-<h2>Shop Electronics</h2>
+<h2>Explore Electronics Categories</h2>
 
 <div class="products">
 
-  <div class="item">
+  <a href="phones-shop.html" class="item">
     <div class="icon">📱</div>
-    <h3>Smartphones</h3>
-    <p class="price">UGX 350,000</p>
-    <button onclick="addToCart('Smartphones',350000)">Add to Cart</button>
-  </div>
+    <h3>Mobile Phones</h3>
+    <p>Explore smartphones and mobile devices</p>
+  </a>
 
-  <div class="item">
+  <a href="laptops-shop.html" class="item">
     <div class="icon">💻</div>
     <h3>Laptops</h3>
-    <p class="price">UGX 1,200,000</p>
-    <button onclick="addToCart('Laptops',1200000)">Add to Cart</button>
-  </div>
+    <p>Explore laptops and computers</p>
+  </a>
 
-  <div class="item">
+  <a href="headphones-shop.html" class="item">
     <div class="icon">🎧</div>
     <h3>Headphones</h3>
-    <p class="price">UGX 75,000</p>
-    <button onclick="addToCart('Headphones',75000)">Add to Cart</button>
-  </div>
+    <p>Explore headphones and earphones</p>
+  </a>
 
-  <div class="item">
+  <a href="televisions-shop.html" class="item">
     <div class="icon">📺</div>
     <h3>Televisions</h3>
-    <p class="price">UGX 650,000</p>
-    <button onclick="addToCart('Televisions',650000)">Add to Cart</button>
-  </div>
+    <p>Explore smart TVs and televisions</p>
+  </a>
 
-  <div class="item">
+  <a href="cameras-shop.html" class="item">
     <div class="icon">📷</div>
     <h3>Cameras</h3>
-    <p class="price">UGX 450,000</p>
-    <button onclick="addToCart('Cameras',450000)">Add to Cart</button>
-  </div>
+    <p>Explore digital cameras and accessories</p>
+  </a>
 
-  <div class="item">
-    <div class="icon">⌚</div>
-    <h3>Smart Watches</h3>
-    <p class="price">UGX 120,000</p>
-    <button onclick="addToCart('Smart Watches',120000)">Add to Cart</button>
-  </div>
+  <a href="speakers-shop.html" class="item">
+    <div class="icon">🔊</div>
+    <h3>Speakers</h3>
+    <p>Explore speakers and sound systems</p>
+  </a>
 
 </div>
-
-<script>
-function addToCart(name, price) {
-  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
-  let existing = cart.find(item => item.name === name);
-
-  if (existing) {
-    existing.quantity++;
-  } else {
-    cart.push({name: name, price: price, quantity: 1});
-  }
-
-  localStorage.setItem("damicCart", JSON.stringify(cart));
-  alert(name + " added to your cart!");
-}
-</script>
 
 </body>
 </html>
