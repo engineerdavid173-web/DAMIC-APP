@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Become a Seller</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f1f7f2;
+  color: #222;
+}
+
+.container {
+  max-width: 550px;
+  margin: 25px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+  color: #087b35;
+  text-align: center;
+}
+
+p {
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+input[readonly] {
+  background: #eee;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  background: #087b35;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 7px;
+  display: none;
+}
+
+.success {
+  display: block;
+  background: #e2f7e8;
+  color: #087b35;
+}
+
+.error {
+  display: block;
+  background: #ffe5e5;
+  color: #b00020;
+}
+
+.back {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  color: #087b35;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Become a DAMIC APP Seller</h1>
+
+<p>
+Apply to sell your products on DAMIC APP.
+Your existing customer account will also be your seller account.
+Your application must be approved by the administrator.
+</p>
+
+<div id="accountInfo">
+Loading your customer account...
+</div>
+
+<form id="sellerForm" style="display:none;">
+
+<label>Registered Full Name</label>
+<input type="text" id="fullName" readonly>
+
+<label>Registered Email</label>
+<input type="email" id="email" readonly>
+
+<label>Registered Phone</label>
+<input type="text" id="phone" readonly>
+
+<label>Business Name</label>
+<input type="text" id="businessName" maxlength="150" required>
+
+<label>Business Location</label>
+<input type="text" id="businessLocation" maxlength="255"
+placeholder="Enter your business location" required>
+
+<label>Business Category</label>
+<select id="category" required>
+<option value="">Select category</option>
+<option>Electronics</option>
+<option>Fashion</option>
+<option>Home & Living</option>
+<option>Beauty</option>
+<option>Groceries</option>
+<option>Sports</option>
+<option>Cars & Vehicles</option>
+<option>Land</option>
+<option>Houses</option>
+<option>Other</option>
+</select>
+
+<label>Business Description</label>
+<textarea id="description"
+maxlength="5000"
+placeholder="Describe your business and products"
+required></textarea>
+
+<button type="submit" id="submitButton">
+Submit Seller Application
+</button>
+
+</form>
+
+<div id="message" class="message"></div>
+
+<a href="home.html" class="back">Back to Homepage</a>
+
+</div>
+
+<script>
+const API = "https://damic-app-backend-api.onrender.com";
+
+const token = sessionStorage.getItem("damic_customer_token");
+
+const accountInfo = document.getElementById("accountInfo");
+const sellerForm = document.getElementById("sellerForm");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
+
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+async function loadCustomer() {
+  if (!token) {
+    accountInfo.innerHTML =
+      'Please <a href="login.html">log in to your customer account</a> before applying.';
+    return;
+  }
+
+  try {
+    const response = await fetch(API + "/api/me", {
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.customer) {
+      sessionStorage.removeItem("damic_customer_token");
+      sessionStorage.removeItem("damic_customer");
+
+      accountInfo.innerHTML =
+        'Your session has expired. Please <a href="login.html">log in again</a>.';
+      return;
+    }
+
+    const customer = result.customer;
+
+    document.getElementById("fullName").value =
+      customer.full_name || "";
+
+    document.getElementById("email").value =
+      customer.email || "";
+
+    document.getElementById("phone").value =
+      customer.phone || "";
+
+    accountInfo.textContent =
+      "Logged in as " + customer.full_name;
+
+    sellerForm.style.display = "block";
+
+  } catch (error) {
+    accountInfo.textContent =
+      "Could not connect to the server. Please try again.";
+  }
+}
+
+sellerForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+
+  message.className = "message";
+
+  const application = {
+    business_name: document.getElementById("businessName").value.trim(),
+    business_location: document.getElementById("businessLocation").value.trim(),
+    category: document.getElementById("category").value,
+    description: document.getElementById("description").value.trim()
+  };
+
+  try {
+    const response = await fetch(API + "/api/seller/apply", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify(application)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Application failed.");
+    }
+
+    sellerForm.style.display = "none";
+
+    showMessage(
+      result.message || "Your seller application was submitted successfully.",
+      "success"
+    );
+
+  } catch (error) {
+    showMessage(error.message, "error");
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit Seller Application";
+  }
+});
+
+loadCustomer();
+</script>
+
+</body>
+</html>
