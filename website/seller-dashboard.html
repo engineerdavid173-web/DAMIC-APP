@@ -149,7 +149,9 @@ button.secondary { background: #555; }
 
 <script>
 const API_URL = "https://damic-app-backend-api.onrender.com";
-const token = sessionStorage.getItem("damic_customer_token");
+const token =
+  localStorage.getItem("damic_customer_token") ||
+  sessionStorage.getItem("damic_customer_token");
 
 if (!token) {
   alert("Please log in using your customer account.");
