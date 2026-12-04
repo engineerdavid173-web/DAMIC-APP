@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Basketball</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a3c;color:white;text-align:center;padding:20px}
+nav a{color:white;margin:8px;text-decoration:none}
+h2{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;padding:15px}
+.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
+.item img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+.price{color:#087a3c;font-weight:bold}
+select,button{width:100%;padding:11px;margin-top:8px;border-radius:6px}
+button{background:#087a3c;color:white;border:0;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h1>DAMIC APP</h1>
+<h2>Basketball Products</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="sports.html">Sports</a>
+</nav>
+</header>
+
+<h2>Shop Basketball Products</h2>
+<div class="grid">
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=600&q=80" alt="Basketball">
+<h3>Basketballs</h3>
+<p>Basketballs for training and matches.</p>
+<p class="price">UGX 55,000</p>
+<select id="p1"><option value="">Choose Size</option><option>Size 5</option><option>Size 6</option><option>Size 7</option></select>
+<button onclick="addCart('Basketballs',55000,'p1')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=600&q=80" alt="Basketball shoes">
+<h3>Basketball Shoes</h3>
+<p>Sports shoes designed for basketball.</p>
+<p class="price">UGX 150,000</p>
+<select id="p2"><option value="">Choose Size</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select>
+<button onclick="addCart('Basketball Shoes',150000,'p2')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=600&q=80" alt="Basketball jersey">
+<h3>Basketball Jerseys</h3>
+<p>Comfortable jerseys for basketball players.</p>
+<p class="price">UGX 50,000</p>
+<select id="p3"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option></select>
+<button onclick="addCart('Basketball Jerseys',50000,'p3')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1506629905607-d9d7b8e5c8c3?auto=format&fit=crop&w=600&q=80" alt="Basketball shorts">
+<h3>Basketball Shorts</h3>
+<p>Lightweight shorts for training and games.</p>
+<p class="price">UGX 35,000</p>
+<select id="p4"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option></select>
+<button onclick="addCart('Basketball Shorts',35000,'p4')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=600&q=80" alt="Training cones">
+<h3>Training Cones</h3>
+<p>Cones for basketball drills and practice.</p>
+<p class="price">UGX 20,000</p>
+<select id="p5"><option value="">Choose Pack</option><option>Pack of 10</option><option>Pack of 20</option></select>
+<button onclick="addCart('Training Cones',20000,'p5')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=600&q=80" alt="Basketball net">
+<h3>Basketball Hoops & Nets</h3>
+<p>Replacement nets and basketball hoop accessories.</p>
+<p class="price">UGX 85,000</p>
+<select id="p6"><option value="">Choose Type</option><option>Net Only</option><option>Hoop and Net</option></select>
+<button onclick="addCart('Basketball Hoops and Nets',85000,'p6')">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price,selectId){
+const option=document.getElementById(selectId).value;
+if(!option){alert("Please choose an option first.");return;}
+let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
+cart.push({name:name,price:price,option:option,quantity:1,seller:"Sample Seller"});
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to cart!");
+}
+</script>
+</body>
+</html>
