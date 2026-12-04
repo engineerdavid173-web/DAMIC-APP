@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Furniture</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a45;color:white;padding:20px;text-align:center}
+nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
+h2{text-align:center;color:#087a45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
+.item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
+.item img{width:100%;height:170px;object-fit:cover}
+.price{color:#087a45;font-weight:bold;font-size:18px}
+select,button{width:100%;padding:11px;margin-top:9px;border-radius:6px}
+select{border:1px solid #bbb}
+button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2 style="color:white">Furniture Collection</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="home-living.html">Home & Living</a>
+<a href="electronics-shop.html">Electronics</a>
+</nav>
+</header>
+
+<h2>Shop Furniture</h2>
+
+<div class="products">
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc" alt="Living room sofa">
+<h3>Sofas</h3>
+<p>Comfortable sofas for your living room.</p>
+<p class="price">UGX 850,000</p>
+<select id="sofa">
+<option value="">Choose Colour</option>
+<option>Black</option><option>Grey</option><option>Brown</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Sofas',850000,'sofa')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85" alt="Modern bed">
+<h3>Beds</h3>
+<p>Modern beds for comfortable bedrooms.</p>
+<p class="price">UGX 650,000</p>
+<select id="bed">
+<option value="">Choose Size</option>
+<option>Single</option><option>Double</option><option>Queen</option><option>King</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Beds',650000,'bed')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc" alt="Dining table">
+<h3>Dining Tables</h3>
+<p>Dining tables for family meals.</p>
+<p class="price">UGX 450,000</p>
+<select id="table">
+<option value="">Choose Material</option>
+<option>Wood</option><option>Glass</option><option>Metal</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Dining Tables',450000,'table')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="Modern chair">
+<h3>Chairs</h3>
+<p>Comfortable chairs for home and office.</p>
+<p class="price">UGX 120,000</p>
+<select id="chair">
+<option value="">Choose Colour</option>
+<option>Black</option><option>White</option><option>Brown</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Chairs',120000,'chair')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1595428774223-ef52624120d2" alt="Wardrobe">
+<h3>Wardrobes</h3>
+<p>Storage wardrobes for clothes and belongings.</p>
+<p class="price">UGX 550,000</p>
+<select id="wardrobe">
+<option value="">Choose Size</option>
+<option>2 Door</option><option>3 Door</option><option>4 Door</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Wardrobes',550000,'wardrobe')">Add to Cart</button>
+</div>
+
+<div class="item">
+<img src="https://images.unsplash.com/photo-1594620302200-9a762244a156" alt="Bookshelf">
+<h3>Bookshelves</h3>
+<p>Organize books and display home items.</p>
+<p class="price">UGX 280,000</p>
+<select id="shelf">
+<option value="">Choose Size</option>
+<option>Small</option><option>Medium</option><option>Large</option>
+</select>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Bookshelves',280000,'shelf')">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price,selectId){
+  const option=document.getElementById(selectId).value;
+  if(!option){
+    alert("Please choose an option first.");
+    return;
+  }
+
+  let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
+  cart.push({
+    name:name,
+    price:price,
+    option:option,
+    quantity:1,
+    seller:"Sample Seller"
+  });
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
