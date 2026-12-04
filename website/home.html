@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,15 +7,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="DAMIC APP - Your trusted online marketplace.">
   <title>DAMIC APP | Online Marketplace</title>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: Arial, sans-serif;
       background: #f5f6fa;
       color: #202536;
     }
+
     header {
-      background: #102b50;
+      background: #147a38;
       color: white;
       padding: 18px 5%;
       display: flex;
@@ -23,17 +27,32 @@
       flex-wrap: wrap;
       gap: 15px;
     }
+
     .logo { font-size: 25px; font-weight: bold; }
-    nav { display: flex; gap: 18px; flex-wrap: wrap; }
-    nav a { color: white; text-decoration: none; }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
     .hero {
-      background: linear-gradient(120deg, #102b50, #1675ad);
+      background: linear-gradient(120deg, #147a38, #239b55);
       color: white;
       text-align: center;
       padding: 65px 20px;
     }
+
     .hero h1 { font-size: 36px; margin-bottom: 15px; }
     .hero p { margin-bottom: 22px; }
+
     .search {
       width: 90%;
       max-width: 520px;
@@ -42,13 +61,16 @@
       border-radius: 7px;
       font-size: 16px;
     }
+
     .section { padding: 35px 5%; }
     .section h2 { margin-bottom: 20px; }
+
     .categories, .products {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 15px;
     }
+
     .item {
       background: white;
       padding: 22px 12px;
@@ -56,8 +78,10 @@
       text-align: center;
       box-shadow: 0 2px 8px #00000012;
     }
+
     .item h3 { margin-bottom: 9px; }
     .product-icon { font-size: 35px; margin-bottom: 10px; }
+
     .offer {
       background: #fff0d8;
       padding: 25px;
@@ -65,6 +89,7 @@
       margin: 10px 5%;
       text-align: center;
     }
+
     button {
       background: #f2a900;
       border: none;
@@ -73,46 +98,68 @@
       font-weight: bold;
       cursor: pointer;
     }
+
     footer {
-      background: #102b50;
+      background: #147a38;
       color: white;
       padding: 25px;
       text-align: center;
       margin-top: 35px;
     }
+
+    #accountStatus {
+      padding: 12px 5%;
+      background: #e5f4e9;
+      color: #147a38;
+      text-align: center;
+    }
+
     @media(max-width: 480px) {
       .hero h1 { font-size: 28px; }
       header { justify-content: center; }
+      nav { justify-content: center; }
     }
   </style>
 </head>
+
 <body>
-  <header>
-    <div class="logo">DAMIC APP</div>
-    
-<nav>
-  <a href="home.html">Home</a>
-  <a href="#categories">Categories</a>
-  <a href="#products">Products</a>
-  <a href="login.html">Login / Register</a>
-  <a href="Seller.html">Become a Seller</a>
-  <a href="admin.html">Administrator</a>
-  <a href="delivery.html">Delivery Personnel</a>
-  <a href="cart.html">Cart 🛒</a>
-</nav>
 
-  </header>
+<header>
+  <div class="logo">DAMIC APP</div>
 
-  <section class="hero">
-    <h1>Welcome to DAMIC APP</h1>
-    <p>Your trusted destination for online shopping.</p>
-    <input class="search" type="search"
-      placeholder="Search for products...">
-  </section>
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#products">Products</a>
+    <a href="cart.html">Cart 🛒</a>
+    <a href="seller-register.html">Become a Seller</a>
+    <a href="admin.html">Administrator</a>
+    <a href="delivery.html">Delivery Personnel</a>
+    <span id="accountLinks">
+      <a href="login.html">Login / Create Account</a>
+    </span>
+  </nav>
+</header>
 
-  
+<div id="accountStatus">
+  Welcome to DAMIC APP. Shop with us today!
+</div>
+
+<section class="hero">
+  <h1>Welcome to DAMIC APP</h1>
+  <p>Your trusted destination for online shopping.</p>
+
+  <input
+    class="search"
+    type="search"
+    placeholder="Search for products..."
+    onkeydown="if(event.key==='Enter') searchProducts(this.value)"
+  >
+</section>
+
 <section class="section" id="categories">
   <h2>Shop by Categories</h2>
+
   <div class="categories">
 
     <a href="electronics-shop.html" class="item" style="text-decoration:none;color:inherit;">
@@ -150,36 +197,36 @@
       <h3>Sports</h3>
       <p>Shop Sports</p>
     </a>
-    
-<a href="cars.html" class="item" style="text-decoration:none;color:inherit;">
-  <div class="product-icon">🚗</div>
-  <h3>Cars & Vehicles</h3>
-  <p>Shop Cars & Vehicles</p>
-</a>
+
+    <a href="cars.html" class="item" style="text-decoration:none;color:inherit;">
+      <div class="product-icon">🚗</div>
+      <h3>Cars & Vehicles</h3>
+      <p>Shop Cars & Vehicles</p>
+    </a>
+
     <a href="land.html" class="item" style="text-decoration:none;color:inherit;">
-  <div class="product-icon">🏞️</div>
-  <h3>Land</h3>
-  <p>Browse Land for Sale</p>
-</a>
+      <div class="product-icon">🏞️</div>
+      <h3>Land</h3>
+      <p>Browse Land for Sale</p>
+    </a>
 
-<a href="houses.html" class="item" style="text-decoration:none;color:inherit;">
-  <div class="product-icon">🏠</div>
-  <h3>Houses</h3>
-  <p>Browse Houses and Properties</p>
-</a>
-
+    <a href="houses.html" class="item" style="text-decoration:none;color:inherit;">
+      <div class="product-icon">🏠</div>
+      <h3>Houses</h3>
+      <p>Browse Houses and Properties</p>
+    </a>
 
   </div>
 </section>
 
-
-  <div class="offer">
-    <h2>Special Offers!</h2>
-    <p>Discover great products and exciting deals.</p>
-  </div>
+<div class="offer">
+  <h2>Special Offers!</h2>
+  <p>Discover great products and exciting deals.</p>
+</div>
 
 <section class="section" id="products">
   <h2>Featured Products</h2>
+
   <div class="products">
 
     <div class="item">
@@ -221,8 +268,6 @@
   </div>
 </section>
 
-
-
 <footer id="account">
   <h2>DAMIC APP</h2>
   <p>Your trusted online marketplace.</p>
@@ -231,24 +276,72 @@
 </footer>
 
 <script>
-function addToCart(name, price) {
-  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+  function addToCart(name, price) {
+    let cart = JSON.parse(
+      localStorage.getItem("damicCart") || "[]"
+    );
 
-  let existing = cart.find(item => item.name === name);
+    let existing = cart.find(item => item.name === name);
 
-  if (existing) {
-    existing.quantity++;
-  } else {
-    cart.push({name: name, price: price, quantity: 1});
+    if (existing) {
+      existing.quantity++;
+    } else {
+      cart.push({
+        name: name,
+        price: price,
+        quantity: 1
+      });
+    }
+
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+    alert(name + " added to your cart!");
   }
 
-  localStorage.setItem("damicCart", JSON.stringify(cart));
-  alert(name + " added to your cart!");
-}
+  function updateAccountDisplay() {
+    const token = sessionStorage.getItem("damic_customer_token");
+    const customerText = sessionStorage.getItem("damic_customer");
+    const links = document.getElementById("accountLinks");
+    const status = document.getElementById("accountStatus");
+
+    if (token && customerText) {
+      try {
+        const customer = JSON.parse(customerText);
+        const name = customer.full_name || customer.name || "Customer";
+
+        status.textContent = "Welcome, " + name + "! Happy shopping.";
+
+        links.innerHTML = `
+          <a href="#" onclick="logoutCustomer(event)">Logout</a>
+        `;
+      } catch (error) {
+        sessionStorage.removeItem("damic_customer");
+        sessionStorage.removeItem("damic_customer_token");
+      }
+    }
+  }
+
+  function logoutCustomer(event) {
+    event.preventDefault();
+
+    sessionStorage.removeItem("damic_customer_token");
+    sessionStorage.removeItem("damic_customer");
+
+    window.location.href = "login.html";
+  }
+
+  function searchProducts(query) {
+    const term = query.trim();
+
+    if (!term) return;
+
+    window.location.href =
+      "search.html?q=" + encodeURIComponent(term);
+  }
+
+  updateAccountDisplay();
 </script>
 
 </body>
 </html>
-
 
 
