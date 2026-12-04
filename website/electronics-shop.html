@@ -2,105 +2,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAMIC APP - Electronics</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      color: #202536;
-    }
-    header {
-      background: #087a43;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
-    nav { margin-top: 15px; }
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin: 10px;
-    }
-    h2 { text-align: center; margin: 25px 0; }
-    .products {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 15px;
-      padding: 20px;
-    }
-    .item {
-      background: white;
-      padding: 20px 12px;
-      text-align: center;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px #00000012;
-      text-decoration: none;
-      color: #202536;
-      transition: transform 0.2s;
-    }
-    .item:hover { transform: translateY(-3px); }
-    .icon { font-size: 50px; }
-    .item h3 { color: #087a43; }
-    .item p { color: #555; font-size: 14px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Electronics</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a45;color:white;padding:22px;text-align:center}
+nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
+h2{text-align:center;color:#087a45;margin-top:25px}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:18px}
+.category{background:white;padding:22px 15px;text-align:center;border-radius:12px;box-shadow:0 2px 8px #ccc;text-decoration:none;color:#222;transition:.2s}
+.category:hover{transform:translateY(-4px);box-shadow:0 5px 14px #aaa}
+.category .icon{font-size:55px}
+.category h3{color:#087a45}
+.category p{color:#555}
+footer{text-align:center;padding:20px;background:#087a45;color:white;margin-top:20px}
+</style>
 </head>
 <body>
 
 <header>
-  <h1>DAMIC APP</h1>
-  <h2>Electronics Collection</h2>
-  <nav>
-    <a href="home.html">Home</a>
-    <a href="fashion.html">Fashion</a>
-    <a href="login.html">Login</a>
-  </nav>
+<h1>DAMIC APP</h1>
+<h2 style="color:white">Electronics Collection</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="fashion.html">Fashion</a>
+</nav>
 </header>
 
-<h2>Explore Electronics Categories</h2>
+<h2>Shop Electronics</h2>
+<p style="text-align:center">Choose an electronics category below.</p>
 
-<div class="products">
+<div class="categories">
 
-  <a href="phones-shop.html" class="item">
-    <div class="icon">📱</div>
-    <h3>Mobile Phones</h3>
-    <p>Explore smartphones and mobile devices</p>
-  </a>
+<a class="category" href="phones-shop.html">
+<div class="icon">📱</div>
+<h3>Mobile Phones</h3>
+<p>Samsung, iPhone, Tecno, Infinix and more.</p>
+</a>
 
-  <a href="laptops-shop.html" class="item">
-    <div class="icon">💻</div>
-    <h3>Laptops</h3>
-    <p>Explore laptops and computers</p>
-  </a>
+<a class="category" href="laptops-shop.html">
+<div class="icon">💻</div>
+<h3>Laptops</h3>
+<p>HP, Dell, Lenovo, Apple, ASUS and more.</p>
+</a>
 
-  <a href="headphones-shop.html" class="item">
-    <div class="icon">🎧</div>
-    <h3>Headphones</h3>
-    <p>Explore headphones and earphones</p>
-  </a>
+<a class="category" href="headphones-shop.html">
+<div class="icon">🎧</div>
+<h3>Headphones</h3>
+<p>Wireless headphones, earbuds and gaming headsets.</p>
+</a>
 
-  <a href="televisions-shop.html" class="item">
-    <div class="icon">📺</div>
-    <h3>Televisions</h3>
-    <p>Explore smart TVs and televisions</p>
-  </a>
+<a class="category" href="televisions-shop.html">
+<div class="icon">📺</div>
+<h3>Televisions</h3>
+<p>Samsung, LG, Hisense, TCL, Sony and more.</p>
+</a>
 
-  <a href="cameras-shop.html" class="item">
-    <div class="icon">📷</div>
-    <h3>Cameras</h3>
-    <p>Explore digital cameras and accessories</p>
-  </a>
+<a class="category" href="cameras-shop.html">
+<div class="icon">📷</div>
+<h3>Cameras</h3>
+<p>Canon, Nikon, Sony, DSLR and action cameras.</p>
+</a>
 
-  <a href="speakers-shop.html" class="item">
-    <div class="icon">🔊</div>
-    <h3>Speakers</h3>
-    <p>Explore speakers and sound systems</p>
-  </a>
+<a class="category" href="speakers-shop.html">
+<div class="icon">🔊</div>
+<h3>Speakers</h3>
+<p>Bluetooth, home, portable and party speakers.</p>
+</a>
 
 </div>
+
+<footer>
+<p>© 2026 DAMIC APP. All rights reserved.</p>
+</footer>
 
 </body>
 </html>
