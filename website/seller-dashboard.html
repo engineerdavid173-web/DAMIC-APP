@@ -165,13 +165,6 @@ function headers() {
   };
 }
 
-function headers() {
-  return {
-    "Content-Type": "application/json",
-    "Authorization": "Bearer " + token
-  };
-}
-
 function logout() {
   if (confirm("Log out of your customer account?")) {
     localStorage.removeItem("damic_customer_token");
