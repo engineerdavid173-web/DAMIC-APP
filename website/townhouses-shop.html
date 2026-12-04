@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Townhouses</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+h2{text-align:center}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Townhouses</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="houses.html">House Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<h2>Townhouse Listings</h2>
+
+<div class="note">
+These are demonstration listings with illustrative prices, not verified properties for sale. Independently verify ownership, title, boundaries, building condition, approvals and seller authority before making any payment.
+</div>
+
+<div class="container">
+
+<div class="item">
+<div class="photo">🏘️</div>
+<h3>Modern Townhouse - Kampala</h3>
+<p>Location: Kampala</p>
+<p>Bedrooms: 3 | Bathrooms: 3</p>
+<p>Modern family townhouse.</p>
+<p class="price">UGX 280,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Modern Townhouse - Kampala',280000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏡</div>
+<h3>Family Townhouse - Wakiso</h3>
+<p>Location: Wakiso</p>
+<p>Bedrooms: 3 | Bathrooms: 2</p>
+<p>Comfortable residential townhouse.</p>
+<p class="price">UGX 210,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Family Townhouse - Wakiso',210000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏘️</div>
+<h3>Executive Townhouse - Entebbe</h3>
+<p>Location: Entebbe</p>
+<p>Bedrooms: 4 | Bathrooms: 3</p>
+<p>Spacious executive-style home.</p>
+<p class="price">UGX 350,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Executive Townhouse - Entebbe',350000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏠</div>
+<h3>Compact Townhouse - Mbarara</h3>
+<p>Location: Mbarara</p>
+<p>Bedrooms: 2 | Bathrooms: 2</p>
+<p>Sample two-bedroom townhouse.</p>
+<p class="price">UGX 145,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Compact Townhouse - Mbarara',145000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏡</div>
+<h3>Contemporary Townhouse - Jinja</h3>
+<p>Location: Jinja</p>
+<p>Bedrooms: 3 | Bathrooms: 2</p>
+<p>Contemporary residential design.</p>
+<p class="price">UGX 190,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Contemporary Townhouse - Jinja',190000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏘️</div>
+<h3>Spacious Townhouse - Mukono</h3>
+<p>Location: Mukono</p>
+<p>Bedrooms: 4 | Bathrooms: 3</p>
+<p>Sample spacious family property.</p>
+<p class="price">UGX 230,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Spacious Townhouse - Mukono',230000000)">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price){
+let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
+cart.push({
+name:name,
+price:price,
+option:"Townhouse property",
+quantity:1,
+seller:"Sample Seller"
+});
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
