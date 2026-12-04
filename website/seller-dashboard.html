@@ -165,8 +165,17 @@ function headers() {
   };
 }
 
+function headers() {
+  return {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + token
+  };
+}
+
 function logout() {
   if (confirm("Log out of your customer account?")) {
+    localStorage.removeItem("damic_customer_token");
+    localStorage.removeItem("damic_customer");
     sessionStorage.removeItem("damic_customer_token");
     sessionStorage.removeItem("damic_customer");
     location.href = "login.html";
