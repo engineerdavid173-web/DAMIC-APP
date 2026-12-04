@@ -2,178 +2,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAMIC APP - Agricultural Land</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      color: #222;
-    }
-    header {
-      background: #087b45;
-      color: white;
-      padding: 18px;
-      text-align: center;
-    }
-    nav a {
-      color: white;
-      margin: 0 8px;
-      text-decoration: none;
-      font-weight: bold;
-    }
-    h2 { text-align: center; }
-    .container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 18px;
-      padding: 18px;
-    }
-    .item {
-      background: white;
-      padding: 16px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px #00000018;
-    }
-    .photo {
-      height: 155px;
-      background: #e4eee7;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 75px;
-    }
-    .price {
-      color: #087b45;
-      font-weight: bold;
-      font-size: 19px;
-    }
-    button {
-      width: 100%;
-      padding: 12px;
-      background: #087b45;
-      color: white;
-      border: 0;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:hover { background: #065d34; }
-    .note {
-      margin: 18px;
-      padding: 12px;
-      background: #fff4d6;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Agricultural Land</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+h2{text-align:center}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
 </head>
 <body>
 
 <header>
-  <h1>DAMIC APP</h1>
-  <h2>Agricultural Land</h2>
-  <nav>
-    <a href="home.html">Home</a>
-    <a href="land.html">Land Categories</a>
-    <a href="cart.html">Cart</a>
-  </nav>
+<h1>DAMIC APP</h1>
+<h2>Agricultural Land</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="land.html">Land Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
 </header>
 
 <h2>Agricultural Land Listings</h2>
 
 <div class="note">
-  These are demonstration listings with estimated prices, not verified properties for sale. Verify ownership, title, boundaries, land tenure, access, water availability and permitted land use before any purchase.
+These are demonstration listings, not verified properties for sale. Confirm ownership, land title, boundaries, access roads, permitted use and seller authority before making any payment.
 </div>
 
 <div class="container">
 
-  <div class="item">
-    <div class="photo">🌽</div>
-    <h3>Farmland - Masaka</h3>
-    <p>Location: Masaka</p>
-    <p>Size: 5 acres</p>
-    <p>Sample land listing for crop farming.</p>
-    <p class="price">UGX 75,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Farmland - Masaka',75000000)">Add to Cart</button>
-  </div>
+<div class="item">
+<div class="photo">🌾</div>
+<h3>Farmland - Masaka</h3>
+<p>Location: Masaka</p>
+<p>Size: 5 acres</p>
+<p>Suitable for general farming.</p>
+<p class="price">UGX 45,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Farmland - Masaka',45000000)">Add to Cart</button>
+</div>
 
-  <div class="item">
-    <div class="photo">🌾</div>
-    <h3>Farmland - Mbarara</h3>
-    <p>Location: Mbarara</p>
-    <p>Size: 10 acres</p>
-    <p>Sample listing for mixed farming activities.</p>
-    <p class="price">UGX 120,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Farmland - Mbarara',120000000)">Add to Cart</button>
-  </div>
+<div class="item">
+<div class="photo">🌱</div>
+<h3>Agricultural Land - Mbarara</h3>
+<p>Location: Mbarara</p>
+<p>Size: 10 acres</p>
+<p>Sample livestock and crop farming land.</p>
+<p class="price">UGX 85,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Agricultural Land - Mbarara',85000000)">Add to Cart</button>
+</div>
 
-  <div class="item">
-    <div class="photo">🐄</div>
-    <h3>Grazing Land - Kiruhura</h3>
-    <p>Location: Kiruhura</p>
-    <p>Size: 20 acres</p>
-    <p>Sample listing for livestock farming.</p>
-    <p class="price">UGX 160,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Grazing Land - Kiruhura',160000000)">Add to Cart</button>
-  </div>
+<div class="item">
+<div class="photo">🚜</div>
+<h3>Farm Land - Kiruhura</h3>
+<p>Location: Kiruhura</p>
+<p>Size: 15 acres</p>
+<p>Sample agricultural property.</p>
+<p class="price">UGX 120,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Farm Land - Kiruhura',120000000)">Add to Cart</button>
+</div>
 
-  <div class="item">
-    <div class="photo">☕</div>
-    <h3>Plantation Land - Mbale</h3>
-    <p>Location: Mbale</p>
-    <p>Size: 5 acres</p>
-    <p>Sample listing for coffee or other crop farming.</p>
-    <p class="price">UGX 90,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Plantation Land - Mbale',90000000)">Add to Cart</button>
-  </div>
+<div class="item">
+<div class="photo">🌿</div>
+<h3>Crop Farming Land - Mbale</h3>
+<p>Location: Mbale</p>
+<p>Size: 4 acres</p>
+<p>Sample land for crop production.</p>
+<p class="price">UGX 38,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Crop Farming Land - Mbale',38000000)">Add to Cart</button>
+</div>
 
-  <div class="item">
-    <div class="photo">🍌</div>
-    <h3>Banana Farm - Bushenyi</h3>
-    <p>Location: Bushenyi</p>
-    <p>Size: 3 acres</p>
-    <p>Sample listing for banana and mixed crop farming.</p>
-    <p class="price">UGX 48,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Banana Farm - Bushenyi',48000000)">Add to Cart</button>
-  </div>
+<div class="item">
+<div class="photo">🌳</div>
+<h3>Farm Land - Bushenyi</h3>
+<p>Location: Bushenyi</p>
+<p>Size: 8 acres</p>
+<p>Sample mixed farming property.</p>
+<p class="price">UGX 72,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Farm Land - Bushenyi',72000000)">Add to Cart</button>
+</div>
 
-  <div class="item">
-    <div class="photo">🥜</div>
-    <h3>Crop Farming Land - Lira</h3>
-    <p>Location: Lira</p>
-    <p>Size: 10 acres</p>
-    <p>Sample listing for groundnuts and other crops.</p>
-    <p class="price">UGX 65,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Crop Farming Land - Lira',65000000)">Add to Cart</button>
-  </div>
+<div class="item">
+<div class="photo">🌾</div>
+<h3>Agricultural Land - Lira</h3>
+<p>Location: Lira</p>
+<p>Size: 12 acres</p>
+<p>Sample crop farming property.</p>
+<p class="price">UGX 65,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Agricultural Land - Lira',65000000)">Add to Cart</button>
+</div>
 
 </div>
 
 <script>
-function addCart(name, price) {
-  let cart = JSON.parse(localStorage.getItem("damicCart")) || [];
-
-  cart.push({
-    name: name,
-    price: price,
-    option: "Agricultural land",
-    quantity: 1,
-    seller: "Sample Seller"
-  });
-
-  localStorage.setItem("damicCart", JSON.stringify(cart));
-  alert(name + " added to cart!");
+function addCart(name,price){
+let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
+cart.push({
+name:name,
+price:price,
+option:"Agricultural land",
+quantity:1,
+seller:"Sample Seller"
+});
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to cart!");
 }
 </script>
 
