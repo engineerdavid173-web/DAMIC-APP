@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Commercial Buildings</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+h2{text-align:center}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Commercial Buildings</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="houses.html">House Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<h2>Commercial Building Listings</h2>
+
+<div class="note">
+These are demonstration listings with illustrative prices, not verified properties for sale. Verify ownership, title, planning approvals, permitted commercial use, building condition, tenancy agreements and seller authority independently.
+</div>
+
+<div class="container">
+
+<div class="item">
+<div class="photo">🏢</div>
+<h3>Office Building - Kampala</h3>
+<p>Location: Kampala</p>
+<p>Type: Multi-storey office building</p>
+<p>Sample commercial property.</p>
+<p class="price">UGX 1,500,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Office Building - Kampala',1500000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏬</div>
+<h3>Shopping Complex - Wakiso</h3>
+<p>Location: Wakiso</p>
+<p>Type: Retail shopping complex</p>
+<p>Sample commercial property.</p>
+<p class="price">UGX 950,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Shopping Complex - Wakiso',950000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏪</div>
+<h3>Commercial Block - Mbarara</h3>
+<p>Location: Mbarara</p>
+<p>Type: Shops and office spaces</p>
+<p>Sample commercial property.</p>
+<p class="price">UGX 650,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Commercial Block - Mbarara',650000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏢</div>
+<h3>Office Complex - Entebbe</h3>
+<p>Location: Entebbe</p>
+<p>Type: Commercial office complex</p>
+<p>Sample commercial property.</p>
+<p class="price">UGX 1,200,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Office Complex - Entebbe',1200000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏬</div>
+<h3>Retail Building - Jinja</h3>
+<p>Location: Jinja</p>
+<p>Type: Retail and business spaces</p>
+<p>Sample commercial property.</p>
+<p class="price">UGX 780,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Retail Building - Jinja',780000000)">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="photo">🏪</div>
+<h3>Business Centre - Mukono</h3>
+<p>Location: Mukono</p>
+<p>Type: Shops and offices</p>
+<p>Sample commercial property.</p>
+<p class="price">UGX 520,000,000</p>
+<p>Seller: Sample Seller</p>
+<button onclick="addCart('Business Centre - Mukono',520000000)">Add to Cart</button>
+</div>
+
+</div>
+
+<script>
+function addCart(name,price){
+let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
+cart.push({
+name:name,
+price:price,
+option:"Commercial building property",
+quantity:1,
+seller:"Sample Seller"
+});
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to cart!");
+}
+</script>
+
+</body>
+</html>
