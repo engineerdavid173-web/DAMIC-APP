@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Residential Land</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a3c;color:white;text-align:center;padding:20px}
+nav a{color:white;margin:8px;text-decoration:none}
+h2{text-align:center}
+.note{text-align:center;color:#555;padding:10px 15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;padding:15px}
+.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
+.item .icon{height:150px;background:#e5f0e8;display:flex;align-items:center;justify-content:center;font-size:75px;border-radius:8px}
+.item h3{color:#087a3c}
+.price{color:#087a3c;font-weight:bold;font-size:18px}
+button{width:100%;padding:11px;margin-top:8px;border:0;border-radius:6px;background:#087a3c;color:white;font-weight:bold;cursor:pointer}
+footer{background:#087a3c;color:white;text-align:center;padding:18px;margin-top:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Residential Land</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="land.html">Land Categories</a>
+</nav>
+</header>
+
+<h2>Browse Residential Land</h2>
+<p class="note">Illustrative sample listings only. These are not verified properties or confirmed seller offers.</p>
+
+<div class="grid">
+
+<div class="item">
+<div class="icon">🏡</div>
+<h3>Residential Plot - Wakiso</h3>
+<p><strong>Location:</strong> Wakiso District, Uganda</p>
+<p><strong>Plot Size:</strong> 50 × 100 feet</p>
+<p>Sample residential plot suitable for planning a family home.</p>
+<p class="price">UGX 25,000,000</p>
+<p><strong>Seller:</strong> Sample Seller</p>
+<button onclick="addCart('Residential Plot - Wakiso',25000000,'50 x 100 feet')">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="icon">🌳</div>
+<h3>Residential Plot - Mukono</h3>
+<p><strong>Location:</strong> Mukono District, Uganda</p>
+<p><strong>Plot Size:</strong> 50 × 100 feet</p>
+<p>Sample plot in a developing residential area.</p>
+<p class="price">UGX 18,000,000</p>
+<p><strong>Seller:</strong> Sample Seller</p>
+<button onclick="addCart('Residential Plot - Mukono',18000000,'50 x 100 feet')">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="icon">🏘️</div>
+<h3>Residential Plot - Mbarara</h3>
+<p><strong>Location:</strong> Mbarara District, Uganda</p>
+<p><strong>Plot Size:</strong> 50 × 100 feet</p>
+<p>Sample plot for residential development.</p>
+<p class="price">UGX 15,000,000</p>
+<p><strong>Seller:</strong> Sample Seller</p>
+<button onclick="addCart('Residential Plot - Mbarara',15000000,'50 x 100 feet')">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="icon">🌿</div>
+<h3>Residential Plot - Jinja</h3>
+<p><strong>Location:</strong> Jinja District, Uganda</p>
+<p><strong>Plot Size:</strong> 50 × 100 feet</p>
+<p>Sample residential land listing in Jinja.</p>
+<p class="price">UGX 20,000,000</p>
+<p><strong>Seller:</strong> Sample Seller</p>
+<button onclick="addCart('Residential Plot - Jinja',20000000,'50 x 100 feet')">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="icon">🏠</div>
+<h3>Residential Plot - Entebbe</h3>
+<p><strong>Location:</strong> Entebbe, Uganda</p>
+<p><strong>Plot Size:</strong> 50 × 100 feet</p>
+<p>Sample plot for a planned residential property.</p>
+<p class="price">UGX 45,000,000</p>
+<p><strong>Seller:</strong> Sample Seller</p>
+<button onclick="addCart('Residential Plot - Entebbe',45000000,'50 x 100 feet')">Add to Cart</button>
+</div>
+
+<div class="item">
+<div class="icon">🌄</div>
+<h3>Residential Plot - Hoima</h3>
+<p><strong>Location:</strong> Hoima District, Uganda</p>
+<p><strong>Plot Size:</strong> 50 × 100 feet</p>
+<p>Sample land listing for residential development.</p>
+<p class="price">UGX 12,000,000</p>
+<p><strong>Seller:</strong> Sample Seller</p>
+<button onclick="addCart('Residential Plot - Hoima',12000000,'50 x 100 feet')">Add to Cart</button>
+</div>
+
+</div>
+
+<footer>
+<p>DAMIC APP - Residential Land Marketplace</p>
+<p>© 2026 DAMIC APP</p>
+</footer>
+
+<script>
+function addCart(name,price,size){
+let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
+
+cart.push({
+name:name,
+price:price,
+option:size,
+quantity:1,
+seller:"Sample Seller"
+});
+
+localStorage.setItem("damicCart",JSON.stringify(cart));
+alert(name+" added to your cart!");
+}
+</script>
+
+</body>
+</html>
