@@ -5,20 +5,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DAMIC APP | Customer Account</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #f1f4f8;
+      background: #f1f7f2;
       color: #202536;
     }
+
     header {
-      background: #102b50;
+      background: #147a38;
       color: white;
       padding: 20px;
       text-align: center;
     }
+
     .container {
       max-width: 420px;
       margin: 35px auto;
@@ -27,7 +31,9 @@
       border-radius: 12px;
       box-shadow: 0 3px 12px #0002;
     }
+
     h2 { text-align: center; }
+
     input {
       width: 100%;
       padding: 13px;
@@ -35,22 +41,28 @@
       border: 1px solid #ccc;
       border-radius: 6px;
     }
+
     button {
       width: 100%;
       padding: 13px;
       margin-top: 12px;
-      background: #f2a900;
+      background: #16833c;
+      color: white;
       border: 0;
       border-radius: 6px;
       font-weight: bold;
       cursor: pointer;
     }
+
     button:disabled { opacity: .6; }
+
     .switch {
       text-align: center;
       margin-top: 20px;
     }
-    a { color: #1675ad; }
+
+    a { color: #16833c; }
+
     #message {
       text-align: center;
       color: #1675ad;
@@ -58,177 +70,223 @@
     }
   </style>
 </head>
+
 <body>
-  <header>
-    <h1>DAMIC APP</h1>
-    <p>Customer Account</p>
-  </header>
 
-  <div class="container">
-    <h2 id="formTitle">Create Account</h2>
+<header>
+  <h1>DAMIC APP</h1>
+  <p>Customer Account</p>
+</header>
 
-    <form id="registerForm">
-      <div id="registrationFields">
-        <input type="text" id="full_name"
-          placeholder="Full name" required maxlength="150">
+<div class="container">
 
-        <input type="tel" id="phone"
-          placeholder="Phone number" required maxlength="30">
-      </div>
+  <h2 id="formTitle">Customer Login</h2>
 
-      <input type="email" id="email"
-        placeholder="Email address" required maxlength="255">
+  <form id="customerForm">
 
-      <input type="password" id="password"
-        placeholder="Password" required minlength="8">
+    <div id="registrationFields" hidden>
+      <input
+        type="text"
+        id="full_name"
+        placeholder="Full name"
+        maxlength="150"
+        autocomplete="name"
+      >
 
-      <button type="submit" id="submitButton">
-        Create Account
-      </button>
-    </form>
-
-    <div class="switch">
-      <span id="switchText">Already registered?</span>
-      <a href="#" id="switchLink">Login here</a>
+      <input
+        type="tel"
+        id="phone"
+        placeholder="Phone number"
+        maxlength="30"
+        autocomplete="tel"
+      >
     </div>
 
-    <p id="message" role="status" aria-live="polite"></p>
+    <input
+      type="email"
+      id="email"
+      placeholder="Email address"
+      maxlength="255"
+      autocomplete="email"
+      required
+    >
+
+    <input
+      type="password"
+      id="password"
+      placeholder="Password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button type="submit" id="submitButton">
+      Login
+    </button>
+
+  </form>
+
+  <div class="switch">
+    <span id="switchText">New customer?</span>
+    <a href="#" id="switchLink">Create account</a>
   </div>
 
-  <script>
-    const API_URL =
-      "https://damic-app-backend-api.onrender.com";
+  <p id="message" role="status" aria-live="polite"></p>
 
-    const form = document.getElementById("registerForm");
-    const message = document.getElementById("message");
-    const button = document.getElementById("submitButton");
-    const title = document.getElementById("formTitle");
-    const fields = document.getElementById("registrationFields");
-    const switchText = document.getElementById("switchText");
-    const switchLink = document.getElementById("switchLink");
-    const password = document.getElementById("password");
+  <p style="text-align:center;">
+    <a href="home.html">Back to Home</a>
+  </p>
 
-    let mode = "register";
+</div>
 
-    switchLink.addEventListener("click", function(e) {
-      e.preventDefault();
+<script>
+  const API_URL =
+    "https://damic-app-backend-api.onrender.com";
 
-      mode = mode === "register" ? "login" : "register";
+  const form = document.getElementById("customerForm");
+  const message = document.getElementById("message");
+  const button = document.getElementById("submitButton");
+  const title = document.getElementById("formTitle");
+  const fields = document.getElementById("registrationFields");
+  const switchText = document.getElementById("switchText");
+  const switchLink = document.getElementById("switchLink");
 
-      fields.hidden = mode === "login";
+  const nameInput = document.getElementById("full_name");
+  const phoneInput = document.getElementById("phone");
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
 
-      document.getElementById("full_name").required =
-        mode === "register";
+  let mode = "login";
 
-      document.getElementById("phone").required =
-        mode === "register";
+  function setMode(newMode) {
+    mode = newMode;
 
-      password.minLength = mode === "register" ? 8 : 1;
+    const registering = mode === "register";
 
-      title.textContent =
-        mode === "register" ? "Create Account" : "Customer Login";
+    fields.hidden = !registering;
 
-      button.textContent =
-        mode === "register" ? "Create Account" : "Login";
+    nameInput.required = registering;
+    phoneInput.required = registering;
 
-      switchText.textContent =
-        mode === "register" ? "Already registered?" : "New customer?";
+    passwordInput.minLength = registering ? 8 : 1;
+    passwordInput.autocomplete =
+      registering ? "new-password" : "current-password";
 
-      switchLink.textContent =
-        mode === "register" ? "Login here" : "Create account";
+    title.textContent =
+      registering ? "Create Customer Account" : "Customer Login";
 
-      message.textContent = "";
-      form.reset();
-    });
+    button.textContent =
+      registering ? "Create Account" : "Login";
 
-    form.addEventListener("submit", async function(e) {
-      e.preventDefault();
+    switchText.textContent =
+      registering ? "Already have an account?" : "New customer?";
 
-      const isRegister = mode === "register";
+    switchLink.textContent =
+      registering ? "Login here" : "Create account";
 
-      const customer = {
-        email: document.getElementById("email").value.trim(),
-        password: password.value
-      };
+    message.textContent = "";
+    form.reset();
+  }
 
-      if (isRegister) {
-        customer.full_name =
-          document.getElementById("full_name").value.trim();
+  switchLink.addEventListener("click", function(event) {
+    event.preventDefault();
 
-        customer.phone =
-          document.getElementById("phone").value.trim();
+    setMode(mode === "login" ? "register" : "login");
+  });
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const registering = mode === "register";
+
+    const customer = {
+      email: emailInput.value.trim().toLowerCase(),
+      password: passwordInput.value
+    };
+
+    if (registering) {
+      customer.full_name = nameInput.value.trim();
+      customer.phone = phoneInput.value.trim();
+
+      if (customer.password.length < 8) {
+        message.style.color = "red";
+        message.textContent =
+          "Password must contain at least 8 characters.";
+        return;
+      }
+    }
+
+    button.disabled = true;
+    button.textContent = "Please wait...";
+    message.style.color = "#333";
+    message.textContent = "Connecting to DAMIC APP...";
+
+    try {
+      const response = await fetch(
+        API_URL + (
+          registering ? "/api/register" : "/api/login"
+        ),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(customer)
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Request failed."
+        );
       }
 
-      button.disabled = true;
-      button.textContent = "Please wait...";
-      message.textContent = "Connecting to DAMIC APP...";
+      if (registering) {
+        message.style.color = "green";
+        message.textContent =
+          result.message ||
+          "Account created successfully. Please log in.";
 
-      try {
-        const response = await fetch(
-          API_URL + (isRegister ? "/api/register" : "/api/login"),
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify(customer)
-          }
+        setMode("login");
+        emailInput.value = customer.email;
+
+      } else {
+        if (!result.token || !result.customer) {
+          throw new Error("Invalid login response.");
+        }
+
+        sessionStorage.setItem(
+          "damic_customer_token",
+          result.token
         );
 
-        const result = await response.json();
+        sessionStorage.setItem(
+          "damic_customer",
+          JSON.stringify(result.customer)
+        );
 
-        if (!response.ok) {
-          throw new Error(result.message || "Request failed.");
-        }
-
-        if (isRegister) {
-          message.textContent =
-            "Account created! You can now log in.";
-
-          mode = "login";
-          fields.hidden = true;
-          document.getElementById("full_name").required = false;
-          document.getElementById("phone").required = false;
-          password.minLength = 1;
-          title.textContent = "Customer Login";
-          button.textContent = "Login";
-          switchText.textContent = "New customer?";
-          switchLink.textContent = "Create account";
-          form.reset();
-
-        } else {
-          if (!result.token || !result.customer) {
-            throw new Error("Invalid login response.");
-          }
-
-          sessionStorage.setItem(
-            "damic_customer_token", result.token
-          );
-
-          sessionStorage.setItem(
-            "damic_customer",
-            JSON.stringify(result.customer)
-          );
-
-          message.textContent =
-            "Login successful! Your account is ready.";
-
-          window.location.href = "customer-dashboard.html";
-        }
-
-      } catch (error) {
+        message.style.color = "green";
         message.textContent =
-          error.message || "Connection failed. Please try again.";
-      } finally {
-        button.disabled = false;
+          "Login successful. Opening DAMIC APP...";
 
-        if (mode === "login") {
-          button.textContent = "Login";
-        } else {
-          button.textContent = "Create Account";
-        }
+        window.location.href = "home.html";
       }
-    });
-  </script>
+
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent =
+        error.message || "Connection failed. Please try again.";
+    } finally {
+      button.disabled = false;
+      button.textContent =
+        mode === "register" ? "Create Account" : "Login";
+    }
+  });
+
+  setMode("login");
+</script>
+
 </body>
 </html>
+
