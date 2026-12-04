@@ -1,81 +1,98 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAMIC APP - Seller Login</title>
+  <title>DAMIC APP - Seller Access</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f4f4f4;
+      background: #f1f8f3;
       padding: 20px;
     }
     .container {
       max-width: 420px;
-      margin: 40px auto;
+      margin: 50px auto;
       background: white;
       padding: 25px;
       border-radius: 12px;
+      text-align: center;
     }
-    h2 { text-align: center; }
-    input, button {
-      width: 100%;
-      padding: 13px;
-      margin: 10px 0;
-      box-sizing: border-box;
-    }
+    h2 { color: #087b36; }
     button {
-      background: #b8860b;
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      background: #087b36;
       color: white;
       border: none;
       border-radius: 6px;
+      font-size: 16px;
     }
-    #message { text-align: center; }
+    #message { line-height: 1.6; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2>Seller Login</h2>
-    <form id="loginForm">
-      <input type="email" id="email" placeholder="Seller email" required>
-      <input type="password" id="password" placeholder="Password" required>
-      <button type="submit">Login</button>
-    </form>
-    <p id="message"></p>
-  </div>
 
-  <script>
-    const API_URL = "https://damic-app-backend-api.onrender.com";
+<div class="container">
+  <h2>Seller Access</h2>
+  <p id="message">Checking your customer account...</p>
+  <button id="loginButton" style="display:none"
+    onclick="location.href='login.html'">
+    Customer Login
+  </button>
+  <button id="homeButton"
+    onclick="location.href='home.html'">
+    Back to Home
+  </button>
+</div>
 
-    document.getElementById("loginForm").addEventListener("submit", async function(event) {
-      event.preventDefault();
+<script>
+const API_URL = "https://damic-app-backend-api.onrender.com";
+const token = sessionStorage.getItem("damic_customer_token");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const message = document.getElementById("message");
+async function checkSellerAccess() {
+  if (!token) {
+    message.textContent = "Please log in using your customer account.";
+    loginButton.style.display = "block";
+    return;
+  }
 
-      message.textContent = "Signing in...";
-
-      try {
-        const response = await fetch(API_URL + "/api/seller/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message || "Login failed.");
-        }
-
-        sessionStorage.setItem("sellerToken", result.token);
-        window.location.href = "seller-dashboard.html";
-
-      } catch (error) {
-        message.textContent = error.message;
+  try {
+    const response = await fetch(API_URL + "/api/seller/me", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token
       }
     });
-  </script>
+
+    const result = await response.json();
+
+    if (response.ok) {
+      message.textContent =
+        "Seller access approved! Your customer account is now authorized for seller activities.";
+    } else if (response.status === 403) {
+      message.textContent =
+        "Your seller application is not yet approved. Please wait for administrator approval.";
+    } else if (response.status === 401) {
+      message.textContent =
+        "Your login session has expired. Please log in again.";
+      loginButton.style.display = "block";
+    } else {
+      message.textContent = result.message || "Could not verify seller access.";
+    }
+
+  } catch (error) {
+    message.textContent =
+      "Unable to connect to the server. Please try again.";
+  }
+}
+
+checkSellerAccess();
+</script>
+
 </body>
 </html>
