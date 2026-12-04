@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - Houses</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #222;
+    }
+    header {
+      background: #087b45;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 8px;
+      font-weight: bold;
+    }
+    h2 { text-align: center; }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      padding: 20px;
+    }
+    .item {
+      background: white;
+      padding: 22px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 8px #00000018;
+      text-decoration: none;
+      color: #222;
+    }
+    .item:hover { transform: translateY(-3px); }
+    .icon { font-size: 55px; }
+    .item h3 { color: #087b45; }
+    .item p { color: #555; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>DAMIC APP</h1>
+  <h2>Houses & Properties</h2>
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="land.html">Land</a>
+    <a href="cart.html">Cart</a>
+  </nav>
+</header>
+
+<h2>Choose a House Category</h2>
+
+<div class="container">
+
+  <a href="bungalows-shop.html" class="item">
+    <div class="icon">🏡</div>
+    <h3>Bungalows</h3>
+    <p>Browse bungalow properties</p>
+  </a>
+
+  <a href="apartments-shop.html" class="item">
+    <div class="icon">🏢</div>
+    <h3>Apartments</h3>
+    <p>Browse apartments for sale</p>
+  </a>
+
+  <a href="mansions-shop.html" class="item">
+    <div class="icon">🏰</div>
+    <h3>Mansions</h3>
+    <p>Browse luxury houses</p>
+  </a>
+
+  <a href="rental-houses-shop.html" class="item">
+    <div class="icon">🔑</div>
+    <h3>Rental Houses</h3>
+    <p>Browse houses for rent</p>
+  </a>
+
+  <a href="townhouses-shop.html" class="item">
+    <div class="icon">🏘️</div>
+    <h3>Townhouses</h3>
+    <p>Browse townhouse properties</p>
+  </a>
+
+  <a href="commercial-buildings-shop.html" class="item">
+    <div class="icon">🏬</div>
+    <h3>Commercial Buildings</h3>
+    <p>Browse shops and business buildings</p>
+  </a>
+
+</div>
+
+</body>
+</html>
+
