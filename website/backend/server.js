@@ -781,6 +781,46 @@ app.get("/api/products", async (req, res) => {
   }
 });
 
+// =====================================
+// SELLER PRODUCT DIAGNOSTICS
+// =====================================
+
+app.get(
+  "/api/seller/products/diagnostics",
+  authenticateSeller,
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        `SELECT
+           id,
+           name,
+           category,
+           subcategory,
+           status,
+           stock,
+           image_url IS NOT NULL AS has_image
+         FROM products
+         WHERE seller_id = $1
+         ORDER BY created_at DESC`,
+        [req.sellerId]
+      );
+
+      res.json({
+        message: "Seller product diagnostics loaded.",
+        seller_status: req.seller.status,
+        products: result.rows
+      });
+
+    } catch (error) {
+      console.error("Product diagnostics error:", error.message);
+
+      res.status(500).json({
+        message: "Could not check product details."
+      });
+    }
+  }
+);
+
 // GET SELLER PRODUCTS
 app.get(
   "/api/seller/products",
