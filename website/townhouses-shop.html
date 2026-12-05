@@ -14,6 +14,7 @@ h2{text-align:center}
 .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
 .item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
 .photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.item img{width:100%;height:155px;object-fit:cover;border-radius:8px}
 .price{color:#087b45;font-weight:bold;font-size:19px}
 button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
 .note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
@@ -34,92 +35,127 @@ button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-ra
 <h2>Townhouse Listings</h2>
 
 <div class="note">
-These are demonstration listings with illustrative prices, not verified properties for sale. Independently verify ownership, title, boundaries, building condition, approvals and seller authority before making any payment.
+Listings are uploaded by approved sellers. Verify ownership, title, boundaries, building condition, approvals and seller authority before making any payment.
 </div>
 
-<div class="container">
-
-<div class="item">
-<div class="photo">🏘️</div>
-<h3>Modern Townhouse - Kampala</h3>
-<p>Location: Kampala</p>
-<p>Bedrooms: 3 | Bathrooms: 3</p>
-<p>Modern family townhouse.</p>
-<p class="price">UGX 280,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Modern Townhouse - Kampala',280000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏡</div>
-<h3>Family Townhouse - Wakiso</h3>
-<p>Location: Wakiso</p>
-<p>Bedrooms: 3 | Bathrooms: 2</p>
-<p>Comfortable residential townhouse.</p>
-<p class="price">UGX 210,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Family Townhouse - Wakiso',210000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏘️</div>
-<h3>Executive Townhouse - Entebbe</h3>
-<p>Location: Entebbe</p>
-<p>Bedrooms: 4 | Bathrooms: 3</p>
-<p>Spacious executive-style home.</p>
-<p class="price">UGX 350,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Executive Townhouse - Entebbe',350000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏠</div>
-<h3>Compact Townhouse - Mbarara</h3>
-<p>Location: Mbarara</p>
-<p>Bedrooms: 2 | Bathrooms: 2</p>
-<p>Sample two-bedroom townhouse.</p>
-<p class="price">UGX 145,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Compact Townhouse - Mbarara',145000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏡</div>
-<h3>Contemporary Townhouse - Jinja</h3>
-<p>Location: Jinja</p>
-<p>Bedrooms: 3 | Bathrooms: 2</p>
-<p>Contemporary residential design.</p>
-<p class="price">UGX 190,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Contemporary Townhouse - Jinja',190000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏘️</div>
-<h3>Spacious Townhouse - Mukono</h3>
-<p>Location: Mukono</p>
-<p>Bedrooms: 4 | Bathrooms: 3</p>
-<p>Sample spacious family property.</p>
-<p class="price">UGX 230,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Spacious Townhouse - Mukono',230000000)">Add to Cart</button>
-</div>
-
-</div>
+<p class="note" id="status">Loading townhouse listings...</p>
+<div class="container" id="products"></div>
 
 <script>
-function addCart(name,price){
-let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
-cart.push({
-name:name,
-price:price,
-option:"Townhouse property",
-quantity:1,
-seller:"Sample Seller"
-});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadTownhouses() {
+    const container = document.getElementById("products");
+    const status = document.getElementById("status");
+
+    try {
+        const response = await fetch(
+            API_URL + "/api/products?category=" + encodeURIComponent("Houses")
+        );
+
+        if (!response.ok) throw new Error("Could not load listings.");
+
+        const data = await response.json();
+
+        const keywords = [
+            "townhouse", "townhouses", "town house",
+            "town houses", "terraced house",
+            "terraced home", "row house", "row houses"
+        ];
+
+        const products = (data.products || []).filter(product => {
+            const combined = (
+                (product.name || "") + " " +
+                (product.description || "") + " " +
+                (product.subcategory || "")
+            ).toLowerCase();
+
+            return keywords.some(word => combined.includes(word));
+        });
+
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+            status.textContent = "No townhouse listings are available yet. Approved seller listings will appear here.";
+            return;
+        }
+
+        status.textContent = products.length + " townhouse listing(s) available.";
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            if (product.image_url) {
+                const image = document.createElement("img");
+                image.src = product.image_url;
+                image.alt = product.name || "Townhouse";
+                image.onerror = function() {
+                    this.style.display = "none";
+                };
+                card.appendChild(image);
+            } else {
+                const photo = document.createElement("div");
+                photo.className = "photo";
+                photo.textContent = "🏘️";
+                card.appendChild(photo);
+            }
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const description = document.createElement("p");
+            description.textContent = product.description || "No description provided.";
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "UGX " + Number(product.price).toLocaleString("en-US");
+
+            const seller = document.createElement("p");
+            seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+            const stock = document.createElement("p");
+            stock.textContent = "Available: " + product.stock;
+
+            const button = document.createElement("button");
+            button.textContent = "Add to Cart";
+            button.addEventListener("click", function() {
+                addToCart(product);
+            });
+
+            card.append(name, description, price, seller, stock, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        status.textContent = "Unable to load townhouse listings. Please refresh and try again.";
+    }
 }
+
+function addToCart(product) {
+    let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+    const existing = cart.find(item =>
+        String(item.product_id) === String(product.id)
+    );
+
+    if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+    } else {
+        cart.push({
+            product_id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            quantity: 1,
+            seller: product.seller_name || "Marketplace Seller"
+        });
+    }
+
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+    alert(product.name + " added to cart!");
+}
+
+loadTownhouses();
 </script>
 
 </body>
