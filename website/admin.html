@@ -143,7 +143,16 @@
     </div>
 
     <div id="applications"></div>
+<div class="panel">
+  <h2>Product Approvals</h2>
+  <p id="productSummary">Products awaiting review</p>
 
+  <button id="refreshProductsButton" type="button">
+    Refresh Products
+  </button>
+</div>
+
+<div id="products"></div>
   </section>
 
 </div>
@@ -156,13 +165,15 @@
   const message = document.getElementById("message");
   const applications = document.getElementById("applications");
   const summary = document.getElementById("summary");
-
+const products = document.getElementById("products");
+const productSummary = document.getElementById("productSummary");
   let adminToken = sessionStorage.getItem("damic_admin_token");
 
   function showDashboard() {
-    loginPanel.classList.add("hidden");
-    dashboard.classList.remove("hidden");
-    loadApplications();
+  loginPanel.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  loadApplications();
+  loadProducts();
   }
 
   function logout() {
@@ -364,11 +375,153 @@
       rejectButton.disabled = false;
     }
   }
+async function loadProducts() {
+  products.replaceChildren();
+  productSummary.textContent = "Loading products...";
 
-  document.getElementById("adminForm")
-    .addEventListener("submit", async function(e) {
-      e.preventDefault();
+  try {
+    const response = await fetch(API_URL + "/api/admin/products", {
+      headers: {
+        Authorization: "Bearer " + adminToken
+      }
+    });
 
+    const result = await response.json();
+
+    if (response.status === 401) {
+      logout();
+      message.textContent = "Please log in again.";
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not load products.");
+    }
+
+    const list = result.products || [];
+
+    const pending = list.filter(p => p.status === "pending").length;
+    const approved = list.filter(p => p.status === "active").length;
+    const rejected = list.filter(p => p.status === "rejected").length;
+
+    productSummary.textContent =
+      "Total: " + list.length +
+      " | Pending: " + pending +
+      " | Approved: " + approved +
+      " | Rejected: " + rejected;
+
+    if (list.length === 0) {
+      products.textContent = "No products found.";
+      return;
+    }
+
+    list.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "application";
+
+      const heading = document.createElement("h3");
+      heading.textContent = product.name || "Unnamed product";
+
+      const details = document.createElement("div");
+      details.className = "details";
+
+      [
+        ["Seller", product.business_name],
+        ["Description", product.description],
+        ["Category", product.category],
+        ["Subcategory", product.subcategory],
+        ["Price", product.price],
+        ["Stock", product.stock]
+      ].forEach(([label, value]) => {
+        const line = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        line.append(strong, document.createTextNode(String(value ?? "")));
+        details.appendChild(line);
+      });
+
+      const status = document.createElement("p");
+      status.className = "status " + product.status;
+      status.textContent =
+        "Status: " +
+        (product.status === "active" ? "Approved" : product.status);
+
+      card.append(heading, details, status);
+
+      if (product.status === "pending") {
+        const approve = document.createElement("button");
+        approve.textContent = "Approve";
+
+        const reject = document.createElement("button");
+        reject.textContent = "Reject";
+        reject.className = "reject";
+
+        approve.addEventListener("click", () => {
+          updateProductStatus(product.id, "approved", approve, reject);
+        });
+
+        reject.addEventListener("click", () => {
+          updateProductStatus(product.id, "rejected", approve, reject);
+        });
+
+        card.append(approve, reject);
+      }
+
+      products.appendChild(card);
+    });
+
+  } catch (error) {
+    productSummary.textContent = error.message;
+  }
+}
+
+async function updateProductStatus(id, status, approveButton, rejectButton) {
+  if (!confirm("Are you sure you want to " + status + " this product?")) {
+    return;
+  }
+
+  approveButton.disabled = true;
+  rejectButton.disabled = true;
+
+  try {
+    const response = await fetch(
+      API_URL + "/api/admin/products/" +
+      encodeURIComponent(id) + "/status",
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + adminToken
+        },
+        body: JSON.stringify({ status })
+      }
+    );
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      logout();
+      message.textContent = "Please log in again.";
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not update product.");
+    }
+
+    alert(result.message);
+    await loadProducts();
+
+  } catch (error) {
+    alert(error.message);
+    approveButton.disabled = false;
+    rejectButton.disabled = false;
+  }
+  }
+  document.getElementById("refreshProductsButton")
+  .addEventListener("click", loadProducts);
+document.getElementById("adminForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
       const button = document.getElementById("loginButton");
       button.disabled = true;
       message.textContent = "Checking administrator details...";
