@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,8 +15,9 @@ h2{text-align:center}
 .item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
 .item img{width:100%;height:160px;object-fit:cover;border-radius:8px}
 .price{color:#087a3c;font-weight:bold}
-select,button{width:100%;padding:11px;margin-top:8px;border-radius:6px}
-button{background:#087a3c;color:white;border:0;font-weight:bold;cursor:pointer}
+button{width:100%;padding:11px;margin-top:8px;border-radius:6px;background:#087a3c;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
+.seller{color:#555;font-size:13px}
 </style>
 </head>
 <body>
@@ -30,73 +32,125 @@ button{background:#087a3c;color:white;border:0;font-weight:bold;cursor:pointer}
 </header>
 
 <h2>Shop Sports Clothing</h2>
-<div class="grid">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=600&q=80" alt="Tracksuit">
-<h3>Tracksuits</h3>
-<p>Comfortable clothing sets for sports and training.</p>
-<p class="price">UGX 95,000</p>
-<select id="p1"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option></select>
-<button onclick="addCart('Tracksuits',95000,'p1')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80" alt="Sports T-shirt">
-<h3>Sports T-Shirts</h3>
-<p>Lightweight shirts for workouts and outdoor activities.</p>
-<p class="price">UGX 35,000</p>
-<select id="p2"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option></select>
-<button onclick="addCart('Sports T-Shirts',35000,'p2')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1506629905607-d9d7b8e5c8c3?auto=format&fit=crop&w=600&q=80" alt="Sports leggings">
-<h3>Sports Leggings</h3>
-<p>Stretchable leggings for exercise and training.</p>
-<p class="price">UGX 45,000</p>
-<select id="p3"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option></select>
-<button onclick="addCart('Sports Leggings',45000,'p3')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80" alt="Training shorts">
-<h3>Training Shorts</h3>
-<p>Lightweight shorts for sports and fitness activities.</p>
-<p class="price">UGX 30,000</p>
-<select id="p4"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option></select>
-<button onclick="addCart('Training Shorts',30000,'p4')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80" alt="Sports jacket">
-<h3>Sports Jackets</h3>
-<p>Jackets for outdoor sports and warm-ups.</p>
-<p class="price">UGX 85,000</p>
-<select id="p5"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option></select>
-<button onclick="addCart('Sports Jackets',85000,'p5')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?auto=format&fit=crop&w=600&q=80" alt="Sports socks">
-<h3>Sports Socks</h3>
-<p>Comfortable socks for sports and daily training.</p>
-<p class="price">UGX 15,000</p>
-<select id="p6"><option value="">Choose Pack</option><option>1 Pair</option><option>3 Pairs</option><option>5 Pairs</option></select>
-<button onclick="addCart('Sports Socks',15000,'p6')">Add to Cart</button>
-</div>
-
-</div>
+<div id="message" class="message">Loading sports clothing...</div>
+<div class="grid" id="products"></div>
 
 <script>
-function addCart(name,price,selectId){
-const option=document.getElementById(selectId).value;
-if(!option){alert("Please choose an option first.");return;}
-let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-cart.push({name:name,price:price,option:option,quantity:1,seller:"Sample Seller"});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadProducts(){
+  const grid = document.getElementById("products");
+  const message = document.getElementById("message");
+
+  try{
+    const response = await fetch(
+      API_URL + "/api/products?category=" + encodeURIComponent("Sports")
+    );
+
+    if(!response.ok) throw new Error("Could not load products.");
+
+    const data = await response.json();
+    const products = data.products || [];
+
+    const keywords = [
+      "sportswear","activewear","tracksuit","training shirt",
+      "sports shirt","jersey","shorts","leggings",
+      "sports trousers","compression","running vest",
+      "athletic wear","sports socks","training clothes",
+      "gym clothing","sweatpants","windbreaker",
+      "sports jacket","workout clothes","training wear",
+      "running clothes"
+    ];
+
+    const clothing = products.filter(product => {
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "") + " " +
+        (product.subcategory || "")
+      ).toLowerCase();
+
+      return keywords.some(word => details.includes(word));
+    });
+
+    grid.innerHTML = "";
+
+    if(clothing.length === 0){
+      message.textContent =
+        "No sports clothing products available yet. Please check again later.";
+      return;
+    }
+
+    message.textContent = clothing.length + " sports clothing product(s) available.";
+
+    clothing.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const image = document.createElement("img");
+      image.alt = product.name || "Sports clothing";
+      image.src = product.image_url || "";
+      image.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = "UGX " + Number(product.price).toLocaleString("en-UG");
+
+      const seller = document.createElement("p");
+      seller.className = "seller";
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.onclick = function(){
+        addCart(product);
+      };
+
+      card.append(image,name,description,price,seller,stock,button);
+      grid.appendChild(card);
+    });
+
+  }catch(error){
+    message.textContent =
+      "Unable to load products. Please refresh the page and try again.";
+    console.error(error);
+  }
 }
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if(existing){
+    existing.quantity += 1;
+  }else{
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name || "Marketplace seller"
+    });
+  }
+
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(product.name + " added to cart!");
+}
+
+loadProducts();
 </script>
 
 </body>
