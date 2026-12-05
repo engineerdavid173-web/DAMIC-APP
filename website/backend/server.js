@@ -715,12 +715,18 @@ async function createProductsTable() {
       price NUMERIC(14,2) NOT NULL CHECK (price > 0),
       stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
       image_url TEXT,
-      status VARCHAR(20) NOT NULL DEFAULT 'active',
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
       created_at TIMESTAMPTZ DEFAULT NOW(),
       updated_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+
+  await pool.query(`
+    ALTER TABLE products
+    ALTER COLUMN status SET DEFAULT 'pending'
+  `);
 }
+
 
 // =====================================
 // PUBLIC MARKETPLACE PRODUCTS
