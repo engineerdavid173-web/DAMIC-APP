@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,106 +8,136 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
-header{background:#087a3d;color:white;padding:18px;text-align:center}
+header{background:#087a45;color:white;padding:18px;text-align:center}
 nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
-h2{text-align:center}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;padding:15px}
-.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc;text-align:center}
+h2{text-align:center;color:#087a45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;padding:15px}
+.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
 .item img{width:100%;height:150px;object-fit:cover;border-radius:8px}
-.price{color:#087a3d;font-weight:bold}
-select,button{width:100%;padding:10px;margin-top:8px;border-radius:6px}
-button{background:#087a3d;color:white;border:0;font-weight:bold}
+.price{color:#087a45;font-weight:bold}
+button{width:100%;padding:10px;margin-top:8px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
 </style>
 </head>
 <body>
 
 <header>
 <h1>DAMIC APP</h1>
-<h2>Groceries Collection</h2>
+<h2 style="color:white">Groceries Collection</h2>
 <nav>
 <a href="home.html">Home</a>
-<a href="beauty.html">Beauty</a>
+<a href="beauty-shop.html">Beauty</a>
 </nav>
 </header>
 
 <h2>Shop Grocery Products</h2>
 
-<div class="products">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1542838132-92c53300491e" alt="Fresh fruits">
-<h3>Fresh Fruits</h3>
-<p>Fresh seasonal fruits for everyday meals.</p>
-<p class="price">UGX 15,000</p>
-<select id="grocery1"><option value="">Choose Quantity</option><option>1 kg</option><option>2 kg</option><option>5 kg</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Fresh Fruits',15000,'grocery1')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1540420773420-3366772f4999" alt="Fresh vegetables">
-<h3>Fresh Vegetables</h3>
-<p>Vegetables for healthy home cooking.</p>
-<p class="price">UGX 8,000</p>
-<select id="grocery2"><option value="">Choose Quantity</option><option>1 kg</option><option>2 kg</option><option>5 kg</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Fresh Vegetables',8000,'grocery2')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1586201375761-83865001e31c" alt="Rice and grains">
-<h3>Rice & Grains</h3>
-<p>Rice, beans and other household grains.</p>
-<p class="price">UGX 12,000</p>
-<select id="grocery3"><option value="">Choose Quantity</option><option>1 kg</option><option>2 kg</option><option>5 kg</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Rice & Grains',12000,'grocery3')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1550583724-b2692b85b150" alt="Milk and dairy">
-<h3>Milk & Dairy</h3>
-<p>Milk and other dairy products.</p>
-<p class="price">UGX 6,000</p>
-<select id="grocery4"><option value="">Choose Quantity</option><option>500 ml</option><option>1 litre</option><option>2 litres</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Milk & Dairy',6000,'grocery4')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1607623814075-e51df1bdc82f" alt="Meat products">
-<h3>Meat Products</h3>
-<p>Fresh meat products for home cooking.</p>
-<p class="price">UGX 18,000</p>
-<select id="grocery5"><option value="">Choose Quantity</option><option>500 g</option><option>1 kg</option><option>2 kg</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Meat Products',18000,'grocery5')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1608686207856-001b95cf60ca" alt="Cooking essentials">
-<h3>Cooking Essentials</h3>
-<p>Cooking oil, salt, sugar and other essentials.</p>
-<p class="price">UGX 10,000</p>
-<select id="grocery6"><option value="">Choose Product</option><option>Cooking Oil</option><option>Sugar</option><option>Salt</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Cooking Essentials',10000,'grocery6')">Add to Cart</button>
-</div>
-
+<div id="products" class="products">
+<p class="message">Loading grocery products...</p>
 </div>
 
 <script>
-function addCart(name,price,selectId){
-const option=document.getElementById(selectId).value;
-if(!option){
-alert("Please choose an option first.");
-return;
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadProducts(){
+  const container = document.getElementById("products");
+
+  try{
+    const response = await fetch(
+      API_URL + "/api/products?category=" + encodeURIComponent("Groceries")
+    );
+
+    if(!response.ok){
+      throw new Error("Could not connect to marketplace.");
+    }
+
+    const data = await response.json();
+    const products = data.products || [];
+
+    const groceryProducts = products.filter(product => {
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "") + " " +
+        (product.subcategory || "")
+      ).toLowerCase();
+
+      return /grocery|groceries|fruit|vegetable|produce|rice|grain|beans|milk|dairy|meat|chicken|fish|cooking oil|sugar|salt|flour|food|cereal|pasta|bread|egg|eggs|juice|water|snack/.test(details);
+    });
+
+    if(groceryProducts.length === 0){
+      container.innerHTML =
+        '<p class="message">No grocery products available yet. Please check again later.</p>';
+      return;
+    }
+
+    container.innerHTML = "";
+
+    groceryProducts.forEach(product => {
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const img = document.createElement("img");
+      img.src = product.image_url || "";
+      img.alt = product.name || "Grocery product";
+      img.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = "UGX " + Number(product.price).toLocaleString("en-UG");
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.addEventListener("click", () => addCart(product));
+
+      item.append(img,name,description,price,seller,stock,button);
+      container.appendChild(item);
+    });
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="message">Unable to load grocery products. Please refresh the page.</p>';
+    console.error(error);
+  }
 }
-let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-cart.push({name:name,price:price,option:option,quantity:1,seller:"Sample Seller"});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if(existing){
+    existing.quantity += 1;
+  }else{
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name
+    });
+  }
+
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(product.name + " added to cart!");
 }
+
+loadProducts();
 </script>
 
 </body>
