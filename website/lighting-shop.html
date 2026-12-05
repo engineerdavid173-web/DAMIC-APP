@@ -8,106 +8,137 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
-header{background:#087a3d;color:white;padding:18px;text-align:center}
+header{background:#087a45;color:white;padding:18px;text-align:center}
 nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
-h2{text-align:center}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;padding:15px}
-.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc;text-align:center}
+h2{text-align:center;color:#087a45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;padding:15px}
+.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
 .item img{width:100%;height:150px;object-fit:cover;border-radius:8px}
-.price{color:#087a3d;font-weight:bold}
-select,button{width:100%;padding:10px;margin-top:8px;border-radius:6px}
-button{background:#087a3d;color:white;border:0;font-weight:bold}
+.price{color:#087a45;font-weight:bold}
+button{width:100%;padding:10px;margin-top:8px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
 </style>
 </head>
 <body>
 
 <header>
 <h1>DAMIC APP</h1>
-<h2>Lighting Collection</h2>
+<h2 style="color:white">Lighting Collection</h2>
 <nav>
 <a href="home.html">Home</a>
 <a href="home-living.html">Home & Living</a>
+<a href="furniture-shop.html">Furniture</a>
 </nav>
 </header>
 
 <h2>Shop Lighting Products</h2>
 
-<div class="products">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c" alt="Ceiling lights">
-<h3>Ceiling Lights</h3>
-<p>Modern ceiling lighting for homes and offices.</p>
-<p class="price">UGX 85,000</p>
-<select id="light1"><option value="">Choose Style</option><option>Modern</option><option>Classic</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Ceiling Lights',85000,'light1')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c" alt="Table lamps">
-<h3>Table Lamps</h3>
-<p>Decorative lamps for desks and bedside tables.</p>
-<p class="price">UGX 45,000</p>
-<select id="light2"><option value="">Choose Colour</option><option>White</option><option>Black</option><option>Gold</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Table Lamps',45000,'light2')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c" alt="Floor lamps">
-<h3>Floor Lamps</h3>
-<p>Stylish standing lamps for living rooms.</p>
-<p class="price">UGX 120,000</p>
-<select id="light3"><option value="">Choose Colour</option><option>Black</option><option>White</option><option>Gold</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Floor Lamps',120000,'light3')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1513506003901-1e6a229e2d15" alt="Chandelier">
-<h3>Chandeliers</h3>
-<p>Elegant lighting for dining and living spaces.</p>
-<p class="price">UGX 250,000</p>
-<select id="light4"><option value="">Choose Style</option><option>Modern</option><option>Crystal</option><option>Classic</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Chandeliers',250000,'light4')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c" alt="LED bulbs">
-<h3>LED Bulbs</h3>
-<p>Energy-saving bulbs for everyday lighting.</p>
-<p class="price">UGX 15,000</p>
-<select id="light5"><option value="">Choose Wattage</option><option>5W</option><option>9W</option><option>12W</option><option>18W</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('LED Bulbs',15000,'light5')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1513506003901-1e6a229e2d15" alt="Outdoor lights">
-<h3>Outdoor Lights</h3>
-<p>Lighting for gardens, gates and outdoor spaces.</p>
-<p class="price">UGX 65,000</p>
-<select id="light6"><option value="">Choose Type</option><option>Solar</option><option>Wall Light</option><option>Garden Light</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Outdoor Lights',65000,'light6')">Add to Cart</button>
-</div>
-
+<div id="products" class="products">
+<p class="message">Loading lighting products...</p>
 </div>
 
 <script>
-function addCart(name,price,selectId){
-const option=document.getElementById(selectId).value;
-if(!option){
-alert("Please choose an option first.");
-return;
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadProducts(){
+  const container = document.getElementById("products");
+
+  try{
+    const response = await fetch(
+      API_URL + "/api/products?category=" + encodeURIComponent("Home & Living")
+    );
+
+    if(!response.ok){
+      throw new Error("Could not connect to marketplace.");
+    }
+
+    const data = await response.json();
+    const products = data.products || [];
+
+    const lightingProducts = products.filter(product => {
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "") + " " +
+        (product.subcategory || "")
+      ).toLowerCase();
+
+      return /lighting|light|lamp|bulb|chandelier|ceiling light|floor lamp|table lamp|led|solar light|outdoor light|wall light|spotlight|sconce/.test(details);
+    });
+
+    if(lightingProducts.length === 0){
+      container.innerHTML =
+        '<p class="message">No lighting products available yet. Please check again later.</p>';
+      return;
+    }
+
+    container.innerHTML = "";
+
+    lightingProducts.forEach(product => {
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const img = document.createElement("img");
+      img.src = product.image_url || "";
+      img.alt = product.name || "Lighting product";
+      img.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = "UGX " + Number(product.price).toLocaleString("en-UG");
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.addEventListener("click", () => addCart(product));
+
+      item.append(img,name,description,price,seller,stock,button);
+      container.appendChild(item);
+    });
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="message">Unable to load products. Please refresh the page.</p>';
+    console.error(error);
+  }
 }
-let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-cart.push({name:name,price:price,option:option,quantity:1,seller:"Sample Seller"});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if(existing){
+    existing.quantity += 1;
+  }else{
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name
+    });
+  }
+
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(product.name + " added to cart!");
 }
+
+loadProducts();
 </script>
 
 </body>
