@@ -127,6 +127,12 @@ button.secondary { background: #555; }
   <p>Manage your marketplace products here.</p>
 
   <button onclick="loadProducts()">Refresh Products</button>
+  <button type="button" onclick="checkProductDiagnostics()">
+  Check Product Status
+</button>
+
+<pre id="diagnosticResults"
+style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f7f2;padding:12px;border-radius:8px;"></pre>
 
   <button class="secondary" onclick="location.href='home.html'">
     Back to Home
@@ -686,6 +692,32 @@ async function deleteProduct(id) {
   } catch (error) {
 
     alert(error.message);
+  }
+}
+
+async function checkProductDiagnostics() {
+  const output = document.getElementById("diagnosticResults");
+
+  output.textContent = "Checking your products...";
+
+  try {
+    const response = await fetch(
+      API_URL + "/api/seller/products/diagnostics",
+      {
+        headers: headers()
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Diagnostic check failed.");
+    }
+
+    output.textContent = JSON.stringify(data, null, 2);
+
+  } catch (error) {
+    output.textContent = "Error: " + error.message;
   }
 }
 
