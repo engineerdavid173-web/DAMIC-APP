@@ -14,6 +14,7 @@ h2{text-align:center}
 .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
 .item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
 .photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.item img{width:100%;height:155px;object-fit:cover;border-radius:8px}
 .price{color:#087b45;font-weight:bold;font-size:19px}
 button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
 .note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
@@ -31,95 +32,130 @@ button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-ra
 </nav>
 </header>
 
-<h2>Available Rental House Examples</h2>
+<h2>Available Rental Houses</h2>
 
 <div class="note">
-These are demonstration rental listings and sample monthly rents, not verified available properties. Confirm availability, landlord authority, tenancy terms, deposit and all charges before paying.
+Rental listings are uploaded by approved sellers. Confirm availability, landlord authority, tenancy terms, deposit and all charges before paying. Rental prices should be clearly stated by the seller.
 </div>
 
-<div class="container">
-
-<div class="item">
-<div class="photo">🏠</div>
-<h3>Two-Bedroom House - Kampala</h3>
-<p>Location: Kampala</p>
-<p>Bedrooms: 2 | Bathrooms: 1</p>
-<p>Monthly rent</p>
-<p class="price">UGX 800,000</p>
-<p>Landlord: Sample Seller</p>
-<button onclick="addCart('Two-Bedroom Rental - Kampala',800000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏡</div>
-<h3>Three-Bedroom House - Wakiso</h3>
-<p>Location: Wakiso</p>
-<p>Bedrooms: 3 | Bathrooms: 2</p>
-<p>Monthly rent</p>
-<p class="price">UGX 650,000</p>
-<p>Landlord: Sample Seller</p>
-<button onclick="addCart('Three-Bedroom Rental - Wakiso',650000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏘️</div>
-<h3>One-Bedroom House - Mbarara</h3>
-<p>Location: Mbarara</p>
-<p>Bedrooms: 1 | Bathrooms: 1</p>
-<p>Monthly rent</p>
-<p class="price">UGX 350,000</p>
-<p>Landlord: Sample Seller</p>
-<button onclick="addCart('One-Bedroom Rental - Mbarara',350000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏠</div>
-<h3>Two-Bedroom House - Entebbe</h3>
-<p>Location: Entebbe</p>
-<p>Bedrooms: 2 | Bathrooms: 2</p>
-<p>Monthly rent</p>
-<p class="price">UGX 900,000</p>
-<p>Landlord: Sample Seller</p>
-<button onclick="addCart('Two-Bedroom Rental - Entebbe',900000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏡</div>
-<h3>Three-Bedroom House - Jinja</h3>
-<p>Location: Jinja</p>
-<p>Bedrooms: 3 | Bathrooms: 2</p>
-<p>Monthly rent</p>
-<p class="price">UGX 550,000</p>
-<p>Landlord: Sample Seller</p>
-<button onclick="addCart('Three-Bedroom Rental - Jinja',550000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🏘️</div>
-<h3>Two-Bedroom House - Mukono</h3>
-<p>Location: Mukono</p>
-<p>Bedrooms: 2 | Bathrooms: 1</p>
-<p>Monthly rent</p>
-<p class="price">UGX 450,000</p>
-<p>Landlord: Sample Seller</p>
-<button onclick="addCart('Two-Bedroom Rental - Mukono',450000)">Add to Cart</button>
-</div>
-
-</div>
+<p class="note" id="status">Loading rental listings...</p>
+<div class="container" id="products"></div>
 
 <script>
-function addCart(name,price){
-let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
-cart.push({
-name:name,
-price:price,
-option:"Monthly rental",
-quantity:1,
-seller:"Sample Seller"
-});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadRentalHouses() {
+    const container = document.getElementById("products");
+    const status = document.getElementById("status");
+
+    try {
+        const response = await fetch(
+            API_URL + "/api/products?category=" + encodeURIComponent("Houses")
+        );
+
+        if (!response.ok) throw new Error("Could not load listings.");
+
+        const data = await response.json();
+
+        const keywords = [
+            "rental", "rent", "for rent", "house to let",
+            "home to let", "residential letting",
+            "monthly rent", "rental house", "rental home"
+        ];
+
+        const products = (data.products || []).filter(product => {
+            const combined = (
+                (product.name || "") + " " +
+                (product.description || "") + " " +
+                (product.subcategory || "")
+            ).toLowerCase();
+
+            return keywords.some(word => combined.includes(word));
+        });
+
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+            status.textContent = "No rental house listings are available yet. Approved seller listings will appear here.";
+            return;
+        }
+
+        status.textContent = products.length + " rental listing(s) available.";
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            if (product.image_url) {
+                const image = document.createElement("img");
+                image.src = product.image_url;
+                image.alt = product.name || "Rental house";
+                image.onerror = function() {
+                    this.style.display = "none";
+                };
+                card.appendChild(image);
+            } else {
+                const photo = document.createElement("div");
+                photo.className = "photo";
+                photo.textContent = "🏠";
+                card.appendChild(photo);
+            }
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const description = document.createElement("p");
+            description.textContent = product.description || "No description provided.";
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "UGX " + Number(product.price).toLocaleString("en-US");
+
+            const rentNote = document.createElement("p");
+            rentNote.textContent = "Confirm rental period and payment terms with seller.";
+
+            const seller = document.createElement("p");
+            seller.textContent = "Landlord/Seller: " + (product.seller_name || "Marketplace Seller");
+
+            const button = document.createElement("button");
+            button.textContent = "Add to Cart";
+            button.addEventListener("click", function() {
+                addToCart(product);
+            });
+
+            card.append(name, description, price, rentNote, seller, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        status.textContent = "Unable to load rental listings. Please refresh and try again.";
+    }
 }
+
+function addToCart(product) {
+    let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+    const existing = cart.find(item =>
+        String(item.product_id) === String(product.id)
+    );
+
+    if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+    } else {
+        cart.push({
+            product_id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            quantity: 1,
+            seller: product.seller_name || "Marketplace Seller"
+        });
+    }
+
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+    alert(product.name + " added to cart!");
+}
+
+loadRentalHouses();
 </script>
 
 </body>
