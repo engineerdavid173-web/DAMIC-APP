@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Gym Accessories</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a45;color:white;text-align:center;padding:20px}
+nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
+h2{text-align:center;color:#087a45}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;padding:15px}
+.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
+.item img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+.price{color:#087a45;font-weight:bold}
+button{width:100%;padding:11px;margin-top:8px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2 style="color:white">Gym Accessories</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="sports.html">Sports</a>
+<a href="fitness-shop.html">Fitness Equipment</a>
+</nav>
+</header>
+
+<h2>Shop Gym Accessories</h2>
+
+<div id="products" class="grid">
+<p class="message">Loading gym accessories...</p>
+</div>
+
+<script>
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadProducts(){
+  const container = document.getElementById("products");
+
+  try{
+    const response = await fetch(
+      API_URL + "/api/products?category=" + encodeURIComponent("Sports")
+    );
+
+    if(!response.ok) throw new Error("Marketplace connection failed.");
+
+    const data = await response.json();
+    const products = data.products || [];
+
+    const gymProducts = products.filter(product => {
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "") + " " +
+        (product.subcategory || "")
+      ).toLowerCase();
+
+      return /gym accessory|gym accessories|gym gloves|lifting gloves|wrist wrap|lifting strap|weight belt|gym belt|knee sleeve|elbow sleeve|gym bag|water bottle|shaker bottle|foam roller|massage roller|grip strengthener|hand gripper|ankle strap|lifting hook|sweat towel|gym towel/.test(details);
+    });
+
+    if(gymProducts.length === 0){
+      container.innerHTML =
+        '<p class="message">No gym accessories available yet. Please check again later.</p>';
+      return;
+    }
+
+    container.innerHTML = "";
+
+    gymProducts.forEach(product => {
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const img = document.createElement("img");
+      img.src = product.image_url || "";
+      img.alt = product.name || "Gym accessory";
+      img.onerror = function(){this.style.display="none";};
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = "UGX " + Number(product.price).toLocaleString("en-UG");
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.addEventListener("click", () => addCart(product));
+
+      item.append(img,name,description,price,seller,stock,button);
+      container.appendChild(item);
+    });
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="message">Unable to load gym accessories. Please refresh the page.</p>';
+    console.error(error);
+  }
+}
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if(existing){
+    existing.quantity += 1;
+  }else{
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name
+    });
+  }
+
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(product.name + " added to cart!");
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
