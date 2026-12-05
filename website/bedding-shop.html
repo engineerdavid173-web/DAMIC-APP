@@ -135,6 +135,8 @@ async function loadBedding(){
       const name = document.createElement("h3");
 name.className = "product-name";
 name.textContent = product.name;
+      name.style.userSelect = "none";
+name.style.webkitUserSelect = "none";
 name.style.color = "#087a45";
 name.style.cursor = "pointer";
 name.style.textDecoration = "underline";
