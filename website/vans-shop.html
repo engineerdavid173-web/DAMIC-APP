@@ -15,8 +15,7 @@ h2{text-align:center}
 .item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
 .item img{width:100%;height:170px;object-fit:cover;border-radius:8px}
 .price{color:#087a3c;font-weight:bold}
-select,button{width:100%;padding:11px;margin-top:8px;border-radius:6px}
-button{background:#087a3c;color:white;border:0;font-weight:bold;cursor:pointer}
+button{width:100%;padding:11px;margin-top:8px;border-radius:6px;background:#087a3c;color:white;border:0;font-weight:bold;cursor:pointer}
 .note{text-align:center;color:#555;padding:0 12px}
 </style>
 </head>
@@ -32,81 +31,127 @@ button{background:#087a3c;color:white;border:0;font-weight:bold;cursor:pointer}
 </header>
 
 <h2>Browse Van Listings</h2>
-<p class="note">Sample vehicle listings and prices for demonstration only.</p>
+<p class="note">Vehicles listed by approved DAMIC APP sellers.</p>
 
-<div class="grid">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=700&q=80" alt="Toyota Hiace">
-<h3>Toyota Hiace</h3>
-<p>Passenger and commercial van for transport.</p>
-<p class="price">UGX 95,000,000</p>
-<select id="p1"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
-<button onclick="addCart('Toyota Hiace',95000000,'p1')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=700&q=80" alt="Nissan Caravan">
-<h3>Nissan Caravan</h3>
-<p>Spacious van for passenger and business transport.</p>
-<p class="price">UGX 78,000,000</p>
-<select id="p2"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
-<button onclick="addCart('Nissan Caravan',78000000,'p2')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=700&q=80" alt="Toyota Noah">
-<h3>Toyota Noah</h3>
-<p>Family van with flexible passenger seating.</p>
-<p class="price">UGX 48,000,000</p>
-<select id="p3"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
-<button onclick="addCart('Toyota Noah',48000000,'p3')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=700&q=80" alt="Honda Stepwgn">
-<h3>Honda Stepwgn</h3>
-<p>Comfortable family van with spacious seating.</p>
-<p class="price">UGX 52,000,000</p>
-<select id="p4"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
-<button onclick="addCart('Honda Stepwgn',52000000,'p4')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&fit=crop&w=700&q=80" alt="Volkswagen Transporter">
-<h3>Volkswagen Transporter</h3>
-<p>Practical van for cargo and passenger transport.</p>
-<p class="price">UGX 88,000,000</p>
-<select id="p5"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
-<button onclick="addCart('Volkswagen Transporter',88000000,'p5')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1551830820-330a71b99659?auto=format&fit=crop&w=700&q=80" alt="Mercedes-Benz Sprinter">
-<h3>Mercedes-Benz Sprinter</h3>
-<p>Large van for commercial and passenger use.</p>
-<p class="price">UGX 135,000,000</p>
-<select id="p6"><option value="">Choose Condition</option><option>Used</option><option>New</option></select>
-<button onclick="addCart('Mercedes-Benz Sprinter',135000000,'p6')">Add to Cart</button>
-</div>
-
-</div>
+<div id="message" class="note">Loading van listings...</div>
+<div class="grid" id="products"></div>
 
 <script>
-function addCart(name,price,selectId){
-const option=document.getElementById(selectId).value;
-if(!option){alert("Please choose a condition first.");return;}
-let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-cart.push({
-name:name,
-price:price,
-option:option,
-quantity:1,
-seller:"Sample Seller"
-});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadProducts(){
+  const grid = document.getElementById("products");
+  const message = document.getElementById("message");
+
+  try{
+    const response = await fetch(
+      API_URL + "/api/products?category=" + encodeURIComponent("Cars")
+    );
+
+    if(!response.ok) throw new Error("Could not load vehicles.");
+
+    const data = await response.json();
+    const products = data.products || [];
+
+    const keywords = [
+      "van","minivan","mini van","hiace",
+      "nissan caravan","toyota noah","noah",
+      "honda stepwgn","step wagon","stepwgn",
+      "volkswagen transporter","transporter",
+      "mercedes-benz sprinter","sprinter",
+      "toyota alphard","toyota voxy","voxy",
+      "mazda bongo","mitsubishi delica",
+      "passenger van","cargo van","commercial van"
+    ];
+
+    const vans = products.filter(product => {
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "") + " " +
+        (product.subcategory || "")
+      ).toLowerCase();
+
+      return keywords.some(word => details.includes(word));
+    });
+
+    grid.innerHTML = "";
+
+    if(vans.length === 0){
+      message.textContent =
+        "No van listings available yet. Please check again later.";
+      return;
+    }
+
+    message.textContent = vans.length + " van listing(s) available.";
+
+    vans.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const image = document.createElement("img");
+      image.alt = product.name || "Van";
+      image.src = product.image_url || "";
+      image.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = "UGX " + Number(product.price).toLocaleString("en-UG");
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.onclick = function(){
+        addCart(product);
+      };
+
+      card.append(image,name,description,price,seller,stock,button);
+      grid.appendChild(card);
+    });
+
+  }catch(error){
+    message.textContent =
+      "Unable to load van listings. Please refresh and try again.";
+    console.error(error);
+  }
 }
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if(existing){
+    existing.quantity += 1;
+  }else{
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name || "Marketplace seller"
+    });
+  }
+
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(product.name + " added to cart!");
+}
+
+loadProducts();
 </script>
 
 </body>
