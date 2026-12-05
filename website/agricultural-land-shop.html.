@@ -14,6 +14,7 @@ h2{text-align:center}
 .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
 .item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
 .photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.item img{width:100%;height:155px;object-fit:cover;border-radius:8px}
 .price{color:#087b45;font-weight:bold;font-size:19px}
 button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
 .note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
@@ -34,92 +35,131 @@ button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-ra
 <h2>Agricultural Land Listings</h2>
 
 <div class="note">
-These are demonstration listings, not verified properties for sale. Confirm ownership, land title, boundaries, access roads, permitted use and seller authority before making any payment.
+Only listings uploaded by approved sellers are displayed. Confirm ownership, land title, boundaries, access roads, permitted use and seller authority before making any payment.
 </div>
 
-<div class="container">
+<p class="note" id="status">Loading agricultural land listings...</p>
 
-<div class="item">
-<div class="photo">🌾</div>
-<h3>Farmland - Masaka</h3>
-<p>Location: Masaka</p>
-<p>Size: 5 acres</p>
-<p>Suitable for general farming.</p>
-<p class="price">UGX 45,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Farmland - Masaka',45000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🌱</div>
-<h3>Agricultural Land - Mbarara</h3>
-<p>Location: Mbarara</p>
-<p>Size: 10 acres</p>
-<p>Sample livestock and crop farming land.</p>
-<p class="price">UGX 85,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Agricultural Land - Mbarara',85000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🚜</div>
-<h3>Farm Land - Kiruhura</h3>
-<p>Location: Kiruhura</p>
-<p>Size: 15 acres</p>
-<p>Sample agricultural property.</p>
-<p class="price">UGX 120,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Farm Land - Kiruhura',120000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🌿</div>
-<h3>Crop Farming Land - Mbale</h3>
-<p>Location: Mbale</p>
-<p>Size: 4 acres</p>
-<p>Sample land for crop production.</p>
-<p class="price">UGX 38,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Crop Farming Land - Mbale',38000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🌳</div>
-<h3>Farm Land - Bushenyi</h3>
-<p>Location: Bushenyi</p>
-<p>Size: 8 acres</p>
-<p>Sample mixed farming property.</p>
-<p class="price">UGX 72,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Farm Land - Bushenyi',72000000)">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="photo">🌾</div>
-<h3>Agricultural Land - Lira</h3>
-<p>Location: Lira</p>
-<p>Size: 12 acres</p>
-<p>Sample crop farming property.</p>
-<p class="price">UGX 65,000,000</p>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Agricultural Land - Lira',65000000)">Add to Cart</button>
-</div>
-
-</div>
+<div class="container" id="products"></div>
 
 <script>
-function addCart(name,price){
-let cart=JSON.parse(localStorage.getItem("damicCart"))||[];
-cart.push({
-name:name,
-price:price,
-option:"Agricultural land",
-quantity:1,
-seller:"Sample Seller"
-});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadAgriculturalLand() {
+    const container = document.getElementById("products");
+    const status = document.getElementById("status");
+
+    try {
+        const response = await fetch(
+            API_URL + "/api/products?category=" + encodeURIComponent("Land")
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load listings.");
+        }
+
+        const data = await response.json();
+
+        const keywords = [
+            "agricultural land", "farmland", "farm land",
+            "farming land", "crop farming", "livestock land",
+            "pasture land", "grazing land", "ranch land",
+            "dairy farm", "cattle farm", "mixed farming",
+            "plantation", "agriculture", "farm plot"
+        ];
+
+        const products = (data.products || []).filter(product => {
+            const name = (product.name || "").toLowerCase();
+            const description = (product.description || "").toLowerCase();
+            const subcategory = (product.subcategory || "").toLowerCase();
+            const combined = name + " " + description + " " + subcategory;
+
+            return keywords.some(word => combined.includes(word));
+        });
+
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+            status.textContent = "No agricultural land listings are available yet. Approved seller listings will appear here.";
+            return;
+        }
+
+        status.textContent = products.length + " agricultural land listing(s) available.";
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            if (product.image_url) {
+                const image = document.createElement("img");
+                image.src = product.image_url;
+                image.alt = product.name || "Agricultural land";
+                image.onerror = function() {
+                    this.style.display = "none";
+                };
+                card.appendChild(image);
+            } else {
+                const photo = document.createElement("div");
+                photo.className = "photo";
+                photo.textContent = "🌾";
+                card.appendChild(photo);
+            }
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const description = document.createElement("p");
+            description.textContent = product.description || "No description provided.";
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "UGX " + Number(product.price).toLocaleString("en-US");
+
+            const seller = document.createElement("p");
+            seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+            const stock = document.createElement("p");
+            stock.textContent = "Available listings: " + product.stock;
+
+            const button = document.createElement("button");
+            button.textContent = "Add to Cart";
+            button.addEventListener("click", function() {
+                addToCart(product);
+            });
+
+            card.append(name, description, price, seller, stock, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        status.textContent = "Unable to load agricultural land. Please refresh and try again.";
+    }
 }
+
+function addToCart(product) {
+    let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+    const existing = cart.find(item =>
+        String(item.product_id) === String(product.id)
+    );
+
+    if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+    } else {
+        cart.push({
+            product_id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            quantity: 1,
+            seller: product.seller_name || "Marketplace Seller"
+        });
+    }
+
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+    alert(product.name + " added to cart!");
+}
+
+loadAgriculturalLand();
 </script>
 
 </body>
