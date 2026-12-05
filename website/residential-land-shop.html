@@ -14,6 +14,7 @@ h2{text-align:center}
 .note{text-align:center;color:#555;padding:10px 15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;padding:15px}
 .item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
+.item img{width:100%;height:170px;object-fit:cover;border-radius:8px}
 .item .icon{height:150px;background:#e5f0e8;display:flex;align-items:center;justify-content:center;font-size:75px;border-radius:8px}
 .item h3{color:#087a3c}
 .price{color:#087a3c;font-weight:bold;font-size:18px}
@@ -33,77 +34,9 @@ footer{background:#087a3c;color:white;text-align:center;padding:18px;margin-top:
 </header>
 
 <h2>Browse Residential Land</h2>
-<p class="note">Illustrative sample listings only. These are not verified properties or confirmed seller offers.</p>
+<p class="note" id="status">Loading residential land listings...</p>
 
-<div class="grid">
-
-<div class="item">
-<div class="icon">🏡</div>
-<h3>Residential Plot - Wakiso</h3>
-<p><strong>Location:</strong> Wakiso District, Uganda</p>
-<p><strong>Plot Size:</strong> 50 × 100 feet</p>
-<p>Sample residential plot suitable for planning a family home.</p>
-<p class="price">UGX 25,000,000</p>
-<p><strong>Seller:</strong> Sample Seller</p>
-<button onclick="addCart('Residential Plot - Wakiso',25000000,'50 x 100 feet')">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="icon">🌳</div>
-<h3>Residential Plot - Mukono</h3>
-<p><strong>Location:</strong> Mukono District, Uganda</p>
-<p><strong>Plot Size:</strong> 50 × 100 feet</p>
-<p>Sample plot in a developing residential area.</p>
-<p class="price">UGX 18,000,000</p>
-<p><strong>Seller:</strong> Sample Seller</p>
-<button onclick="addCart('Residential Plot - Mukono',18000000,'50 x 100 feet')">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="icon">🏘️</div>
-<h3>Residential Plot - Mbarara</h3>
-<p><strong>Location:</strong> Mbarara District, Uganda</p>
-<p><strong>Plot Size:</strong> 50 × 100 feet</p>
-<p>Sample plot for residential development.</p>
-<p class="price">UGX 15,000,000</p>
-<p><strong>Seller:</strong> Sample Seller</p>
-<button onclick="addCart('Residential Plot - Mbarara',15000000,'50 x 100 feet')">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="icon">🌿</div>
-<h3>Residential Plot - Jinja</h3>
-<p><strong>Location:</strong> Jinja District, Uganda</p>
-<p><strong>Plot Size:</strong> 50 × 100 feet</p>
-<p>Sample residential land listing in Jinja.</p>
-<p class="price">UGX 20,000,000</p>
-<p><strong>Seller:</strong> Sample Seller</p>
-<button onclick="addCart('Residential Plot - Jinja',20000000,'50 x 100 feet')">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="icon">🏠</div>
-<h3>Residential Plot - Entebbe</h3>
-<p><strong>Location:</strong> Entebbe, Uganda</p>
-<p><strong>Plot Size:</strong> 50 × 100 feet</p>
-<p>Sample plot for a planned residential property.</p>
-<p class="price">UGX 45,000,000</p>
-<p><strong>Seller:</strong> Sample Seller</p>
-<button onclick="addCart('Residential Plot - Entebbe',45000000,'50 x 100 feet')">Add to Cart</button>
-</div>
-
-<div class="item">
-<div class="icon">🌄</div>
-<h3>Residential Plot - Hoima</h3>
-<p><strong>Location:</strong> Hoima District, Uganda</p>
-<p><strong>Plot Size:</strong> 50 × 100 feet</p>
-<p>Sample land listing for residential development.</p>
-<p class="price">UGX 12,000,000</p>
-<p><strong>Seller:</strong> Sample Seller</p>
-<button onclick="addCart('Residential Plot - Hoima',12000000,'50 x 100 feet')">Add to Cart</button>
-</div>
-
-</div>
+<div class="grid" id="products"></div>
 
 <footer>
 <p>DAMIC APP - Residential Land Marketplace</p>
@@ -111,20 +44,124 @@ footer{background:#087a3c;color:white;text-align:center;padding:18px;margin-top:
 </footer>
 
 <script>
-function addCart(name,price,size){
-let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
+const API_URL = "https://damic-app-backend-api.onrender.com";
 
-cart.push({
-name:name,
-price:price,
-option:size,
-quantity:1,
-seller:"Sample Seller"
-});
+async function loadResidentialLand() {
+    const container = document.getElementById("products");
+    const status = document.getElementById("status");
 
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to your cart!");
+    try {
+        const response = await fetch(
+            API_URL + "/api/products?category=" + encodeURIComponent("Land")
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load land listings.");
+        }
+
+        const data = await response.json();
+
+        const landWords = [
+            "residential land", "residential plot",
+            "residential property", "home plot",
+            "housing plot", "building plot",
+            "residential", "plot for home",
+            "plot of land", "50 x 100",
+            "50x100", "100 x 100"
+        ];
+
+        const products = (data.products || []).filter(product => {
+            const name = (product.name || "").toLowerCase();
+            const description = (product.description || "").toLowerCase();
+            const subcategory = (product.subcategory || "").toLowerCase();
+            const combined = name + " " + description + " " + subcategory;
+
+            return landWords.some(word => combined.includes(word));
+        });
+
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+            status.textContent = "No residential land listings are available yet. Approved seller listings will appear here.";
+            return;
+        }
+
+        status.textContent = products.length + " residential land listing(s) available.";
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            if (product.image_url) {
+                const image = document.createElement("img");
+                image.src = product.image_url;
+                image.alt = product.name || "Residential land";
+                image.onerror = function() {
+                    this.style.display = "none";
+                };
+                card.appendChild(image);
+            } else {
+                const icon = document.createElement("div");
+                icon.className = "icon";
+                icon.textContent = "🏡";
+                card.appendChild(icon);
+            }
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const description = document.createElement("p");
+            description.textContent = product.description || "No description provided.";
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "UGX " + Number(product.price).toLocaleString("en-US");
+
+            const seller = document.createElement("p");
+            seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+            const stock = document.createElement("p");
+            stock.textContent = "Available listings: " + product.stock;
+
+            const button = document.createElement("button");
+            button.textContent = "Add to Cart";
+            button.addEventListener("click", function() {
+                addToCart(product);
+            });
+
+            card.append(name, description, price, seller, stock, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        status.textContent = "Unable to load residential land. Please refresh and try again.";
+    }
 }
+
+function addToCart(product) {
+    let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+    const existing = cart.find(item =>
+        String(item.product_id) === String(product.id)
+    );
+
+    if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+    } else {
+        cart.push({
+            product_id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            quantity: 1,
+            seller: product.seller_name || "Marketplace Seller"
+        });
+    }
+
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+    alert(product.name + " added to your cart!");
+}
+
+loadResidentialLand();
 </script>
 
 </body>
