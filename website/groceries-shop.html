@@ -79,12 +79,18 @@ async function loadProducts(){
       const img = document.createElement("img");
       img.src = product.image_url || "";
       img.alt = product.name || "Grocery product";
+      img.style.cursor = "pointer";
+img.addEventListener("click", () => openDetails(product));
       img.onerror = function(){
         this.style.display = "none";
       };
 
       const name = document.createElement("h3");
       name.textContent = product.name;
+      name.style.color = "#087a45";
+name.style.cursor = "pointer";
+name.style.textDecoration = "underline";
+name.addEventListener("click", () => openDetails(product));
 
       const description = document.createElement("p");
       description.textContent = product.description || "No description provided.";
@@ -112,6 +118,23 @@ async function loadProducts(){
       '<p class="message">Unable to load grocery products. Please refresh the page.</p>';
     console.error(error);
   }
+}
+function openDetails(product){
+  const details = {
+    id: product.id,
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    subcategory: product.subcategory,
+    price: Number(product.price),
+    stock: product.stock,
+    image_url: product.image_url,
+    seller_name: product.seller_name
+  };
+
+  localStorage.setItem("damicSelectedProduct", JSON.stringify(details));
+
+  window.location.href = "product-details.html";
 }
 
 function addCart(product){
