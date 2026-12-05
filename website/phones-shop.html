@@ -78,7 +78,7 @@
 
 <header>
   <h2>DAMIC APP - Mobile Phones</h2>
-  <a href="electronics-shop.html">← Back to Electronics</a>
+  <a href="electronics.html">← Back to Electronics</a>
 </header>
 
 <div class="container">
@@ -101,6 +101,67 @@ const statusBox =
 
 const phoneKeywords =
   /\b(phone|smartphone|samsung|galaxy|iphone|infinix|tecno|xiaomi|pixel|oppo|vivo|redmi|itel|oneplus|huawei)\b/i;
+
+function openDetails(product){
+  const details = {
+    id: product.id,
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    subcategory: product.subcategory,
+    price: Number(product.price),
+    stock: product.stock,
+    image_url: product.image_url,
+    seller_name: product.seller_name,
+    returnPage: "phones-shop.html"
+  };
+
+  localStorage.setItem(
+    "damicSelectedProduct",
+    JSON.stringify(details)
+  );
+
+  window.location.href = "product-details.html";
+}
+
+function addToCart(product) {
+  let cart = [];
+
+  try {
+    cart = JSON.parse(localStorage.getItem("damicCart")) || [];
+  } catch (error) {
+    cart = [];
+  }
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if (existing) {
+    if (existing.quantity >= Number(product.stock)) {
+      alert("You cannot add more than the available stock.");
+      return;
+    }
+
+    existing.quantity += 1;
+  } else {
+    if (Number(product.stock) < 1) {
+      alert("This product is out of stock.");
+      return;
+    }
+
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name
+    });
+  }
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(product.name + " added to cart successfully!");
+}
 
 async function loadProducts() {
   try {
@@ -151,17 +212,18 @@ async function loadProducts() {
         "https://placehold.co/400x300?text=DAMIC+APP";
       img.alt = product.name;
       img.style.cursor = "pointer";
-img.addEventListener("click", () => openDetails(product));
+      img.addEventListener("click", () => openDetails(product));
+
       img.onerror = () => {
         img.src = "https://placehold.co/400x300?text=DAMIC+APP";
       };
 
       const name = document.createElement("h3");
-name.textContent = product.name;
-name.style.color = "#087a43";
-name.style.cursor = "pointer";
-name.style.textDecoration = "underline";
-name.addEventListener("click", () => openDetails(product));
+      name.textContent = product.name;
+      name.style.color = "#087a43";
+      name.style.cursor = "pointer";
+      name.style.textDecoration = "underline";
+      name.addEventListener("click", () => openDetails(product));
 
       const price = document.createElement("p");
       price.className = "price";
@@ -170,11 +232,11 @@ name.addEventListener("click", () => openDetails(product));
 
       const description = document.createElement("p");
       description.className = "description";
-      description.textContent = product.description;
+      description.textContent = product.description || "";
 
       const seller = document.createElement("p");
       seller.className = "seller";
-      seller.textContent = "Seller: " + product.seller_name;
+      seller.textContent = "Seller: " + (product.seller_name || "");
 
       const stock = document.createElement("p");
       stock.className = "seller";
@@ -182,10 +244,7 @@ name.addEventListener("click", () => openDetails(product));
 
       const button = document.createElement("button");
       button.textContent = "Add to Cart";
-
-      button.addEventListener("click", () => {
-        addToCart(product);
-      });
+      button.addEventListener("click", () => addToCart(product));
 
       card.append(
         img, name, price, description, seller, stock, button
@@ -199,58 +258,6 @@ name.addEventListener("click", () => openDetails(product));
     statusBox.textContent =
       "Could not load products. Please refresh and try again.";
   }
-}
-function openDetails(product){
-  const details = {
-    id: product.id,
-    name: product.name,
-    description: product.description,
-    category: product.category,
-    subcategory: product.subcategory,
-    price: Number(product.price),
-    stock: product.stock,
-    image_url: product.image_url,
-    seller_name: product.seller_name
-  };
-
-  localStorage.setItem("damicSelectedProduct", JSON.stringify(details));
-
-    window.location.href = "product-details.html";
-}
-
-function addToCart(product) {
-  let cart = [];
-
-  try {
-    cart = JSON.parse(localStorage.getItem("damicCart")) || [];
-  } catch (error) {
-    cart = [];
-  }
-
-    const existing = cart.find(item =>
-    String(item.product_id) === String(product.id)
-  );
-
-  if (existing) {
-    if (existing.quantity >= Number(product.stock)) {
-      alert("You cannot add more than the available stock.");
-      return;
-    }
-
-    existing.quantity += 1;
-  } else {
-    cart.push({
-      product_id: product.id,
-      name: product.name,
-      price: Number(product.price),
-      quantity: 1,
-      seller: product.seller_name
-    });
-  }
-
-  localStorage.setItem("damicCart", JSON.stringify(cart));
-
-  alert(product.name + " added to cart successfully!");
 }
 
 loadProducts();
