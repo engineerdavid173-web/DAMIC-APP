@@ -722,6 +722,65 @@ async function createProductsTable() {
   `);
 }
 
+// =====================================
+// PUBLIC MARKETPLACE PRODUCTS
+// CUSTOMERS CAN VIEW APPROVED SELLERS' PRODUCTS
+// =====================================
+
+app.get("/api/products", async (req, res) => {
+  try {
+    const { category, subcategory } = req.query;
+
+    let query = `
+      SELECT
+        p.id,
+        p.name,
+        p.description,
+        p.category,
+        p.subcategory,
+        p.price,
+        p.stock,
+        p.image_url,
+        p.created_at,
+        s.business_name AS seller_name
+      FROM products p
+      INNER JOIN seller_applications s
+        ON s.id::text = p.seller_id
+      WHERE p.status = 'active'
+        AND p.stock > 0
+        AND s.status = 'approved'
+    `;
+
+    const values = [];
+
+    if (category) {
+      values.push(category);
+      query += ` AND LOWER(p.category) = LOWER($${values.length})`;
+    }
+
+    if (subcategory) {
+      values.push(subcategory);
+      query += ` AND LOWER(p.subcategory) = LOWER($${values.length})`;
+    }
+
+    query += " ORDER BY p.created_at DESC";
+
+    const result = await pool.query(query, values);
+
+    res.json({
+      message: "Marketplace products loaded successfully.",
+      products: result.rows
+    });
+
+  } catch (error) {
+    console.error("Marketplace products error:", error.message);
+
+    res.status(500).json({
+      message: "Could not load marketplace products."
+    });
+  }
+});
+
 // GET SELLER PRODUCTS
 app.get(
   "/api/seller/products",
