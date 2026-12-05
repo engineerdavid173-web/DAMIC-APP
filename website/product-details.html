@@ -24,7 +24,6 @@ button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:7px;backgr
 </head>
 
 <body>
-
 <header>
 <h1>DAMIC APP</h1>
 <p>Product Details</p>
@@ -63,6 +62,11 @@ function addToCart(){
     }
     existing.quantity += 1;
   }else{
+    if(Number(details.stock) < 1){
+      alert("This product is out of stock.");
+      return;
+    }
+
     cart.push({
       product_id: details.id,
       name: details.name,
@@ -122,9 +126,16 @@ if(!details){
 
   const back = document.createElement("button");
   back.className = "back";
-  back.textContent = "Back to Bedding";
+  back.textContent = "Back to Shop";
   back.addEventListener("click", () => {
-    window.location.href = "bedding-shop.html";
+    const shopPages = {
+      "Groceries": "groceries-shop.html",
+      "Electronics": "electronics.html",
+      "Home & Living": "bedding-shop.html"
+    };
+
+    window.location.href =
+      shopPages[details.category] || "home.html";
   });
 
   container.replaceChildren(
@@ -133,6 +144,5 @@ if(!details){
   );
 }
 </script>
-
 </body>
 </html>
