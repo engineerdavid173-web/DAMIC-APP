@@ -132,8 +132,8 @@
     <a href="#categories">Categories</a>
     <a href="#products">Products</a>
     <a href="cart.html">Cart 🛒</a>
-    <a href="seller-register.html">Become a Seller</a>
-    <a href="seller-dashboard.html">➕ Add Product</a>
+    <a href="seller-register.html" id="sellerRegisterLink">Become a Seller</a>
+  <a href="seller-dashboard.html" id="addProductLink" hidden>➕ Add Product</a>
     <a href="admin.html">Administrator</a>
     <a href="delivery.html">Delivery Personnel</a>
     <span id="accountLinks">
@@ -339,7 +339,39 @@
       "search.html?q=" + encodeURIComponent(term);
   }
 
-  updateAccountDisplay();
+    async function updateSellerDisplay() {
+    const token =
+      localStorage.getItem("damic_customer_token") ||
+      sessionStorage.getItem("damic_customer_token");
+
+    const addProduct = document.getElementById("addProductLink");
+    const becomeSeller = document.getElementById("sellerRegisterLink");
+
+    addProduct.hidden = true;
+    becomeSeller.hidden = false;
+
+    if (!token) return;
+
+    try {
+      const response = await fetch(
+        "https://damic-app-backend-api.onrender.com/api/seller/me",
+        {
+          headers: {
+            Authorization: "Bearer " + token
+          }
+        }
+      );
+
+      if (response.ok) {
+        addProduct.hidden = false;
+        becomeSeller.hidden = true;
+      }
+    } catch (error) {
+      console.error("Seller verification failed:", error);
+    }
+  }
+updateAccountDisplay();
+  updateSellerDisplay();
 </script>
 
 
