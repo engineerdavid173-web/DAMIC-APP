@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,11 +13,10 @@ nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
 h2{text-align:center;color:#087a45}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
 .item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
-.item img{width:100%;height:170px;object-fit:cover}
+.photo{width:100%;height:170px;object-fit:cover;background:#eaf2ed;border-radius:6px}
 .price{color:#087a45;font-weight:bold;font-size:18px}
-select,button{width:100%;padding:11px;margin-top:9px;border-radius:6px}
-select{border:1px solid #bbb}
-button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+button{width:100%;padding:11px;margin-top:9px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
 </style>
 </head>
 <body>
@@ -34,107 +34,110 @@ button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
 
 <h2>Shop Bedding</h2>
 
-<div class="products">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304" alt="Bedsheets">
-<h3>Bedsheets</h3>
-<p>Comfortable bedsheets for everyday use.</p>
-<p class="price">UGX 65,000</p>
-<select id="bedsheets">
-<option value="">Choose Size</option>
-<option>Single</option><option>Double</option><option>Queen</option><option>King</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Bedsheets',65000,'bedsheets')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221" alt="Blanket">
-<h3>Blankets</h3>
-<p>Soft blankets for comfortable nights.</p>
-<p class="price">UGX 55,000</p>
-<select id="blankets">
-<option value="">Choose Size</option>
-<option>Single</option><option>Double</option><option>Queen</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Blankets',55000,'blankets')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1584100936595-c0654b55a2e2" alt="Pillows">
-<h3>Pillows</h3>
-<p>Supportive pillows for bedroom comfort.</p>
-<p class="price">UGX 30,000</p>
-<select id="pillows">
-<option value="">Choose Type</option>
-<option>Standard</option><option>Memory Foam</option><option>Premium</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Pillows',30000,'pillows')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1631049421450-348ccd7f8949" alt="Duvet">
-<h3>Duvets</h3>
-<p>Warm duvets for your bedroom.</p>
-<p class="price">UGX 120,000</p>
-<select id="duvets">
-<option value="">Choose Size</option>
-<option>Single</option><option>Double</option><option>Queen</option><option>King</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Duvets',120000,'duvets')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace" alt="Bed covers">
-<h3>Bed Covers</h3>
-<p>Decorative covers for bedroom styling.</p>
-<p class="price">UGX 75,000</p>
-<select id="covers">
-<option value="">Choose Size</option>
-<option>Single</option><option>Double</option><option>Queen</option><option>King</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Bed Covers',75000,'covers')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0" alt="Mattress protector">
-<h3>Mattress Protectors</h3>
-<p>Protective covers for your mattress.</p>
-<p class="price">UGX 45,000</p>
-<select id="protectors">
-<option value="">Choose Size</option>
-<option>Single</option><option>Double</option><option>Queen</option><option>King</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Mattress Protectors',45000,'protectors')">Add to Cart</button>
-</div>
-
+<div id="products" class="products">
+<p class="message">Loading bedding products...</p>
 </div>
 
 <script>
-function addCart(name,price,selectId){
-  const option=document.getElementById(selectId).value;
-  if(!option){
-    alert("Please choose an option first.");
-    return;
-  }
+const API_URL = "https://damic-app-backend-api.onrender.com";
 
-  let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-  cart.push({
-    name:name,
-    price:price,
-    option:option,
-    quantity:1,
-    seller:"Sample Seller"
-  });
-  localStorage.setItem("damicCart",JSON.stringify(cart));
-  alert(name+" added to cart!");
+function money(value){
+  return "UGX " + Number(value).toLocaleString("en-UG");
 }
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  cart.push({
+    product_id: product.id,
+    name: product.name,
+    price: Number(product.price),
+    quantity: 1,
+    seller: product.seller_name
+  });
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(product.name + " added to cart!");
+}
+
+async function loadBedding(){
+  const container = document.getElementById("products");
+
+  try{
+    const response = await fetch(API_URL + "/api/products?category=Home & Living");
+
+    if(!response.ok){
+      throw new Error("Could not connect to marketplace.");
+    }
+
+    const data = await response.json();
+    const allProducts = data.products || [];
+
+    const bedding = allProducts.filter(product => {
+      const subcategory = (product.subcategory || "").toLowerCase();
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "")
+      ).toLowerCase();
+
+      return (
+        /bedding|bedsheets|blanket|pillow|duvet|bed cover|mattress protector/.test(subcategory) ||
+        /\bbedding\b|\bbedsheets?\b|\bblankets?\b|\bpillows?\b|\bduvets?\b|\bbed covers?\b|\bmattress protectors?\b|\bpillowcases?\b|\bcomforters?\b|\bquilts?\b|\bbed linen\b/.test(details)
+      );
+    });
+
+    container.innerHTML = "";
+
+    if(bedding.length === 0){
+      container.innerHTML =
+        '<p class="message">No bedding products are available yet. Approved sellers can add bedding through the Seller Dashboard.</p>';
+      return;
+    }
+
+    bedding.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const image = document.createElement("img");
+      image.className = "photo";
+      image.alt = product.name || "Bedding product";
+      image.src = product.image_url || "";
+      image.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = money(product.price);
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.addEventListener("click", () => addCart(product));
+
+      card.append(image, name, description, price, seller, stock, button);
+      container.appendChild(card);
+    });
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="message">Unable to load bedding products. Please refresh and try again.</p>';
+    console.error(error);
+  }
+}
+
+loadBedding();
 </script>
 
 </body>
