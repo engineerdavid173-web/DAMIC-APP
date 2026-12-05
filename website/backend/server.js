@@ -790,31 +790,35 @@ app.get(
   authenticateSeller,
   async (req, res) => {
     try {
-      const result = await pool.query(
-        `SELECT
-           id,
-           name,
-           category,
-           subcategory,
-           status,
-           stock,
-           image_url IS NOT NULL AS has_image
-         FROM products
-         WHERE seller_id = $1
-         ORDER BY created_at DESC`,
-        [req.sellerId]
-      );
-
-      res.json({
-        message: "Seller product diagnostics loaded.",
-        seller_status: req.seller.status,
-        products: result.rows
-      });
+      
+const result = await pool.query(
+  `SELECT
+     p.id,
+     p.name,
+     p.seller_id,
+     p.category,
+     p.subcategory,
+     p.status,
+     p.stock,
+     s.id AS matched_seller_id,
+     s.status AS matched_seller_status
+   FROM products p
+   LEFT JOIN seller_applications s
+     ON s.id::text = p.seller_id
+   WHERE p.seller_id = $1
+   ORDER BY p.created_at DESC`,
+  [req.sellerId]
+);
+res.json({
+  message: "Seller product diagnostics loaded.",
+  seller_status: req.seller.status,
+  products: result.rows
+});
 
     } catch (error) {
       console.error("Product diagnostics error:", error.message);
 
-      res.status(500).json({
+     res.status(500).json({
         message: "Could not check product details."
       });
     }
