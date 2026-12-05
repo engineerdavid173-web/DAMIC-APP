@@ -13,11 +13,10 @@ nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
 h2{text-align:center;color:#087a45}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
 .item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
-.item img{width:100%;height:170px;object-fit:contain}
+.photo{width:100%;height:170px;object-fit:contain;background:#eaf2ed;border-radius:6px}
 .price{color:#087a45;font-weight:bold;font-size:18px}
-select,button{width:100%;padding:11px;margin-top:9px;border-radius:6px}
-select{border:1px solid #bbb}
-button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+button{width:100%;padding:11px;margin-top:9px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
 </style>
 </head>
 <body>
@@ -36,107 +35,110 @@ button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
 
 <h2>Shop Televisions</h2>
 
-<div class="products">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1593359677879-a4bb92f829d1" alt="Samsung television">
-<h3>Samsung Smart TVs</h3>
-<p>Smart television for entertainment and streaming.</p>
-<p class="price">UGX 1,500,000</p>
-<select id="samsung">
-<option value="">Choose Screen Size</option>
-<option>32 inch</option><option>43 inch</option><option>55 inch</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Samsung Smart TVs',1500000,'samsung')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1567690187548-f07b1d7bf5a9" alt="LG television">
-<h3>LG Smart TVs</h3>
-<p>Smart entertainment with clear picture quality.</p>
-<p class="price">UGX 1,650,000</p>
-<select id="lg">
-<option value="">Choose Screen Size</option>
-<option>32 inch</option><option>43 inch</option><option>55 inch</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('LG Smart TVs',1650000,'lg')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1571415060716-baff5f717c37" alt="Hisense television">
-<h3>Hisense TVs</h3>
-<p>Home television for everyday viewing.</p>
-<p class="price">UGX 950,000</p>
-<select id="hisense">
-<option value="">Choose Screen Size</option>
-<option>32 inch</option><option>43 inch</option><option>50 inch</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Hisense TVs',950000,'hisense')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1601944179066-29786cb9d32a" alt="TCL television">
-<h3>TCL Smart TVs</h3>
-<p>Smart TV for movies, shows and streaming.</p>
-<p class="price">UGX 1,100,000</p>
-<select id="tcl">
-<option value="">Choose Screen Size</option>
-<option>32 inch</option><option>43 inch</option><option>55 inch</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('TCL Smart TVs',1100000,'tcl')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1593784991095-a205069470b6" alt="Sony television">
-<h3>Sony TVs</h3>
-<p>Televisions for home entertainment.</p>
-<p class="price">UGX 2,200,000</p>
-<select id="sony">
-<option value="">Choose Screen Size</option>
-<option>43 inch</option><option>55 inch</option><option>65 inch</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Sony TVs',2200000,'sony')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1461151304267-38535e780c79" alt="Android television">
-<h3>Android TVs</h3>
-<p>Enjoy apps and online entertainment on your TV.</p>
-<p class="price">UGX 850,000</p>
-<select id="android">
-<option value="">Choose Screen Size</option>
-<option>32 inch</option><option>43 inch</option><option>50 inch</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Android TVs',850000,'android')">Add to Cart</button>
-</div>
-
+<div id="products" class="products">
+<p class="message">Loading televisions...</p>
 </div>
 
 <script>
-function addCart(name,price,selectId){
-  const option=document.getElementById(selectId).value;
-  if(!option){
-    alert("Please choose a screen size first.");
-    return;
-  }
+const API_URL = "https://damic-app-backend-api.onrender.com";
 
-  let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-  cart.push({
-    name:name,
-    price:price,
-    option:option,
-    quantity:1,
-    seller:"Sample Seller"
-  });
-  localStorage.setItem("damicCart",JSON.stringify(cart));
-  alert(name+" added to cart!");
+function money(value){
+  return "UGX " + Number(value).toLocaleString("en-UG");
 }
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  cart.push({
+    product_id: product.id,
+    name: product.name,
+    price: Number(product.price),
+    quantity: 1,
+    seller: product.seller_name
+  });
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(product.name + " added to cart!");
+}
+
+async function loadTelevisions(){
+  const container = document.getElementById("products");
+
+  try{
+    const response = await fetch(API_URL + "/api/products?category=Electronics");
+
+    if(!response.ok){
+      throw new Error("Could not connect to marketplace.");
+    }
+
+    const data = await response.json();
+    const allProducts = data.products || [];
+
+    const televisions = allProducts.filter(product => {
+      const subcategory = (product.subcategory || "").toLowerCase();
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "")
+      ).toLowerCase();
+
+      return (
+        /television|smart tv|tvs|tv/.test(subcategory) ||
+        /\btelevision\b|\bsmart tv\b|\bled tv\b|\boled\b|\bqled\b|\bandroid tv\b|\btcl tv\b|\bsamsung tv\b|\bhisense tv\b|\bsony tv\b|\blg tv\b/.test(details)
+      );
+    });
+
+    container.innerHTML = "";
+
+    if(televisions.length === 0){
+      container.innerHTML =
+        '<p class="message">No televisions are available yet. Approved sellers can add televisions through the Seller Dashboard.</p>';
+      return;
+    }
+
+    televisions.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const image = document.createElement("img");
+      image.className = "photo";
+      image.alt = product.name || "Television";
+      image.src = product.image_url || "";
+      image.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = money(product.price);
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.addEventListener("click", () => addCart(product));
+
+      card.append(image, name, description, price, seller, stock, button);
+      container.appendChild(card);
+    });
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="message">Unable to load televisions. Please refresh and try again.</p>';
+    console.error(error);
+  }
+}
+
+loadTelevisions();
 </script>
 
 </body>
