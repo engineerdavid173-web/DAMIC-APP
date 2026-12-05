@@ -10,12 +10,14 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
 header{background:#087a45;color:white;padding:18px;text-align:center}
-main{max-width:700px;margin:25px auto;padding:15px}
-.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 9px #ccc}
-.photo{width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#eee}
-h2{color:#087a45}
-.price{font-size:24px;color:#087a45;font-weight:bold}
-button{width:100%;padding:13px;margin-top:12px;border:0;border-radius:7px;background:#087a45;color:white;font-weight:bold;font-size:16px;cursor:pointer}
+main{max-width:850px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 9px #ccc}
+.photo{width:100%;max-height:480px;object-fit:contain;border-radius:9px;background:#f1f1f1}
+h2{color:#087a45;font-size:25px}
+.price{font-size:25px;color:#087a45;font-weight:bold}
+.description{line-height:1.7;color:#444}
+.info{padding:10px 0;border-bottom:1px solid #eee}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:7px;background:#087a45;color:white;font-weight:bold;font-size:16px;cursor:pointer}
 .back{background:#555}
 .message{text-align:center;padding:25px}
 </style>
@@ -78,6 +80,7 @@ if(!details){
   container.innerHTML =
     '<p class="message">Product details not found. Please return to the shop and select a product.</p>';
 }else{
+
   const image = document.createElement("img");
   image.className = "photo";
   image.alt = details.name;
@@ -90,6 +93,7 @@ if(!details){
   name.textContent = details.name;
 
   const description = document.createElement("p");
+  description.className = "description";
   description.textContent = details.description || "No description provided.";
 
   const price = document.createElement("p");
@@ -97,13 +101,20 @@ if(!details){
   price.textContent = money(details.price);
 
   const seller = document.createElement("p");
+  seller.className = "info";
   seller.textContent = "Seller: " + (details.seller_name || "Marketplace Seller");
 
-  const stock = document.createElement("p");
-  stock.textContent = "Available stock: " + details.stock;
-
   const category = document.createElement("p");
-  category.textContent = "Category: " + (details.category || "");
+  category.className = "info";
+  category.textContent = "Category: " + (details.category || "Not specified");
+
+  const subcategory = document.createElement("p");
+  subcategory.className = "info";
+  subcategory.textContent = "Subcategory: " + (details.subcategory || "Not specified");
+
+  const stock = document.createElement("p");
+  stock.className = "info";
+  stock.textContent = "Available stock: " + details.stock;
 
   const add = document.createElement("button");
   add.textContent = "Add to Cart";
@@ -117,7 +128,8 @@ if(!details){
   });
 
   container.replaceChildren(
-    image, name, description, price, seller, stock, category, add, back
+    image, name, description, price,
+    seller, category, subcategory, stock, add, back
   );
 }
 </script>
