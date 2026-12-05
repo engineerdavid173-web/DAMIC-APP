@@ -1,142 +1,273 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DAMIC APP - Headphones</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
-header{background:#087a45;color:white;padding:20px;text-align:center}
-nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
-h2{text-align:center;color:#087a45}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
-.item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
-.item img{width:100%;height:170px;object-fit:contain}
-.price{color:#087a45;font-weight:bold;font-size:18px}
-select,button{width:100%;padding:11px;margin-top:9px;border-radius:6px}
-select{border:1px solid #bbb}
-button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f6fa;
+  color: #222;
+}
+
+header {
+  background: #087a43;
+  color: white;
+  padding: 18px;
+  text-align: center;
+}
+
+header a {
+  color: white;
+  margin: 8px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 15px;
+}
+
+h2 { color: #087a43; }
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+}
+
+.item {
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #ccc;
+}
+
+.item img {
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+  background: white;
+}
+
+.price {
+  color: #087a43;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.description, .seller {
+  font-size: 13px;
+  color: #555;
+}
+
+button {
+  width: 100%;
+  padding: 11px;
+  margin-top: 9px;
+  border-radius: 6px;
+  background: #087a43;
+  color: white;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#status {
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>DAMIC APP</h1>
-<h2 style="color:white">Headphones Collection</h2>
-<nav>
-<a href="home.html">Home</a>
-<a href="electronics-shop.html">Electronics</a>
-<a href="phones-shop.html">Mobile Phones</a>
-<a href="laptops-shop.html">Laptops</a>
-</nav>
+  <h1>DAMIC APP</h1>
+  <h2 style="color:white">Headphones Collection</h2>
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="electronics-shop.html">Electronics</a>
+    <a href="phones-shop.html">Mobile Phones</a>
+    <a href="laptops-shop.html">Laptops</a>
+  </nav>
 </header>
 
-<h2>Shop Headphones</h2>
+<div class="container">
 
-<div class="products">
+  <h2>Shop Headphones</h2>
 
-<div class="item">
-<img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e" alt="Wireless headphones">
-<h3>Wireless Headphones</h3>
-<p>Enjoy music without cables.</p>
-<p class="price">UGX 85,000</p>
-<select id="wireless">
-<option value="">Choose Colour</option>
-<option>Black</option><option>White</option><option>Blue</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Wireless Headphones',85000,'wireless')">Add to Cart</button>
-</div>
+  <div id="status">Loading headphones...</div>
 
-<div class="item">
-<img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b" alt="Bluetooth headphones">
-<h3>Bluetooth Headphones</h3>
-<p>Convenient headphones for everyday listening.</p>
-<p class="price">UGX 65,000</p>
-<select id="bluetooth">
-<option value="">Choose Colour</option>
-<option>Black</option><option>White</option><option>Red</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Bluetooth Headphones',65000,'bluetooth')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df" alt="Earbuds">
-<h3>Wireless Earbuds</h3>
-<p>Compact earbuds for music and calls.</p>
-<p class="price">UGX 45,000</p>
-<select id="earbuds">
-<option value="">Choose Colour</option>
-<option>Black</option><option>White</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Wireless Earbuds',45000,'earbuds')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1484704849700-f032a568e944" alt="Studio headphones">
-<h3>Studio Headphones</h3>
-<p>Over-ear headphones for focused listening.</p>
-<p class="price">UGX 150,000</p>
-<select id="studio">
-<option value="">Choose Colour</option>
-<option>Black</option><option>Silver</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Studio Headphones',150000,'studio')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1487215078519-e21cc028cb29" alt="Gaming headset">
-<h3>Gaming Headsets</h3>
-<p>Headsets designed for gaming and communication.</p>
-<p class="price">UGX 120,000</p>
-<select id="gaming">
-<option value="">Choose Colour</option>
-<option>Black</option><option>Red</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Gaming Headsets',120000,'gaming')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1572536147248-ac59a8abfa4b" alt="Headphones">
-<h3>Sports Earphones</h3>
-<p>Lightweight earphones for everyday activities.</p>
-<p class="price">UGX 35,000</p>
-<select id="sports">
-<option value="">Choose Colour</option>
-<option>Black</option><option>Blue</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Sports Earphones',35000,'sports')">Add to Cart</button>
-</div>
+  <div class="products" id="products"></div>
 
 </div>
 
 <script>
-function addCart(name,price,selectId){
-  const option=document.getElementById(selectId).value;
-  if(!option){
-    alert("Please choose an option first.");
-    return;
+const API_URL =
+  "https://damic-app-backend-api.onrender.com";
+
+const productsContainer =
+  document.getElementById("products");
+
+const statusBox =
+  document.getElementById("status");
+
+const headphoneKeywords =
+  /\b(headphones?|earphones?|earbuds?|headsets?|airpods?|beats|headset|audio)\b/i;
+
+async function loadProducts() {
+  try {
+    statusBox.textContent =
+      "Loading marketplace headphones...";
+
+    const response = await fetch(
+      API_URL + "/api/products?category=Electronics"
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Could not load products."
+      );
+    }
+
+    const products = (data.products || []).filter(product => {
+      const subcategory =
+        (product.subcategory || "").toLowerCase();
+
+      const isHeadphoneSubcategory =
+        subcategory.includes("headphone") ||
+        subcategory.includes("earphone") ||
+        subcategory.includes("earbud") ||
+        subcategory.includes("headset");
+
+      const productText =
+        (product.name || "") + " " +
+        (product.description || "");
+
+      return isHeadphoneSubcategory ||
+             headphoneKeywords.test(productText);
+    });
+
+    productsContainer.innerHTML = "";
+
+    if (products.length === 0) {
+      statusBox.textContent =
+        "No headphones are available yet. Please check again later.";
+      return;
+    }
+
+    statusBox.textContent =
+      products.length + " headphone product(s) available.";
+
+    products.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const img = document.createElement("img");
+      img.src = product.image_url ||
+        "https://placehold.co/400x300?text=DAMIC+APP";
+      img.alt = product.name;
+
+      img.onerror = () => {
+        img.src =
+          "https://placehold.co/400x300?text=DAMIC+APP";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent =
+        "UGX " +
+        Number(product.price).toLocaleString("en-US");
+
+      const description = document.createElement("p");
+      description.className = "description";
+      description.textContent = product.description || "";
+
+      const seller = document.createElement("p");
+      seller.className = "seller";
+      seller.textContent =
+        "Seller: " + (product.seller_name || "Marketplace seller");
+
+      const stock = document.createElement("p");
+      stock.className = "seller";
+      stock.textContent =
+        "Stock available: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+
+      button.addEventListener("click", () => {
+        addToCart(product);
+      });
+
+      card.append(
+        img,
+        name,
+        price,
+        description,
+        seller,
+        stock,
+        button
+      );
+
+      productsContainer.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    statusBox.textContent =
+      "Could not load headphones. Please refresh and try again.";
+  }
+}
+
+function addToCart(product) {
+  let cart = [];
+
+  try {
+    cart =
+      JSON.parse(localStorage.getItem("damicCart")) || [];
+
+    if (!Array.isArray(cart)) {
+      cart = [];
+    }
+  } catch (error) {
+    cart = [];
   }
 
-  let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
   cart.push({
-    name:name,
-    price:price,
-    option:option,
-    quantity:1,
-    seller:"Sample Seller"
+    product_id: product.id,
+    name: product.name,
+    price: Number(product.price),
+    quantity: 1,
+    seller: product.seller_name
   });
-  localStorage.setItem("damicCart",JSON.stringify(cart));
-  alert(name+" added to cart!");
+
+  localStorage.setItem(
+    "damicCart",
+    JSON.stringify(cart)
+  );
+
+  alert(product.name + " added to cart successfully!");
 }
+
+loadProducts();
 </script>
 
 </body>
 </html>
-
