@@ -128,15 +128,9 @@ if(!details){
   back.className = "back";
   back.textContent = "Back to Shop";
   back.addEventListener("click", () => {
-    const shopPages = {
-      "Groceries": "groceries-shop.html",
-      "Electronics": "electronics.html",
-      "Home & Living": "bedding-shop.html"
-    };
-
-    window.location.href =
-      shopPages[details.category] || "home.html";
-  });
+  window.location.href =
+    details.returnPage || "home.html";
+});
 
   container.replaceChildren(
     image, name, description, price,
