@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,106 +8,138 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
-header{background:#087a3d;color:white;padding:18px;text-align:center}
+header{background:#087a45;color:white;padding:18px;text-align:center}
 nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
-h2{text-align:center}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;padding:15px}
-.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc;text-align:center}
+h2{text-align:center;color:#087a45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;padding:15px}
+.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
 .item img{width:100%;height:150px;object-fit:cover;border-radius:8px}
-.price{color:#087a3d;font-weight:bold}
-select,button{width:100%;padding:10px;margin-top:8px;border-radius:6px}
-button{background:#087a3d;color:white;border:0;font-weight:bold}
+.price{color:#087a45;font-weight:bold}
+button{width:100%;padding:10px;margin-top:8px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
 </style>
 </head>
 <body>
 
 <header>
 <h1>DAMIC APP</h1>
-<h2>Storage & Organization</h2>
+<h2 style="color:white">Storage & Organization</h2>
 <nav>
 <a href="home.html">Home</a>
 <a href="home-living.html">Home & Living</a>
+<a href="furniture-shop.html">Furniture</a>
+<a href="home-decor-shop.html">Home Decor</a>
 </nav>
 </header>
 
 <h2>Shop Storage Products</h2>
 
-<div class="products">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1595428774223-ef52624120d2" alt="Storage boxes">
-<h3>Storage Boxes</h3>
-<p>Practical boxes for organizing household items.</p>
-<p class="price">UGX 35,000</p>
-<select id="storage1"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Storage Boxes',35000,'storage1')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1594620302200-9a762244a156" alt="Shelving units">
-<h3>Shelving Units</h3>
-<p>Useful shelves for books and household storage.</p>
-<p class="price">UGX 180,000</p>
-<select id="storage2"><option value="">Choose Material</option><option>Wood</option><option>Metal</option><option>Plastic</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Shelving Units',180000,'storage2')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc" alt="Shoe racks">
-<h3>Shoe Racks</h3>
-<p>Keep shoes neatly arranged and easy to find.</p>
-<p class="price">UGX 65,000</p>
-<select id="storage3"><option value="">Choose Size</option><option>2 Tier</option><option>3 Tier</option><option>5 Tier</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Shoe Racks',65000,'storage3')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace" alt="Wardrobe organizers">
-<h3>Wardrobe Organizers</h3>
-<p>Organizers for clothes and accessories.</p>
-<p class="price">UGX 55,000</p>
-<select id="storage4"><option value="">Choose Type</option><option>Hanging</option><option>Drawer</option><option>Foldable</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Wardrobe Organizers',55000,'storage4')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7" alt="Drawer organizers">
-<h3>Drawer Organizers</h3>
-<p>Arrange small items neatly inside drawers.</p>
-<p class="price">UGX 25,000</p>
-<select id="storage5"><option value="">Choose Size</option><option>Small</option><option>Medium</option><option>Large</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Drawer Organizers',25000,'storage5')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1600369671236-e74521d4b6ad" alt="Laundry baskets">
-<h3>Laundry Baskets</h3>
-<p>Convenient baskets for collecting laundry.</p>
-<p class="price">UGX 40,000</p>
-<select id="storage6"><option value="">Choose Colour</option><option>White</option><option>Grey</option><option>Brown</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Laundry Baskets',40000,'storage6')">Add to Cart</button>
-</div>
-
+<div id="products" class="products">
+<p class="message">Loading storage products...</p>
 </div>
 
 <script>
-function addCart(name,price,selectId){
-const option=document.getElementById(selectId).value;
-if(!option){
-alert("Please choose an option first.");
-return;
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadProducts(){
+  const container = document.getElementById("products");
+
+  try{
+    const response = await fetch(
+      API_URL + "/api/products?category=" + encodeURIComponent("Home & Living")
+    );
+
+    if(!response.ok){
+      throw new Error("Could not connect to marketplace.");
+    }
+
+    const data = await response.json();
+    const products = data.products || [];
+
+    const storageProducts = products.filter(product => {
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "") + " " +
+        (product.subcategory || "")
+      ).toLowerCase();
+
+      return /storage|organization|organizer|organiser|shelf|shelving|shoe rack|wardrobe|drawer|laundry basket|storage box|cabinet|rack|basket|container|storage bin/.test(details);
+    });
+
+    if(storageProducts.length === 0){
+      container.innerHTML =
+        '<p class="message">No storage products available yet. Please check again later.</p>';
+      return;
+    }
+
+    container.innerHTML = "";
+
+    storageProducts.forEach(product => {
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const img = document.createElement("img");
+      img.src = product.image_url || "";
+      img.alt = product.name || "Storage product";
+      img.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = "UGX " + Number(product.price).toLocaleString("en-UG");
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.addEventListener("click", () => addCart(product));
+
+      item.append(img,name,description,price,seller,stock,button);
+      container.appendChild(item);
+    });
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="message">Unable to load products. Please refresh the page.</p>';
+    console.error(error);
+  }
 }
-let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-cart.push({name:name,price:price,option:option,quantity:1,seller:"Sample Seller"});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if(existing){
+    existing.quantity += 1;
+  }else{
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name
+    });
+  }
+
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(product.name + " added to cart!");
 }
+
+loadProducts();
 </script>
 
 </body>
