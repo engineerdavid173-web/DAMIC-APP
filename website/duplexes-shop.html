@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Duplexes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+h2{text-align:center}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.item img{width:100%;height:155px;object-fit:cover;border-radius:8px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Duplexes</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="houses.html">House Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<h2>Available Duplex Listings</h2>
+
+<div class="note">
+Duplex listings are uploaded by approved sellers. Verify ownership, title, boundaries, building condition, approvals and seller authority before making any payment.
+</div>
+
+<p class="note" id="status">Loading duplex listings...</p>
+<div class="container" id="products"></div>
+
+<script>
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadDuplexes() {
+    const container = document.getElementById("products");
+    const status = document.getElementById("status");
+
+    try {
+        const response = await fetch(
+            API_URL + "/api/products?category=" + encodeURIComponent("Houses")
+        );
+
+        if (!response.ok) throw new Error("Could not load listings.");
+
+        const data = await response.json();
+
+        const keywords = [
+            "duplex", "duplexes", "semi-detached",
+            "semi detached", "two-storey duplex",
+            "two story duplex", "double-storey house"
+        ];
+
+        const products = (data.products || []).filter(product => {
+            const combined = (
+                (product.name || "") + " " +
+                (product.description || "") + " " +
+                (product.subcategory || "")
+            ).toLowerCase();
+
+            return keywords.some(word => combined.includes(word));
+        });
+
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+            status.textContent = "No duplex listings are available yet. Approved seller listings will appear here.";
+            return;
+        }
+
+        status.textContent = products.length + " duplex listing(s) available.";
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            if (product.image_url) {
+                const image = document.createElement("img");
+                image.src = product.image_url;
+                image.alt = product.name || "Duplex";
+                image.onerror = function() {
+                    this.style.display = "none";
+                };
+                card.appendChild(image);
+            } else {
+                const photo = document.createElement("div");
+                photo.className = "photo";
+                photo.textContent = "🏘️";
+                card.appendChild(photo);
+            }
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const description = document.createElement("p");
+            description.textContent = product.description || "No description provided.";
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "UGX " + Number(product.price).toLocaleString("en-US");
+
+            const seller = document.createElement("p");
+            seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+            const stock = document.createElement("p");
+            stock.textContent = "Available: " + product.stock;
+
+            const button = document.createElement("button");
+            button.textContent = "Add to Cart";
+            button.addEventListener("click", function() {
+                addToCart(product);
+            });
+
+            card.append(name, description, price, seller, stock, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        status.textContent = "Unable to load duplex listings. Please refresh and try again.";
+    }
+}
+
+function addToCart(product) {
+    let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+    const existing = cart.find(item =>
+        String(item.product_id) === String(product.id)
+    );
+
+    if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+    } else {
+        cart.push({
+            product_id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            quantity: 1,
+            seller: product.seller_name || "Marketplace Seller"
+        });
+    }
+
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+    alert(product.name + " added to cart!");
+}
+
+loadDuplexes();
+</script>
+
+</body>
+</html>
