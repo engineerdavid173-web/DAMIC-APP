@@ -2,179 +2,164 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAMIC APP - Waterfront Land</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      color: #222;
-    }
-    header {
-      background: #087b45;
-      color: white;
-      padding: 18px;
-      text-align: center;
-    }
-    nav a {
-      color: white;
-      margin: 0 8px;
-      text-decoration: none;
-      font-weight: bold;
-    }
-    h2 { text-align: center; }
-    .container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 18px;
-      padding: 18px;
-    }
-    .item {
-      background: white;
-      padding: 16px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px #00000018;
-    }
-    .photo {
-      height: 155px;
-      background: #e4eee7;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 75px;
-    }
-    .price {
-      color: #087b45;
-      font-weight: bold;
-      font-size: 19px;
-    }
-    button {
-      width: 100%;
-      padding: 12px;
-      background: #087b45;
-      color: white;
-      border: 0;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:hover { background: #065d34; }
-    .note {
-      margin: 18px;
-      padding: 12px;
-      background: #fff4d6;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Waterfront Land</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+h2{text-align:center}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.item img{width:100%;height:155px;object-fit:cover;border-radius:8px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
 </head>
 <body>
 
 <header>
-  <h1>DAMIC APP</h1>
-  <h2>Waterfront Land</h2>
-  <nav>
-    <a href="home.html">Home</a>
-    <a href="land.html">Land Categories</a>
-    <a href="cart.html">Cart</a>
-  </nav>
+<h1>DAMIC APP</h1>
+<h2>Waterfront Land</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="land.html">Land Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
 </header>
 
 <h2>Waterfront Land Listings</h2>
 
 <div class="note">
-  These are demonstration listings with estimated prices, not verified properties for sale. Waterfront property may have special restrictions. Independently verify ownership, boundaries, water access rights, environmental protections, flood risks and permitted development before any purchase.
+Listings are provided by approved sellers. Independently verify ownership, boundaries, water access rights, environmental protections, flood risks and permitted development before making any payment.
 </div>
 
-<div class="container">
-
-  <div class="item">
-    <div class="photo">🌊</div>
-    <h3>Lakefront Land - Entebbe</h3>
-    <p>Location: Entebbe</p>
-    <p>Size: 1 acre</p>
-    <p>Sample listing near a lakefront area.</p>
-    <p class="price">UGX 450,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Lakefront Land - Entebbe',450000000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="photo">🏖️</div>
-    <h3>Lakefront Land - Jinja</h3>
-    <p>Location: Jinja</p>
-    <p>Size: 2 acres</p>
-    <p>Sample waterfront property listing.</p>
-    <p class="price">UGX 280,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Lakefront Land - Jinja',280000000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="photo">🌴</div>
-    <h3>Lakefront Land - Mukono</h3>
-    <p>Location: Mukono</p>
-    <p>Size: 1 acre</p>
-    <p>Sample listing for a waterfront development site.</p>
-    <p class="price">UGX 220,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Lakefront Land - Mukono',220000000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="photo">⛵</div>
-    <h3>Lakefront Land - Kalangala</h3>
-    <p>Location: Kalangala</p>
-    <p>Size: 2 acres</p>
-    <p>Sample listing near a lake area.</p>
-    <p class="price">UGX 160,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Lakefront Land - Kalangala',160000000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="photo">🌅</div>
-    <h3>Waterfront Land - Masaka</h3>
-    <p>Location: Masaka</p>
-    <p>Size: 1.5 acres</p>
-    <p>Sample property near a water body.</p>
-    <p class="price">UGX 190,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Waterfront Land - Masaka',190000000)">Add to Cart</button>
-  </div>
-
-  <div class="item">
-    <div class="photo">🚣</div>
-    <h3>Waterfront Land - Buvuma</h3>
-    <p>Location: Buvuma</p>
-    <p>Size: 3 acres</p>
-    <p>Sample listing for a waterfront property.</p>
-    <p class="price">UGX 210,000,000</p>
-    <p>Seller: Sample Seller</p>
-    <button onclick="addCart('Waterfront Land - Buvuma',210000000)">Add to Cart</button>
-  </div>
-
-</div>
+<p class="note" id="status">Loading waterfront land listings...</p>
+<div class="container" id="products"></div>
 
 <script>
-function addCart(name, price) {
-  let cart = JSON.parse(localStorage.getItem("damicCart")) || [];
+const API_URL = "https://damic-app-backend-api.onrender.com";
 
-  cart.push({
-    name: name,
-    price: price,
-    option: "Waterfront land",
-    quantity: 1,
-    seller: "Sample Seller"
-  });
+async function loadWaterfrontLand() {
+    const container = document.getElementById("products");
+    const status = document.getElementById("status");
 
-  localStorage.setItem("damicCart", JSON.stringify(cart));
-  alert(name + " added to cart!");
+    try {
+        const response = await fetch(
+            API_URL + "/api/products?category=" + encodeURIComponent("Land")
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load listings.");
+        }
+
+        const data = await response.json();
+
+        const keywords = [
+            "waterfront", "water front", "lakefront",
+            "lake front", "lakeside", "lake side",
+            "riverfront", "river front", "riverside",
+            "river side", "beachfront", "beach front",
+            "shoreline", "water body", "lake view",
+            "lake shore", "river bank"
+        ];
+
+        const products = (data.products || []).filter(product => {
+            const name = (product.name || "").toLowerCase();
+            const description = (product.description || "").toLowerCase();
+            const subcategory = (product.subcategory || "").toLowerCase();
+            const combined = name + " " + description + " " + subcategory;
+
+            return keywords.some(word => combined.includes(word));
+        });
+
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+            status.textContent = "No waterfront land listings are available yet. Approved seller listings will appear here.";
+            return;
+        }
+
+        status.textContent = products.length + " waterfront land listing(s) available.";
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            if (product.image_url) {
+                const image = document.createElement("img");
+                image.src = product.image_url;
+                image.alt = product.name || "Waterfront land";
+                image.onerror = function() {
+                    this.style.display = "none";
+                };
+                card.appendChild(image);
+            } else {
+                const photo = document.createElement("div");
+                photo.className = "photo";
+                photo.textContent = "🌊";
+                card.appendChild(photo);
+            }
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const description = document.createElement("p");
+            description.textContent = product.description || "No description provided.";
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "UGX " + Number(product.price).toLocaleString("en-US");
+
+            const seller = document.createElement("p");
+            seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+            const stock = document.createElement("p");
+            stock.textContent = "Available: " + product.stock;
+
+            const button = document.createElement("button");
+            button.textContent = "Add to Cart";
+            button.addEventListener("click", function() {
+                addToCart(product);
+            });
+
+            card.append(name, description, price, seller, stock, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        status.textContent = "Unable to load waterfront land. Please refresh and try again.";
+    }
 }
+
+function addToCart(product) {
+    let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+    const existing = cart.find(item =>
+        String(item.product_id) === String(product.id)
+    );
+
+    if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+    } else {
+        cart.push({
+            product_id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            quantity: 1,
+            seller: product.seller_name || "Marketplace Seller"
+        });
+    }
+
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+    alert(product.name + " added to cart!");
+}
+
+loadWaterfrontLand();
 </script>
 
 </body>
