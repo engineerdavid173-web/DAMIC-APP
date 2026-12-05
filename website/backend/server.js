@@ -1060,7 +1060,89 @@ app.delete(
     }
   }
 );
+// =====================================
+// ADMIN PRODUCT APPROVAL
+// =====================================
 
+app.get(
+  "/api/admin/products",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const result = await pool.query(`
+        SELECT
+          p.*,
+          sa.business_name,
+          sa.customer_id
+        FROM products p
+        LEFT JOIN seller_applications sa
+          ON sa.id::TEXT = p.seller_id
+        ORDER BY
+          CASE WHEN p.status = 'pending' THEN 0 ELSE 1 END,
+          p.created_at DESC
+      `);
+
+      res.json({ products: result.rows });
+
+    } catch (error) {
+      console.error("Admin products error:", error.message);
+      res.status(500).json({
+        message: "Could not load products."
+      });
+    }
+  }
+);
+
+app.patch(
+  "/api/admin/products/:id/status",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+
+      if (!/^[0-9]+$/.test(id)) {
+        return res.status(400).json({
+          message: "Invalid product ID."
+        });
+      }
+
+      if (!["approved", "rejected"].includes(status)) {
+        return res.status(400).json({
+          message: "Status must be approved or rejected."
+        });
+      }
+
+      const databaseStatus =
+        status === "approved" ? "active" : "rejected";
+
+      const result = await pool.query(
+        `UPDATE products
+         SET status = $1, updated_at = NOW()
+         WHERE id = $2
+         RETURNING *`,
+        [databaseStatus, id]
+      );
+
+      if (!result.rows.length) {
+        return res.status(404).json({
+          message: "Product not found."
+        });
+      }
+
+      res.json({
+        message: `Product ${status} successfully.`,
+        product: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Product approval error:", error.message);
+      res.status(500).json({
+        message: "Could not update product status."
+      });
+    }
+  }
+);
 // =====================================
 // DATABASE MIGRATION
 // =====================================
