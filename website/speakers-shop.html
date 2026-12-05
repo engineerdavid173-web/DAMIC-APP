@@ -13,11 +13,10 @@ nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
 h2{text-align:center;color:#087a45}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
 .item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
-.item img{width:100%;height:170px;object-fit:contain}
+.photo{width:100%;height:170px;object-fit:contain;background:#eaf2ed;border-radius:6px}
 .price{color:#087a45;font-weight:bold;font-size:18px}
-select,button{width:100%;padding:11px;margin-top:9px;border-radius:6px}
-select{border:1px solid #bbb}
-button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+button{width:100%;padding:11px;margin-top:9px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
 </style>
 </head>
 <body>
@@ -38,107 +37,110 @@ button{background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
 
 <h2>Shop Speakers</h2>
 
-<div class="products">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1" alt="Bluetooth speaker">
-<h3>Bluetooth Speakers</h3>
-<p>Portable wireless speakers for music anywhere.</p>
-<p class="price">UGX 85,000</p>
-<select id="bluetooth">
-<option value="">Choose Colour</option>
-<option>Black</option><option>Blue</option><option>Red</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Bluetooth Speakers',85000,'bluetooth')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1545454675-3531b543be5d" alt="Home speakers">
-<h3>Home Speakers</h3>
-<p>Speakers for enjoying music at home.</p>
-<p class="price">UGX 250,000</p>
-<select id="home">
-<option value="">Choose Colour</option>
-<option>Black</option><option>White</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Home Speakers',250000,'home')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1589003077984-894e133dabab" alt="Portable speaker">
-<h3>Portable Speakers</h3>
-<p>Compact speakers for travel and outdoor use.</p>
-<p class="price">UGX 65,000</p>
-<select id="portable">
-<option value="">Choose Colour</option>
-<option>Black</option><option>Blue</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Portable Speakers',65000,'portable')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1593078166033-9c7f1f5f6c8b" alt="Party speaker">
-<h3>Party Speakers</h3>
-<p>Loud speakers for parties and gatherings.</p>
-<p class="price">UGX 350,000</p>
-<select id="party">
-<option value="">Choose Type</option>
-<option>Standard</option><option>With LED Lights</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Party Speakers',350000,'party')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b" alt="Computer speakers">
-<h3>Computer Speakers</h3>
-<p>Speakers for desktop computers and laptops.</p>
-<p class="price">UGX 95,000</p>
-<select id="computer">
-<option value="">Choose Colour</option>
-<option>Black</option><option>White</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Computer Speakers',95000,'computer')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1608156639585-b3a032ef9689" alt="Soundbar">
-<h3>Soundbars</h3>
-<p>Improve your television sound experience.</p>
-<p class="price">UGX 450,000</p>
-<select id="soundbar">
-<option value="">Choose Type</option>
-<option>2.1 Channel</option><option>5.1 Channel</option>
-</select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Soundbars',450000,'soundbar')">Add to Cart</button>
-</div>
-
+<div id="products" class="products">
+<p class="message">Loading speakers...</p>
 </div>
 
 <script>
-function addCart(name,price,selectId){
-  const option=document.getElementById(selectId).value;
-  if(!option){
-    alert("Please choose an option first.");
-    return;
-  }
+const API_URL = "https://damic-app-backend-api.onrender.com";
 
-  let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-  cart.push({
-    name:name,
-    price:price,
-    option:option,
-    quantity:1,
-    seller:"Sample Seller"
-  });
-  localStorage.setItem("damicCart",JSON.stringify(cart));
-  alert(name+" added to cart!");
+function money(value){
+  return "UGX " + Number(value).toLocaleString("en-UG");
 }
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  cart.push({
+    product_id: product.id,
+    name: product.name,
+    price: Number(product.price),
+    quantity: 1,
+    seller: product.seller_name
+  });
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(product.name + " added to cart!");
+}
+
+async function loadSpeakers(){
+  const container = document.getElementById("products");
+
+  try{
+    const response = await fetch(API_URL + "/api/products?category=Electronics");
+
+    if(!response.ok){
+      throw new Error("Could not connect to marketplace.");
+    }
+
+    const data = await response.json();
+    const allProducts = data.products || [];
+
+    const speakers = allProducts.filter(product => {
+      const subcategory = (product.subcategory || "").toLowerCase();
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "")
+      ).toLowerCase();
+
+      return (
+        /speaker|speakers|soundbar|audio system/.test(subcategory) ||
+        /\bspeaker\b|\bspeakers\b|\bsubwoofer\b|\bsoundbar\b|\bbluetooth speaker\b|\bparty speaker\b|\bhome theatre\b|\bhome theater\b|\bwoofer\b/.test(details)
+      );
+    });
+
+    container.innerHTML = "";
+
+    if(speakers.length === 0){
+      container.innerHTML =
+        '<p class="message">No speakers are available yet. Approved sellers can add speakers through the Seller Dashboard.</p>';
+      return;
+    }
+
+    speakers.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const image = document.createElement("img");
+      image.className = "photo";
+      image.alt = product.name || "Speaker";
+      image.src = product.image_url || "";
+      image.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = money(product.price);
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.addEventListener("click", () => addCart(product));
+
+      card.append(image, name, description, price, seller, stock, button);
+      container.appendChild(card);
+    });
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="message">Unable to load speakers. Please refresh and try again.</p>';
+    console.error(error);
+  }
+}
+
+loadSpeakers();
 </script>
 
 </body>
