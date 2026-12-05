@@ -64,7 +64,9 @@ async function loadBedding(){
   const container = document.getElementById("products");
 
   try{
-    const response = await fetch(API_URL + "/api/products?category=Home & Living");
+    const response = await fetch(
+  API_URL + "/api/products?category=" + encodeURIComponent("Home & Living")
+);
 
     if(!response.ok){
       throw new Error("Could not connect to marketplace.");
