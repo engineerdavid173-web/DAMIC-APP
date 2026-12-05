@@ -748,14 +748,17 @@ app.get("/api/products", async (req, res) => {
         p.stock,
         p.image_url,
         p.created_at,
-        s.business_name AS seller_name
+        COALESCE(s.business_name, 'DAMIC APP') AS seller_name
       FROM products p
-      INNER JOIN seller_applications s
-        ON s.id::text = p.seller_id
-      WHERE p.status = 'active'
-        AND p.stock > 0
-        AND s.status = 'approved'
-    `;
+      LEFT JOIN seller_applications s
+  ON s.id::text = p.seller_id
+WHERE p.status = 'active'
+  AND p.stock > 0
+    AND (
+    s.status = 'approved'
+    OR p.seller_id = 'admin'
+  )
+`;
 
     const values = [];
 
@@ -1135,6 +1138,178 @@ app.patch(
     }
   }
 );
+
+// =====================================
+// ADMINISTRATOR: ADD MARKETPLACE PRODUCT
+// PRODUCTS ADDED BY ADMIN ARE ACTIVE IMMEDIATELY
+// =====================================
+
+app.post(
+  "/api/admin/products",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const {
+        name,
+        description,
+        category,
+        subcategory,
+        price,
+        stock,
+        image_url
+      } = req.body;
+
+      const productPrice = Number(price);
+      const productStock = Number(stock);
+
+      if (
+        typeof name !== "string" ||
+        typeof description !== "string" ||
+        typeof category !== "string" ||
+        !name.trim() ||
+        !description.trim() ||
+        !category.trim() ||
+        !Number.isFinite(productPrice) ||
+        productPrice <= 0 ||
+        !Number.isSafeInteger(productStock) ||
+        productStock < 0
+      ) {
+        return res.status(400).json({
+          message: "Enter valid product details, price and stock."
+        });
+      }
+
+      if (
+        name.trim().length > 200 ||
+        description.trim().length > 5000 ||
+        category.trim().length > 100 ||
+        (typeof subcategory === "string" &&
+         subcategory.trim().length > 100)
+      ) {
+        return res.status(400).json({
+          message: "Some product details are too long."
+        });
+      }
+
+      if (image_url) {
+        let parsedUrl;
+
+        try {
+          parsedUrl = new URL(image_url);
+        } catch {
+          return res.status(400).json({
+            message: "Invalid product image URL."
+          });
+        }
+
+        if (
+          typeof image_url !== "string" ||
+          image_url.length > 2048 ||
+          parsedUrl.protocol !== "https:" ||
+          parsedUrl.hostname !== "res.cloudinary.com"
+        ) {
+          return res.status(400).json({
+            message: "Please use a valid Cloudinary image."
+          });
+        }
+      }
+
+      const result = await pool.query(
+        `INSERT INTO products
+         (seller_id, name, description, category,
+          subcategory, price, stock, image_url, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'active')
+         RETURNING *`,
+        [
+          "admin",
+          name.trim(),
+          description.trim(),
+          category.trim(),
+          typeof subcategory === "string"
+            ? subcategory.trim() || null
+            : null,
+          productPrice,
+          productStock,
+          image_url || null
+        ]
+      );
+
+      res.status(201).json({
+        message: "Product added and published successfully.",
+        product: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Admin add product error:", error.message);
+
+      res.status(500).json({
+        message: "Could not add product."
+      });
+    }
+  }
+);
+
+ // =====================================
+ // ADMINISTRATOR: CHANGE ANY PRODUCT PRICE
+ // =====================================
+
+app.patch(
+  "/api/admin/products/:id/price",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { price } = req.body;
+      const productPrice = Number(price);
+
+      if (!/^[0-9]+$/.test(id)) {
+        return res.status(400).json({
+          message: "Invalid product ID."
+        });
+      }
+
+      if (
+        price === undefined ||
+        price === null ||
+        price === "" ||
+        !Number.isFinite(productPrice) ||
+        productPrice <= 0
+      ) {
+        return res.status(400).json({
+          message: "Enter a valid price greater than zero."
+        });
+      }
+
+      const result = await pool.query(
+        `UPDATE products
+         SET price = $1,
+             updated_at = NOW()
+         WHERE id = $2
+         RETURNING id, name, price, updated_at`,
+        [productPrice, id]
+      );
+
+      if (!result.rows.length) {
+        return res.status(404).json({
+          message: "Product not found."
+        });
+      }
+
+      res.json({
+        message: "Product price updated successfully.",
+        product: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Admin price update error:", error.message);
+
+      res.status(500).json({
+        message: "Could not update product price."
+      });
+    }
+  }
+);
+
 // =====================================
 // ADMIN PRODUCT APPROVAL
 // =====================================
