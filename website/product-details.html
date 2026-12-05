@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Product Details</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087a45;color:white;padding:18px;text-align:center}
+main{max-width:700px;margin:25px auto;padding:15px}
+.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 9px #ccc}
+.photo{width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#eee}
+h2{color:#087a45}
+.price{font-size:24px;color:#087a45;font-weight:bold}
+button{width:100%;padding:13px;margin-top:12px;border:0;border-radius:7px;background:#087a45;color:white;font-weight:bold;font-size:16px;cursor:pointer}
+.back{background:#555}
+.message{text-align:center;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<p>Product Details</p>
+</header>
+
+<main>
+<div class="card" id="details">
+<p class="message">Loading product details...</p>
+</div>
+</main>
+
+<script>
+const details = JSON.parse(
+  localStorage.getItem("damicSelectedProduct") || "null"
+);
+
+const container = document.getElementById("details");
+
+function money(value){
+  return "UGX " + Number(value).toLocaleString("en-UG");
+}
+
+function addToCart(){
+  if(!details) return;
+
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(details.id)
+  );
+
+  if(existing){
+    if(existing.quantity >= Number(details.stock)){
+      alert("Available stock limit reached.");
+      return;
+    }
+    existing.quantity += 1;
+  }else{
+    cart.push({
+      product_id: details.id,
+      name: details.name,
+      price: Number(details.price),
+      quantity: 1,
+      seller: details.seller_name
+    });
+  }
+
+  localStorage.setItem("damicCart", JSON.stringify(cart));
+  alert(details.name + " added to cart!");
+}
+
+if(!details){
+  container.innerHTML =
+    '<p class="message">Product details not found. Please return to the shop and select a product.</p>';
+}else{
+  const image = document.createElement("img");
+  image.className = "photo";
+  image.alt = details.name;
+  image.src = details.image_url || "";
+  image.onerror = function(){
+    this.style.display = "none";
+  };
+
+  const name = document.createElement("h2");
+  name.textContent = details.name;
+
+  const description = document.createElement("p");
+  description.textContent = details.description || "No description provided.";
+
+  const price = document.createElement("p");
+  price.className = "price";
+  price.textContent = money(details.price);
+
+  const seller = document.createElement("p");
+  seller.textContent = "Seller: " + (details.seller_name || "Marketplace Seller");
+
+  const stock = document.createElement("p");
+  stock.textContent = "Available stock: " + details.stock;
+
+  const category = document.createElement("p");
+  category.textContent = "Category: " + (details.category || "");
+
+  const add = document.createElement("button");
+  add.textContent = "Add to Cart";
+  add.addEventListener("click", addToCart);
+
+  const back = document.createElement("button");
+  back.className = "back";
+  back.textContent = "Back to Bedding";
+  back.addEventListener("click", () => {
+    window.location.href = "bedding-shop.html";
+  });
+
+  container.replaceChildren(
+    image, name, description, price, seller, stock, category, add, back
+  );
+}
+</script>
+
+</body>
+</html>
