@@ -89,6 +89,10 @@
       line-height: 1.7;
       overflow-wrap: anywhere;
     }
+    .photo-button {
+  background: #16803c;
+  color: white;
+}
   </style>
 </head>
 
@@ -375,7 +379,8 @@ const productSummary = document.getElementById("productSummary");
       rejectButton.disabled = false;
     }
   }
-async function loadProducts() {
+  
+  async function loadProducts() {
   products.replaceChildren();
   productSummary.textContent = "Loading products...";
 
@@ -422,6 +427,59 @@ async function loadProducts() {
       const heading = document.createElement("h3");
       heading.textContent = product.name || "Unnamed product";
 
+      const photo = document.createElement("img");
+      photo.className = "product-photo";
+      photo.alt = "Product photo";
+      photo.src = product.image_url || "";
+      photo.hidden = !product.image_url;
+
+      photo.onerror = () => {
+        photo.hidden = true;
+      };
+
+      const photoLabel = document.createElement("p");
+      photoLabel.textContent = "Change product photo:";
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/jpeg,image/png,image/webp";
+      fileInput.className = "photo-input";
+
+      const uploadButton = document.createElement("button");
+      uploadButton.type = "button";
+      uploadButton.textContent = "Upload New Photo";
+      uploadButton.className = "photo-button";
+      uploadButton.disabled = true;
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+
+        uploadButton.disabled = !file;
+
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          alert("Please select a JPG, PNG or WebP image.");
+          fileInput.value = "";
+          uploadButton.disabled = true;
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Image must not exceed 5MB.");
+          fileInput.value = "";
+          uploadButton.disabled = true;
+          return;
+        }
+
+        photo.src = URL.createObjectURL(file);
+        photo.hidden = false;
+      });
+
+      uploadButton.addEventListener("click", () => {
+        uploadProductPhoto(product.id, fileInput, uploadButton);
+      });
+
       const details = document.createElement("div");
       details.className = "details";
 
@@ -446,7 +504,15 @@ async function loadProducts() {
         "Status: " +
         (product.status === "active" ? "Approved" : product.status);
 
-      card.append(heading, details, status);
+      card.append(
+        heading,
+        photo,
+        photoLabel,
+        fileInput,
+        uploadButton,
+        details,
+        status
+      );
 
       if (product.status === "pending") {
         const approve = document.createElement("button");
@@ -472,6 +538,75 @@ async function loadProducts() {
 
   } catch (error) {
     productSummary.textContent = error.message;
+  }
+}
+
+async function uploadProductPhoto(productId, fileInput, button) {
+  const file = fileInput.files[0];
+
+  if (!file) {
+    alert("Please select a photo first.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Uploading...";
+
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "damicapp_images_2026");
+
+    const cloudinaryResponse = await fetch(
+      "https://api.cloudinary.com/v1_1/scinzts6/image/upload",
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    const cloudinaryResult = await cloudinaryResponse.json();
+
+    if (!cloudinaryResponse.ok || !cloudinaryResult.secure_url) {
+      throw new Error(
+        cloudinaryResult.error?.message || "Photo upload failed."
+      );
+    }
+
+    const response = await fetch(
+      API_URL + "/api/admin/products/" +
+      encodeURIComponent(productId) + "/image",
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + adminToken
+        },
+        body: JSON.stringify({
+          image_url: cloudinaryResult.secure_url
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      logout();
+      message.textContent = "Please log in again.";
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not update product photo.");
+    }
+
+    alert("Product photo updated successfully!");
+    await loadProducts();
+
+  } catch (error) {
+    alert(error.message);
+    button.disabled = false;
+    button.textContent = "Upload New Photo";
   }
 }
 
