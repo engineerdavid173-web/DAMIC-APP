@@ -1,0 +1,36 @@
+
+name: Install DAMIC Universal Navigation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run navigation installer
+        run: node website/install-navigation.js
+
+      - name: Commit navigation updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website
+          if ! git diff --cached --quiet; then
+            git commit -m "Install DAMIC universal navigation"
+            git push origin HEAD:main
+          else
+            echo "No changes required"
+          fi
