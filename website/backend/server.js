@@ -951,6 +951,8 @@ app.post(
 );
 
 // EDIT PRODUCT
+// SELLERS CAN EDIT DETAILS, BUT NOT PRODUCT PHOTOS
+
 app.patch(
   "/api/seller/products/:id",
   authenticateSeller,
@@ -970,8 +972,7 @@ app.patch(
         category,
         subcategory,
         price,
-        stock,
-        image_url
+        stock
       } = req.body;
 
       const result = await pool.query(
@@ -982,9 +983,8 @@ app.patch(
              subcategory = COALESCE($4, subcategory),
              price = COALESCE($5, price),
              stock = COALESCE($6, stock),
-             image_url = COALESCE($7, image_url),
              updated_at = NOW()
-         WHERE id = $8 AND seller_id = $9
+         WHERE id = $7 AND seller_id = $8
          RETURNING *`,
         [
           name ?? null,
@@ -993,7 +993,6 @@ app.patch(
           subcategory ?? null,
           price ?? null,
           stock ?? null,
-          image_url ?? null,
           id,
           req.sellerId
         ]
@@ -1019,6 +1018,7 @@ app.patch(
     }
   }
 );
+
 
 // DELETE PRODUCT
 app.delete(
@@ -1056,6 +1056,81 @@ app.delete(
 
       res.status(500).json({
         message: "Could not delete product."
+      });
+    }
+  }
+);
+// =====================================
+// ADMINISTRATOR ONLY: REPLACE PRODUCT PHOTO
+// =====================================
+
+app.patch(
+  "/api/admin/products/:id/image",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { image_url } = req.body;
+
+      if (!/^[0-9]+$/.test(id)) {
+        return res.status(400).json({
+          message: "Invalid product ID."
+        });
+      }
+
+      if (
+        typeof image_url !== "string" ||
+        image_url.length > 2048
+      ) {
+        return res.status(400).json({
+          message: "A valid product image URL is required."
+        });
+      }
+
+      let parsedUrl;
+
+      try {
+        parsedUrl = new URL(image_url);
+      } catch {
+        return res.status(400).json({
+          message: "Invalid image URL."
+        });
+      }
+
+      if (
+        parsedUrl.protocol !== "https:" ||
+        parsedUrl.hostname !== "res.cloudinary.com"
+      ) {
+        return res.status(400).json({
+          message: "Please upload a valid Cloudinary image."
+        });
+      }
+
+      const result = await pool.query(
+        `UPDATE products
+         SET image_url = $1,
+             updated_at = NOW()
+         WHERE id = $2
+         RETURNING id, name, image_url`,
+        [image_url, id]
+      );
+
+      if (!result.rows.length) {
+        return res.status(404).json({
+          message: "Product not found."
+        });
+      }
+
+      res.json({
+        message: "Product photo replaced successfully.",
+        product: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Admin photo update error:", error.message);
+
+      res.status(500).json({
+        message: "Could not replace product photo."
       });
     }
   }
