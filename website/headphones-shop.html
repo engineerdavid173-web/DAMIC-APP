@@ -180,6 +180,8 @@ async function loadProducts() {
       img.src = product.image_url ||
         "https://placehold.co/400x300?text=DAMIC+APP";
       img.alt = product.name;
+      img.style.cursor = "pointer";
+img.addEventListener("click", () => openDetails(product));
 
       img.onerror = () => {
         img.src =
@@ -188,6 +190,10 @@ async function loadProducts() {
 
       const name = document.createElement("h3");
       name.textContent = product.name;
+      name.style.color = "#087a43";
+name.style.cursor = "pointer";
+name.style.textDecoration = "underline";
+name.addEventListener("click", () => openDetails(product));
 
       const price = document.createElement("p");
       price.className = "price";
@@ -235,7 +241,26 @@ async function loadProducts() {
       "Could not load headphones. Please refresh and try again.";
   }
 }
+function openDetails(product) {
+  const details = {
+    id: product.id,
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    subcategory: product.subcategory,
+    price: Number(product.price),
+    stock: product.stock,
+    image_url: product.image_url,
+    seller_name: product.seller_name
+  };
 
+  localStorage.setItem(
+    "damicSelectedProduct",
+    JSON.stringify(details)
+  );
+
+  window.location.href = "product-details.html";
+  }
 function addToCart(product) {
   let cart = [];
 
@@ -250,13 +275,27 @@ function addToCart(product) {
     cart = [];
   }
 
-  cart.push({
-    product_id: product.id,
-    name: product.name,
-    price: Number(product.price),
-    quantity: 1,
-    seller: product.seller_name
-  });
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if (existing) {
+    if (existing.quantity >= Number(product.stock)) {
+      alert("You cannot add more than the available stock.");
+      return;
+    }
+
+    existing.quantity += 1;
+
+  } else {
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name
+    });
+  }
 
   localStorage.setItem(
     "damicCart",
@@ -264,7 +303,7 @@ function addToCart(product) {
   );
 
   alert(product.name + " added to cart successfully!");
-}
+  }
 
 loadProducts();
 </script>
