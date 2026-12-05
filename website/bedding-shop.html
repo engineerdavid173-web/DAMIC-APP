@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DAMIC APP - Bedding</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
@@ -13,12 +14,15 @@ nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
 h2{text-align:center;color:#087a45}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:15px}
 .item{background:white;padding:14px;border-radius:10px;box-shadow:0 2px 8px #ccc}
-.photo{width:100%;height:170px;object-fit:cover;background:#eaf2ed;border-radius:6px}
+.photo{width:100%;height:190px;object-fit:cover;background:#eaf2ed;border-radius:6px;cursor:pointer}
 .price{color:#087a45;font-weight:bold;font-size:18px}
 button{width:100%;padding:11px;margin-top:9px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.product-name{cursor:pointer;color:#087a45}
+.product-name:hover{text-decoration:underline}
 .message{text-align:center;padding:20px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -45,6 +49,24 @@ function money(value){
   return "UGX " + Number(value).toLocaleString("en-UG");
 }
 
+function openDetails(product){
+  const details = {
+    id: product.id,
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    subcategory: product.subcategory,
+    price: Number(product.price),
+    stock: product.stock,
+    image_url: product.image_url,
+    seller_name: product.seller_name
+  };
+
+  localStorage.setItem("damicSelectedProduct", JSON.stringify(details));
+
+  window.location.href = "product-details.html";
+}
+
 function addCart(product){
   let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
 
@@ -65,8 +87,9 @@ async function loadBedding(){
 
   try{
     const response = await fetch(
-  API_URL + "/api/products?category=" + encodeURIComponent("Home & Living")
-);
+      API_URL + "/api/products?category=" +
+      encodeURIComponent("Home & Living")
+    );
 
     if(!response.ok){
       throw new Error("Could not connect to marketplace.");
@@ -92,7 +115,7 @@ async function loadBedding(){
 
     if(bedding.length === 0){
       container.innerHTML =
-        '<p class="message">No bedding products are available yet. Approved sellers can add bedding through the Seller Dashboard.</p>';
+        '<p class="message">No bedding products are available yet.</p>';
       return;
     }
 
@@ -107,9 +130,12 @@ async function loadBedding(){
       image.onerror = function(){
         this.style.display = "none";
       };
+      image.addEventListener("click", () => openDetails(product));
 
       const name = document.createElement("h3");
+      name.className = "product-name";
       name.textContent = product.name;
+      name.addEventListener("click", () => openDetails(product));
 
       const description = document.createElement("p");
       description.textContent = product.description || "No description provided.";
