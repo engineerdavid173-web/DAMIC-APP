@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,22 +8,22 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
-header{background:#087a3d;color:white;padding:18px;text-align:center}
+header{background:#087a45;color:white;padding:18px;text-align:center}
 nav a{color:white;margin:8px;text-decoration:none;font-weight:bold}
-h2{text-align:center}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;padding:15px}
-.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc;text-align:center}
+h2{text-align:center;color:#087a45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;padding:15px}
+.item{background:white;padding:12px;border-radius:10px;box-shadow:0 2px 7px #ccc}
 .item img{width:100%;height:150px;object-fit:cover;border-radius:8px}
-.price{color:#087a3d;font-weight:bold}
-select,button{width:100%;padding:10px;margin-top:8px;border-radius:6px}
-button{background:#087a3d;color:white;border:0;font-weight:bold}
+.price{color:#087a45;font-weight:bold}
+button{width:100%;padding:10px;margin-top:8px;border-radius:6px;background:#087a45;color:white;border:0;font-weight:bold;cursor:pointer}
+.message{text-align:center;padding:20px}
 </style>
 </head>
 <body>
 
 <header>
 <h1>DAMIC APP</h1>
-<h2>Beauty Collection</h2>
+<h2 style="color:white">Beauty Collection</h2>
 <nav>
 <a href="home.html">Home</a>
 <a href="fashion.html">Fashion</a>
@@ -31,82 +32,112 @@ button{background:#087a3d;color:white;border:0;font-weight:bold}
 
 <h2>Shop Beauty Products</h2>
 
-<div class="products">
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348" alt="Skincare products">
-<h3>Skincare Products</h3>
-<p>Everyday skincare and moisturizing products.</p>
-<p class="price">UGX 45,000</p>
-<select id="beauty1"><option value="">Choose Type</option><option>Moisturizer</option><option>Cleanser</option><option>Face Cream</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Skincare Products',45000,'beauty1')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9" alt="Makeup products">
-<h3>Makeup</h3>
-<p>Makeup essentials for different occasions.</p>
-<p class="price">UGX 65,000</p>
-<select id="beauty2"><option value="">Choose Type</option><option>Foundation</option><option>Lipstick</option><option>Powder</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Makeup',65000,'beauty2')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b" alt="Perfumes">
-<h3>Perfumes</h3>
-<p>Fragrances for everyday use and special occasions.</p>
-<p class="price">UGX 55,000</p>
-<select id="beauty3"><option value="">Choose Size</option><option>30ml</option><option>50ml</option><option>100ml</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Perfumes',55000,'beauty3')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388" alt="Hair care products">
-<h3>Hair Care</h3>
-<p>Hair oils, shampoos and conditioners.</p>
-<p class="price">UGX 35,000</p>
-<select id="beauty4"><option value="">Choose Type</option><option>Shampoo</option><option>Conditioner</option><option>Hair Oil</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Hair Care',35000,'beauty4')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908" alt="Beauty tools">
-<h3>Beauty Tools</h3>
-<p>Brushes and accessories for beauty routines.</p>
-<p class="price">UGX 40,000</p>
-<select id="beauty5"><option value="">Choose Type</option><option>Brush Set</option><option>Makeup Sponge</option><option>Beauty Kit</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Beauty Tools',40000,'beauty5')">Add to Cart</button>
-</div>
-
-<div class="item">
-<img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108" alt="Body care products">
-<h3>Body Care</h3>
-<p>Body lotions, soaps and body washes.</p>
-<p class="price">UGX 30,000</p>
-<select id="beauty6"><option value="">Choose Type</option><option>Body Lotion</option><option>Body Wash</option><option>Body Soap</option></select>
-<p>Seller: Sample Seller</p>
-<button onclick="addCart('Body Care',30000,'beauty6')">Add to Cart</button>
-</div>
-
+<div id="products" class="products">
+<p class="message">Loading beauty products...</p>
 </div>
 
 <script>
-function addCart(name,price,selectId){
-const option=document.getElementById(selectId).value;
-if(!option){
-alert("Please choose an option first.");
-return;
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadProducts(){
+  const container = document.getElementById("products");
+
+  try{
+    const response = await fetch(
+      API_URL + "/api/products?category=" + encodeURIComponent("Beauty")
+    );
+
+    if(!response.ok){
+      throw new Error("Could not connect to marketplace.");
+    }
+
+    const data = await response.json();
+    const products = data.products || [];
+
+    const beautyProducts = products.filter(product => {
+      const details = (
+        (product.name || "") + " " +
+        (product.description || "") + " " +
+        (product.subcategory || "")
+      ).toLowerCase();
+
+      return /beauty|skincare|skin care|makeup|cosmetic|perfume|fragrance|hair care|shampoo|conditioner|hair oil|body care|body lotion|body wash|soap|lipstick|foundation|mascara|beauty tool|makeup brush/.test(details);
+    });
+
+    if(beautyProducts.length === 0){
+      container.innerHTML =
+        '<p class="message">No beauty products available yet. Please check again later.</p>';
+      return;
+    }
+
+    container.innerHTML = "";
+
+    beautyProducts.forEach(product => {
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const img = document.createElement("img");
+      img.src = product.image_url || "";
+      img.alt = product.name || "Beauty product";
+      img.onerror = function(){
+        this.style.display = "none";
+      };
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "No description provided.";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = "UGX " + Number(product.price).toLocaleString("en-UG");
+
+      const seller = document.createElement("p");
+      seller.textContent = "Seller: " + (product.seller_name || "Marketplace seller");
+
+      const stock = document.createElement("p");
+      stock.textContent = "Available stock: " + product.stock;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.addEventListener("click", () => addCart(product));
+
+      item.append(img,name,description,price,seller,stock,button);
+      container.appendChild(item);
+    });
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="message">Unable to load beauty products. Please refresh the page.</p>';
+    console.error(error);
+  }
 }
-let cart=JSON.parse(localStorage.getItem("damicCart")||"[]");
-cart.push({name:name,price:price,option:option,quantity:1,seller:"Sample Seller"});
-localStorage.setItem("damicCart",JSON.stringify(cart));
-alert(name+" added to cart!");
+
+function addCart(product){
+  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if(existing){
+    existing.quantity += 1;
+  }else{
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name
+    });
+  }
+
+  localStorage.setItem("damicCart",JSON.stringify(cart));
+  alert(product.name + " added to cart!");
 }
+
+loadProducts();
 </script>
 
 </body>
