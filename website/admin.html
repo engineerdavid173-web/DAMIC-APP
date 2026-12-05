@@ -93,6 +93,24 @@
   background: #16803c;
   color: white;
 }
+    textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+.product-photo {
+  width: 150px;
+  max-height: 150px;
+  object-fit: contain;
+  display: block;
+  margin: 10px 0;
+    }
   </style>
 </head>
 
@@ -147,6 +165,73 @@
     </div>
 
     <div id="applications"></div>
+    <div class="panel">
+  <h2>Add New Product</h2>
+  <p>Products added by the administrator are published immediately.</p>
+
+  <form id="adminProductForm">
+    <input
+      id="newProductName"
+      type="text"
+      placeholder="Product name"
+      maxlength="200"
+      required
+    >
+
+    <textarea
+      id="newProductDescription"
+      placeholder="Product description"
+      maxlength="5000"
+      required
+    ></textarea>
+
+    <input
+      id="newProductCategory"
+      type="text"
+      placeholder="Category"
+      maxlength="100"
+      required
+    >
+
+    <input
+      id="newProductSubcategory"
+      type="text"
+      placeholder="Subcategory (optional)"
+      maxlength="100"
+    >
+
+    <input
+      id="newProductPrice"
+      type="number"
+      placeholder="Product price"
+      min="0.01"
+      step="0.01"
+      required
+    >
+
+    <input
+      id="newProductStock"
+      type="number"
+      placeholder="Available stock"
+      min="0"
+      step="1"
+      required
+    >
+
+    <label for="newProductPhoto"><strong>Product photo</strong></label>
+    <input
+      id="newProductPhoto"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+    >
+
+    <button id="addProductButton" type="submit">
+      Add and Publish Product
+    </button>
+  </form>
+
+  <p id="addProductMessage" role="status"></p>
+  </div>
 <div class="panel">
   <h2>Product Approvals</h2>
   <p id="productSummary">Products awaiting review</p>
@@ -497,20 +582,82 @@ const productSummary = document.getElementById("productSummary");
         line.append(strong, document.createTextNode(String(value ?? "")));
         details.appendChild(line);
       });
+      const priceLabel = document.createElement("label");
+      priceLabel.textContent = "Change product price:";
 
+      const priceInput = document.createElement("input");
+      priceInput.type = "number";
+      priceInput.min = "0.01";
+      priceInput.step = "0.01";
+      priceInput.value = product.price;
+      priceInput.placeholder = "Enter new price";
+
+      const priceButton = document.createElement("button");
+      priceButton.type = "button";
+      priceButton.textContent = "Update Price";
+
+      priceButton.addEventListener("click", async () => {
+        const newPrice = Number(priceInput.value);
+
+        if (!Number.isFinite(newPrice) || newPrice <= 0) {
+          alert("Enter a valid price greater than zero.");
+          return;
+        }
+
+        priceButton.disabled = true;
+        priceButton.textContent = "Updating...";
+
+        try {
+          const response = await fetch(
+            API_URL + "/api/admin/products/" +
+            encodeURIComponent(product.id) + "/price",
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + adminToken
+              },
+              body: JSON.stringify({ price: newPrice })
+            }
+          );
+
+          const result = await response.json();
+
+          if (response.status === 401) {
+            logout();
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(result.message || "Could not update price.");
+          }
+
+          alert("Product price updated successfully!");
+          await loadProducts();
+
+        } catch (error) {
+          alert(error.message);
+        } finally {
+          priceButton.disabled = false;
+          priceButton.textContent = "Update Price";
+        }
+      });
       const status = document.createElement("p");
       status.className = "status " + product.status;
       status.textContent =
         "Status: " +
         (product.status === "active" ? "Approved" : product.status);
 
-      card.append(
+            card.append(
         heading,
         photo,
         photoLabel,
         fileInput,
         uploadButton,
         details,
+        priceLabel,
+        priceInput,
+        priceButton,
         status
       );
 
@@ -693,6 +840,104 @@ document.getElementById("adminForm").addEventListener("submit", async (event) =>
         button.disabled = false;
       }
     });
+
+document.getElementById("adminProductForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = document.getElementById("addProductButton");
+  const status = document.getElementById("addProductMessage");
+  const photo = document.getElementById("newProductPhoto").files[0];
+
+  const name = document.getElementById("newProductName").value.trim();
+  const description = document.getElementById("newProductDescription").value.trim();
+  const category = document.getElementById("newProductCategory").value.trim();
+  const subcategory = document.getElementById("newProductSubcategory").value.trim();
+  const price = document.getElementById("newProductPrice").value;
+  const stock = document.getElementById("newProductStock").value;
+
+  if (photo) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+      status.textContent = "Choose a JPG, PNG or WebP photo.";
+      return;
+    }
+
+    if (photo.size > 5 * 1024 * 1024) {
+      status.textContent = "Photo must not exceed 5MB.";
+      return;
+    }
+  }
+
+  button.disabled = true;
+  status.textContent = "Adding product...";
+
+  try {
+    let image_url = null;
+
+    if (photo) {
+      status.textContent = "Uploading product photo...";
+
+      const formData = new FormData();
+      formData.append("file", photo);
+      formData.append("upload_preset", "damicapp_images_2026");
+
+      const uploadResponse = await fetch(
+        "https://api.cloudinary.com/v1_1/scinzts6/image/upload",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const uploadResult = await uploadResponse.json();
+
+      if (!uploadResponse.ok || !uploadResult.secure_url) {
+        throw new Error(uploadResult.error?.message || "Photo upload failed.");
+      }
+
+      image_url = uploadResult.secure_url;
+    }
+
+    status.textContent = "Publishing product...";
+
+    const response = await fetch(API_URL + "/api/admin/products", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + adminToken
+      },
+      body: JSON.stringify({
+        name,
+        description,
+        category,
+        subcategory,
+        price,
+        stock,
+        image_url
+      })
+    });
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      logout();
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not add product.");
+    }
+
+    status.textContent = "Product added and published successfully!";
+    document.getElementById("adminProductForm").reset();
+
+    await loadProducts();
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
   document.getElementById("refreshButton")
     .addEventListener("click", loadApplications);
