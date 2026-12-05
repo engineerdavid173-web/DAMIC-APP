@@ -133,9 +133,12 @@ async function loadBedding(){
       image.addEventListener("click", () => openDetails(product));
 
       const name = document.createElement("h3");
-      name.className = "product-name";
-      name.textContent = product.name;
-      name.addEventListener("click", () => openDetails(product));
+name.className = "product-name";
+name.textContent = product.name;
+name.style.color = "#087a45";
+name.style.cursor = "pointer";
+name.style.textDecoration = "underline";
+name.addEventListener("click", () => openDetails(product));
 
       const description = document.createElement("p");
       description.textContent = product.description || "No description provided.";
