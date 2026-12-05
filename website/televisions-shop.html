@@ -39,35 +39,79 @@ button{width:100%;padding:11px;margin-top:9px;border-radius:6px;background:#087a
 <p class="message">Loading televisions...</p>
 </div>
 
-<script>
-const API_URL = "https://damic-app-backend-api.onrender.com";
+<script>const API_URL = "https://damic-app-backend-api.onrender.com";
 
-function money(value){
+function money(value) {
   return "UGX " + Number(value).toLocaleString("en-UG");
 }
 
-function addCart(product){
-  let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
-
-  cart.push({
-    product_id: product.id,
+function openDetails(product) {
+  const details = {
+    id: product.id,
     name: product.name,
+    description: product.description,
+    category: product.category,
+    subcategory: product.subcategory,
     price: Number(product.price),
-    quantity: 1,
-    seller: product.seller_name
-  });
+    stock: product.stock,
+    image_url: product.image_url,
+    seller_name: product.seller_name
+  };
+
+  localStorage.setItem(
+    "damicSelectedProduct",
+    JSON.stringify(details)
+  );
+
+  window.location.href = "product-details.html";
+}
+
+function addCart(product) {
+  let cart = [];
+
+  try {
+    cart = JSON.parse(localStorage.getItem("damicCart")) || [];
+
+    if (!Array.isArray(cart)) cart = [];
+  } catch (error) {
+    cart = [];
+  }
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(product.id)
+  );
+
+  if (existing) {
+    if (existing.quantity >= Number(product.stock)) {
+      alert("You cannot add more than the available stock.");
+      return;
+    }
+
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      product_id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+      seller: product.seller_name
+    });
+  }
 
   localStorage.setItem("damicCart", JSON.stringify(cart));
+
   alert(product.name + " added to cart!");
 }
 
-async function loadTelevisions(){
+async function loadTelevisions() {
   const container = document.getElementById("products");
 
-  try{
-    const response = await fetch(API_URL + "/api/products?category=Electronics");
+  try {
+    const response = await fetch(
+      API_URL + "/api/products?category=Electronics"
+    );
 
-    if(!response.ok){
+    if (!response.ok) {
       throw new Error("Could not connect to marketplace.");
     }
 
@@ -75,11 +119,12 @@ async function loadTelevisions(){
     const allProducts = data.products || [];
 
     const televisions = allProducts.filter(product => {
-      const subcategory = (product.subcategory || "").toLowerCase();
-      const details = (
-        (product.name || "") + " " +
-        (product.description || "")
-      ).toLowerCase();
+      const subcategory =
+        (product.subcategory || "").toLowerCase();
+
+      const details =
+        ((product.name || "") + " " +
+        (product.description || "")).toLowerCase();
 
       return (
         /television|smart tv|tvs|tv/.test(subcategory) ||
@@ -89,7 +134,7 @@ async function loadTelevisions(){
 
     container.innerHTML = "";
 
-    if(televisions.length === 0){
+    if (televisions.length === 0) {
       container.innerHTML =
         '<p class="message">No televisions are available yet. Approved sellers can add televisions through the Seller Dashboard.</p>';
       return;
@@ -103,22 +148,32 @@ async function loadTelevisions(){
       image.className = "photo";
       image.alt = product.name || "Television";
       image.src = product.image_url || "";
-      image.onerror = function(){
+
+      image.style.cursor = "pointer";
+      image.addEventListener("click", () => openDetails(product));
+
+      image.onerror = function() {
         this.style.display = "none";
       };
 
       const name = document.createElement("h3");
       name.textContent = product.name;
+      name.style.color = "#087a45";
+      name.style.cursor = "pointer";
+      name.style.textDecoration = "underline";
+      name.addEventListener("click", () => openDetails(product));
 
       const description = document.createElement("p");
-      description.textContent = product.description || "No description provided.";
+      description.textContent =
+        product.description || "No description provided.";
 
       const price = document.createElement("p");
       price.className = "price";
       price.textContent = money(product.price);
 
       const seller = document.createElement("p");
-      seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+      seller.textContent =
+        "Seller: " + (product.seller_name || "Marketplace Seller");
 
       const stock = document.createElement("p");
       stock.textContent = "Available stock: " + product.stock;
@@ -127,13 +182,23 @@ async function loadTelevisions(){
       button.textContent = "Add to Cart";
       button.addEventListener("click", () => addCart(product));
 
-      card.append(image, name, description, price, seller, stock, button);
+      card.append(
+        image,
+        name,
+        description,
+        price,
+        seller,
+        stock,
+        button
+      );
+
       container.appendChild(card);
     });
 
-  }catch(error){
+  } catch (error) {
     container.innerHTML =
       '<p class="message">Unable to load televisions. Please refresh and try again.</p>';
+
     console.error(error);
   }
 }
