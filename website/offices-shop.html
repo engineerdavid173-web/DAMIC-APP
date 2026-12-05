@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Offices</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087b45;color:white;padding:18px;text-align:center}
+nav a{color:white;margin:0 8px;text-decoration:none;font-weight:bold}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:18px}
+.item{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #00000018}
+.photo{height:155px;background:#e4eee7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:75px}
+.item img{width:100%;height:155px;object-fit:cover;border-radius:8px}
+.price{color:#087b45;font-weight:bold;font-size:19px}
+button{width:100%;padding:12px;background:#087b45;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.note{margin:18px;padding:12px;background:#fff4d6;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAMIC APP</h1>
+<h2>Offices</h2>
+<nav>
+<a href="home.html">Home</a>
+<a href="houses.html">House Categories</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<h2 style="text-align:center">Available Office Properties</h2>
+
+<div class="note">
+Browse office spaces and office buildings listed by approved sellers. Confirm the address, floor area, permitted business use, facilities, ownership or authority to lease, and all rental or sale conditions.
+</div>
+
+<p class="note" id="status">Loading office listings...</p>
+<div class="container" id="products"></div>
+
+<script>
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+async function loadOffices() {
+    const container = document.getElementById("products");
+    const status = document.getElementById("status");
+
+    try {
+        const response = await fetch(
+            API_URL + "/api/products?category=" + encodeURIComponent("Houses")
+        );
+
+        if (!response.ok) throw new Error("Could not load listings");
+
+        const data = await response.json();
+
+        const keywords = [
+            "office",
+            "offices",
+            "office space",
+            "office building",
+            "office block",
+            "office complex",
+            "office suite",
+            "office premises",
+            "commercial office",
+            "business office",
+            "serviced office",
+            "shared office",
+            "co-working office",
+            "coworking office",
+            "office for rent",
+            "office for sale"
+        ];
+
+        const products = (data.products || []).filter(product => {
+            const combined = (
+                (product.name || "") + " " +
+                (product.description || "") + " " +
+                (product.subcategory || "")
+            ).toLowerCase();
+
+            return keywords.some(word => combined.includes(word));
+        });
+
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+            status.textContent = "No office listings available yet.";
+            return;
+        }
+
+        status.textContent = products.length + " office listing(s) available.";
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            if (product.image_url) {
+                const image = document.createElement("img");
+                image.src = product.image_url;
+                image.alt = product.name || "Office property";
+                image.onerror = function() {
+                    this.style.display = "none";
+                };
+                card.appendChild(image);
+            } else {
+                const photo = document.createElement("div");
+                photo.className = "photo";
+                photo.textContent = "🏢";
+                card.appendChild(photo);
+            }
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const description = document.createElement("p");
+            description.textContent = product.description || "No description provided.";
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "UGX " + Number(product.price).toLocaleString("en-US");
+
+            const priceNote = document.createElement("p");
+            priceNote.textContent = "Confirm whether this is a sale price or rental rate.";
+
+            const seller = document.createElement("p");
+            seller.textContent = "Seller: " + (product.seller_name || "Marketplace Seller");
+
+            const button = document.createElement("button");
+            button.textContent = "Add to Cart";
+            button.addEventListener("click", function() {
+                addToCart(product);
+            });
+
+            card.append(name, description, price, priceNote, seller, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        status.textContent = "Unable to load offices. Please refresh and try again.";
+    }
+}
+
+function addToCart(product) {
+    let cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+
+    const existing = cart.find(item =>
+        String(item.product_id) === String(product.id)
+    );
+
+    if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+    } else {
+        cart.push({
+            product_id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            quantity: 1,
+            seller: product.seller_name || "Marketplace Seller"
+        });
+    }
+
+    localStorage.setItem("damicCart", JSON.stringify(cart));
+    alert(product.name + " added to cart!");
+}
+
+loadOffices();
+</script>
+
+</body>
+</html>
