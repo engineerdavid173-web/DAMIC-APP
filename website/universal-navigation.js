@@ -5,6 +5,7 @@
   const HOME = "home.html";
   const PRODUCT = "product-details.html";
   const RETURN_KEY = "damic_original_shop_page";
+  const SELECTED_KEY = "damicSelectedProduct";
 
   const categoryRoots = {
     electronics: "electronics-shop.html",
@@ -40,23 +41,55 @@
     return HOME;
   }
 
-  function getReturnPage() {
-    const saved = sessionStorage.getItem(RETURN_KEY);
+  function getSavedProductReturnPage() {
+    try {
+      const product = JSON.parse(
+        localStorage.getItem(SELECTED_KEY) || "null"
+      );
 
-    if (saved) {
-      try {
-        const url = new URL(saved);
-        if (url.origin === location.origin &&
-            url.href !== location.href) {
+      if (product && product.returnPage) {
+        const url = new URL(product.returnPage, location.href);
+
+        if (url.origin === location.origin) {
           return url.href;
         }
-      } catch (_) {}
+      }
+    } catch (error) {
+      console.warn("Could not read saved product return page.", error);
     }
 
     return null;
   }
 
-  // Remember the exact shop page before opening Product Details.
+  function getReturnPage() {
+    if (filename === PRODUCT) {
+      const productReturn = getSavedProductReturnPage();
+
+      if (productReturn) return productReturn;
+    }
+
+    const saved = sessionStorage.getItem(RETURN_KEY);
+
+    if (saved) {
+      try {
+        const url = new URL(saved);
+
+        if (url.origin === location.origin &&
+            url.href !== location.href) {
+          return url.href;
+        }
+      } catch (error) {}
+    }
+
+    return null;
+  }
+
+  // Remember the current shop page.
+  if (filename.endsWith("-shop.html")) {
+    sessionStorage.setItem(RETURN_KEY, location.href);
+  }
+
+  // Also remember product-details links.
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
     if (!link) return;
@@ -67,13 +100,11 @@
       if (destination.pathname.endsWith("/" + PRODUCT)) {
         sessionStorage.setItem(RETURN_KEY, location.href);
       }
-    } catch (_) {}
+    } catch (error) {}
   }, true);
 
-  // Do not add a back button to the homepage.
   if (filename === HOME || filename === "index.html") return;
 
-  // Create a consistent navigation button.
   if (!document.getElementById("damic-universal-back")) {
     const style = document.createElement("style");
 
@@ -113,14 +144,16 @@
         }
       }
 
-      if (
-        document.referrer &&
-        new URL(document.referrer).origin === location.origin
-      ) {
-        history.back();
-      } else {
-        location.assign(getParentPage());
+      if (document.referrer) {
+        try {
+          if (new URL(document.referrer).origin === location.origin) {
+            history.back();
+            return;
+          }
+        } catch (error) {}
       }
+
+      location.assign(getParentPage());
     });
 
     document.body.appendChild(button);
