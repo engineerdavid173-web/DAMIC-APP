@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -136,6 +137,31 @@
     }
 
     location.assign("login-options.html");
+  }
+
+  // Remove only Logout controls located in the header.
+  function removeHeaderLogout() {
+    const headerAreas = document.querySelectorAll(
+      "header, #header, .header, .navbar, .topbar, [role='banner']"
+    );
+
+    headerAreas.forEach(area => {
+      const controls = area.querySelectorAll(
+        "a, button, [role='button']"
+      );
+
+      controls.forEach(control => {
+        const label = (
+          control.innerText ||
+          control.textContent ||
+          ""
+        ).trim().replace(/\s+/g, " ").toLowerCase();
+
+        if (label === "logout" || label === "log out") {
+          control.remove();
+        }
+      });
+    });
   }
 
   function addNavigationStyles() {
@@ -299,15 +325,7 @@
     footer.innerHTML = `
       <div class="damic-footer-title">DAMIC APP</div>
 
-      <nav class="damic-footer-links" aria-label="Main navigation">
-
-        <a href="home.html">Home</a>
-
-        <a href="login-options.html">Login</a>
-
-        <a href="login.html">Customer Login</a>
-
-        <a href="admin.html">Administrator Login</a>
+      <nav class="damic-footer-links" aria-label="Footer navigation">
 
         <a href="forgot-password.html">Customer Forgot Password</a>
 
@@ -337,6 +355,19 @@
     addNavigationStyles();
     addBackButton();
     addGlobalFooter();
+    removeHeaderLogout();
+
+    // Also remove header Logout if another script adds it later.
+    if (document.body && !window.damicHeaderLogoutObserver) {
+      window.damicHeaderLogoutObserver = new MutationObserver(() => {
+        removeHeaderLogout();
+      });
+
+      window.damicHeaderLogoutObserver.observe(document.body, {
+        childList: true,
+        subtree: true
+      });
+    }
   }
 
   if (document.readyState === "loading") {
