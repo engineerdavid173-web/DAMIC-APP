@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -74,8 +73,10 @@
       try {
         const url = new URL(saved);
 
-        if (url.origin === location.origin &&
-            url.href !== location.href) {
+        if (
+          url.origin === location.origin &&
+          url.href !== location.href
+        ) {
           return url.href;
         }
       } catch (error) {}
@@ -89,7 +90,7 @@
     sessionStorage.setItem(RETURN_KEY, location.href);
   }
 
-  // Also remember product-details links.
+  // Remember the original shop page before opening product details.
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
     if (!link) return;
@@ -103,10 +104,47 @@
     } catch (error) {}
   }, true);
 
-  if (filename === HOME || filename === "index.html") return;
+  function getAccountType() {
+    const adminToken =
+      sessionStorage.getItem("damic_admin_token");
 
-  if (!document.getElementById("damic-universal-back")) {
+    const customerToken =
+      localStorage.getItem("damic_customer_token") ||
+      sessionStorage.getItem("damic_customer_token");
+
+    if (adminToken) return "admin";
+    if (customerToken) return "customer";
+
+    return null;
+  }
+
+  function logout() {
+    const accountType = getAccountType();
+
+    if (accountType === "admin") {
+      sessionStorage.removeItem("damic_admin_token");
+      location.assign("admin.html");
+      return;
+    }
+
+    if (accountType === "customer") {
+      localStorage.removeItem("damic_customer_token");
+      sessionStorage.removeItem("damic_customer_token");
+
+      location.assign("login.html");
+      return;
+    }
+
+    location.assign("login-options.html");
+  }
+
+  function addNavigationStyles() {
+    if (document.getElementById("damic-global-navigation-style")) {
+      return;
+    }
+
     const style = document.createElement("style");
+    style.id = "damic-global-navigation-style";
 
     style.textContent = `
       #damic-universal-back {
@@ -124,9 +162,89 @@
         cursor: pointer;
         box-shadow: 0 3px 12px #0004;
       }
+
+      #damic-global-footer {
+        width: 100%;
+        margin-top: 35px;
+        padding: 25px 15px;
+        background: #064e3b;
+        color: white;
+        text-align: center;
+        font-family: Arial, sans-serif;
+        position: relative;
+        z-index: 1000;
+      }
+
+      #damic-global-footer .damic-footer-title {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: white;
+      }
+
+      #damic-global-footer .damic-footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        max-width: 900px;
+        margin: auto;
+      }
+
+      #damic-global-footer a,
+      #damic-global-footer button {
+        display: inline-block;
+        padding: 11px 15px;
+        border: 1px solid #c9a227;
+        border-radius: 22px;
+        background: transparent;
+        color: white;
+        font-size: 13px;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      #damic-global-footer a:hover,
+      #damic-global-footer button:hover {
+        background: #147a38;
+      }
+
+      #damic-global-footer .damic-footer-copy {
+        margin-top: 18px;
+        color: #d7e8df;
+        font-size: 12px;
+      }
+
+      @media (max-width: 480px) {
+        #damic-global-footer {
+          padding: 22px 10px;
+        }
+
+        #damic-global-footer .damic-footer-links {
+          gap: 8px;
+        }
+
+        #damic-global-footer a,
+        #damic-global-footer button {
+          padding: 10px 12px;
+          font-size: 12px;
+        }
+      }
     `;
 
     document.head.appendChild(style);
+  }
+
+  function addBackButton() {
+    if (
+      filename === HOME ||
+      filename === "index.html" ||
+      document.getElementById("damic-universal-back")
+    ) {
+      return;
+    }
 
     const button = document.createElement("button");
     button.id = "damic-universal-back";
@@ -158,4 +276,76 @@
 
     document.body.appendChild(button);
   }
+
+  function addGlobalFooter() {
+    if (document.getElementById("damic-global-footer")) {
+      return;
+    }
+
+    const footer = document.createElement("footer");
+    footer.id = "damic-global-footer";
+
+    const accountType = getAccountType();
+
+    let settingsLink = "login-options.html";
+    let settingsText = "Account Settings";
+
+    if (accountType === "admin") {
+      settingsLink = "admin-account-settings.html";
+    } else if (accountType === "customer") {
+      settingsLink = "account-settings.html";
+    }
+
+    footer.innerHTML = `
+      <div class="damic-footer-title">DAMIC APP</div>
+
+      <nav class="damic-footer-links" aria-label="Main navigation">
+
+        <a href="home.html">Home</a>
+
+        <a href="login-options.html">Login</a>
+
+        <a href="login.html">Customer Login</a>
+
+        <a href="admin.html">Administrator Login</a>
+
+        <a href="forgot-password.html">Customer Forgot Password</a>
+
+        <a href="admin-forgot-password.html">Administrator Forgot Password</a>
+
+        <a href="${settingsLink}">${settingsText}</a>
+
+        <button type="button" id="damic-footer-logout">
+          Logout
+        </button>
+
+      </nav>
+
+      <div class="damic-footer-copy">
+        © ${new Date().getFullYear()} DAMIC APP. All rights reserved.
+      </div>
+    `;
+
+    document.body.appendChild(footer);
+
+    document
+      .getElementById("damic-footer-logout")
+      .addEventListener("click", logout);
+  }
+
+  function initializeNavigation() {
+    addNavigationStyles();
+    addBackButton();
+    addGlobalFooter();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeNavigation
+    );
+  } else {
+    initializeNavigation();
+  }
+
 })();
