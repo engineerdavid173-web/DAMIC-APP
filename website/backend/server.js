@@ -353,3 +353,471 @@ app.get("/api/db-health", async (req, res) => {
     });
   }
 });
+
+// ==========================================
+// PART 2 OF 5 — CUSTOMER ACCOUNTS & RECOVERY
+// ==========================================
+
+// CUSTOMER REGISTRATION
+app.post("/api/register", async (req, res) => {
+  try {
+    const { full_name, email, phone, password } = req.body;
+
+    if (
+      typeof full_name !== "string" ||
+      typeof email !== "string" ||
+      typeof phone !== "string" ||
+      typeof password !== "string" ||
+      !full_name.trim() ||
+      !validEmail(email) ||
+      password.length < 8 ||
+      password.length > 200
+    ) {
+      return res.status(400).json({
+        message: "Enter valid registration details. Password must be at least 8 characters."
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const result = await pool.query(
+      `INSERT INTO customers
+       (full_name, email, phone, password_hash)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, full_name, email, phone`,
+      [full_name.trim(), normalizedEmail, phone.trim(), passwordHash]
+    );
+
+    const customer = result.rows[0];
+
+    return res.status(201).json({
+      message: "Account created successfully.",
+      token: createToken(customer.id),
+      customer
+    });
+  } catch (error) {
+    console.error("Customer registration error:", error.message);
+
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message: "An account with this email already exists."
+      });
+    }
+
+    return res.status(500).json({
+      message: "Unable to create your account."
+    });
+  }
+});
+
+// CUSTOMER LOGIN
+app.post("/api/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
+      return res.status(400).json({
+        message: "Enter your email and password."
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT id, full_name, email, phone, password_hash
+       FROM customers
+       WHERE LOWER(email) = LOWER($1)
+       LIMIT 1`,
+      [email.trim()]
+    );
+
+    if (
+      result.rows.length === 0 ||
+      !(await bcrypt.compare(password, result.rows[0].password_hash))
+    ) {
+      return res.status(401).json({
+        message: "Invalid email or password."
+      });
+    }
+
+    const customer = result.rows[0];
+    delete customer.password_hash;
+
+    return res.json({
+      message: "Login successful.",
+      token: createToken(customer.id),
+      customer
+    });
+  } catch (error) {
+    console.error("Customer login error:", error.message);
+    return res.status(500).json({
+      message: "Unable to log in."
+    });
+  }
+});
+
+// GET CUSTOMER PROFILE
+app.get("/api/me", authenticate, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, full_name, email, phone
+       FROM customers
+       WHERE id = $1
+       LIMIT 1`,
+      [req.customerId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Customer account not found."
+      });
+    }
+
+    return res.json({ customer: result.rows[0] });
+  } catch (error) {
+    console.error("Customer profile error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load account details."
+    });
+  }
+});
+
+// REQUEST CUSTOMER PASSWORD RESET
+app.post("/api/forgot-password", async (req, res) => {
+  const genericMessage =
+    "If an account exists for that email, a password reset link will be sent.";
+
+  try {
+    const { email } = req.body;
+
+    if (!validEmail(email)) {
+      return res.json({ message: genericMessage });
+    }
+
+    const result = await pool.query(
+      `SELECT id, email FROM customers
+       WHERE LOWER(email) = LOWER($1)
+       LIMIT 1`,
+      [email.trim()]
+    );
+
+    if (result.rows.length === 0) {
+      return res.json({ message: genericMessage });
+    }
+
+    const customer = result.rows[0];
+    const token = createRandomToken();
+
+    await pool.query(
+      `UPDATE password_reset_tokens
+       SET used_at = NOW()
+       WHERE account_type = 'customer'
+       AND account_id = $1
+       AND used_at IS NULL`,
+      [String(customer.id)]
+    );
+
+    await pool.query(
+      `INSERT INTO password_reset_tokens
+       (account_type, account_id, token_hash, expires_at)
+       VALUES ('customer', $1, $2, NOW() + INTERVAL '30 minutes')`,
+      [String(customer.id), hashToken(token)]
+    );
+
+    const resetLink =
+      `${WEBSITE_URL}/reset-password.html?token=${encodeURIComponent(token)}`;
+
+    await sendEmail(
+      customer.email,
+      "DAMIC APP — Password Reset",
+      `<p>We received a request to reset your DAMIC APP password.</p>
+       <p><a href="${resetLink}">Reset your password</a></p>
+       <p>This link expires in 30 minutes and can only be used once.</p>
+       <p>If you did not request this, you can ignore this email.</p>`
+    );
+
+    return res.json({ message: genericMessage });
+  } catch (error) {
+    console.error("Customer password reset request error:", error.message);
+    return res.json({ message: genericMessage });
+  }
+});
+
+// RESET CUSTOMER PASSWORD USING EMAIL TOKEN
+app.post("/api/reset-password", async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const { token, new_password } = req.body;
+
+    if (
+      typeof token !== "string" ||
+      typeof new_password !== "string" ||
+      new_password.length < 8 ||
+      new_password.length > 200
+    ) {
+      return res.status(400).json({
+        message: "Enter a valid reset link and a password of at least 8 characters."
+      });
+    }
+
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `SELECT id, account_id
+       FROM password_reset_tokens
+       WHERE account_type = 'customer'
+       AND token_hash = $1
+       AND used_at IS NULL
+       AND expires_at > NOW()
+       FOR UPDATE`,
+      [hashToken(token)]
+    );
+
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({
+        message: "This reset link is invalid, expired, or already used."
+      });
+    }
+
+    const resetRecord = result.rows[0];
+    const passwordHash = await bcrypt.hash(new_password, 12);
+
+    await client.query(
+      `UPDATE customers
+       SET password_hash = $1
+       WHERE id = $2`,
+      [passwordHash, resetRecord.account_id]
+    );
+
+    await client.query(
+      `UPDATE password_reset_tokens
+       SET used_at = NOW()
+       WHERE account_type = 'customer'
+       AND account_id = $1
+       AND used_at IS NULL`,
+      [resetRecord.account_id]
+    );
+
+    await client.query("COMMIT");
+
+    return res.json({
+      message: "Password reset successful. You can now log in."
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Customer password reset error:", error.message);
+    return res.status(500).json({
+      message: "Unable to reset your password."
+    });
+  } finally {
+    client.release();
+  }
+});
+
+// CHANGE CUSTOMER PASSWORD WHILE LOGGED IN
+app.post("/api/account/change-password", authenticate, async (req, res) => {
+  try {
+    const { current_password, new_password } = req.body;
+
+    if (
+      typeof current_password !== "string" ||
+      typeof new_password !== "string" ||
+      new_password.length < 8 ||
+      new_password.length > 200
+    ) {
+      return res.status(400).json({
+        message: "Enter your current password and a new password of at least 8 characters."
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT password_hash FROM customers WHERE id = $1`,
+      [req.customerId]
+    );
+
+    if (
+      result.rows.length === 0 ||
+      !(await bcrypt.compare(current_password, result.rows[0].password_hash))
+    ) {
+      return res.status(401).json({
+        message: "Your current password is incorrect."
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(new_password, 12);
+
+    await pool.query(
+      `UPDATE customers SET password_hash = $1 WHERE id = $2`,
+      [passwordHash, req.customerId]
+    );
+
+    return res.json({
+      message: "Password changed successfully. Please log in again."
+    });
+  } catch (error) {
+    console.error("Customer password change error:", error.message);
+    return res.status(500).json({
+      message: "Unable to change your password."
+    });
+  }
+});
+
+// REQUEST CUSTOMER EMAIL CHANGE
+app.post("/api/account/request-email-change", authenticate, async (req, res) => {
+  try {
+    const { new_email, current_password } = req.body;
+
+    if (
+      !validEmail(new_email) ||
+      typeof current_password !== "string"
+    ) {
+      return res.status(400).json({
+        message: "Enter a valid new email and your current password."
+      });
+    }
+
+    const normalizedEmail = new_email.trim().toLowerCase();
+
+    const customerResult = await pool.query(
+      `SELECT email, password_hash FROM customers WHERE id = $1`,
+      [req.customerId]
+    );
+
+    if (
+      customerResult.rows.length === 0 ||
+      !(await bcrypt.compare(current_password, customerResult.rows[0].password_hash))
+    ) {
+      return res.status(401).json({
+        message: "Your current password is incorrect."
+      });
+    }
+
+    if (normalizedEmail === customerResult.rows[0].email.toLowerCase()) {
+      return res.status(400).json({
+        message: "That is already your registered email."
+      });
+    }
+
+    const existing = await pool.query(
+      `SELECT id FROM customers WHERE LOWER(email) = LOWER($1)`,
+      [normalizedEmail]
+    );
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({
+        message: "That email is already registered."
+      });
+    }
+
+    const token = createRandomToken();
+
+    await pool.query(
+      `UPDATE email_change_tokens
+       SET used_at = NOW()
+       WHERE account_type = 'customer'
+       AND account_id = $1
+       AND used_at IS NULL`,
+      [String(req.customerId)]
+    );
+
+    await pool.query(
+      `INSERT INTO email_change_tokens
+       (account_type, account_id, new_email, token_hash, expires_at)
+       VALUES ('customer', $1, $2, $3, NOW() + INTERVAL '30 minutes')`,
+      [String(req.customerId), normalizedEmail, hashToken(token)]
+    );
+
+    const verificationLink =
+      `${WEBSITE_URL}/account-settings.html?verify_email=${encodeURIComponent(token)}`;
+
+    await sendEmail(
+      normalizedEmail,
+      "DAMIC APP — Verify Your New Email",
+      `<p>You requested to change the email address on your DAMIC APP account.</p>
+       <p><a href="${verificationLink}">Verify this email address</a></p>
+       <p>This link expires in 30 minutes. Your email will not change until you verify it.</p>
+       <p>If you did not request this, ignore this message.</p>`
+    );
+
+    return res.json({
+      message: "A verification link has been sent to your new email address."
+    });
+  } catch (error) {
+    console.error("Customer email change request error:", error.message);
+    return res.status(500).json({
+      message: "Unable to request an email change."
+    });
+  }
+});
+
+// VERIFY CUSTOMER NEW EMAIL
+app.post("/api/account/verify-email-change", authenticate, async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const { token } = req.body;
+
+    if (typeof token !== "string") {
+      return res.status(400).json({
+        message: "Invalid verification link."
+      });
+    }
+
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `SELECT id, new_email
+       FROM email_change_tokens
+       WHERE account_type = 'customer'
+       AND account_id = $1
+       AND token_hash = $2
+       AND used_at IS NULL
+       AND expires_at > NOW()
+       FOR UPDATE`,
+      [String(req.customerId), hashToken(token)]
+    );
+
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({
+        message: "This verification link is invalid, expired, or already used."
+      });
+    }
+
+    await client.query(
+      `UPDATE customers SET email = $1 WHERE id = $2`,
+      [result.rows[0].new_email, req.customerId]
+    );
+
+    await client.query(
+      `UPDATE email_change_tokens SET used_at = NOW() WHERE id = $1`,
+      [result.rows[0].id]
+    );
+
+    await client.query("COMMIT");
+
+    return res.json({
+      message: "Your email address has been updated successfully."
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Customer email verification error:", error.message);
+
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message: "That email address is already in use."
+      });
+    }
+
+    return res.status(500).json({
+      message: "Unable to verify your new email."
+    });
+  } finally {
+    client.release();
+  }
+});
+
