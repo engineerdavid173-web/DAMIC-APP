@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -132,8 +131,9 @@
     <a href="#categories">Categories</a>
     <a href="#products">Products</a>
     <a href="cart.html">Cart 🛒</a>
+    <a href="my-orders.html" id="myOrdersLink" hidden>📦 My Orders</a>
     <a href="seller-register.html" id="sellerRegisterLink">Become a Seller</a>
-  <a href="seller-dashboard.html" id="addProductLink" hidden>➕ Add Product</a>
+    <a href="seller-dashboard.html" id="addProductLink" hidden>➕ Add Product</a>
     <a href="admin.html">Administrator</a>
     <a href="delivery.html">Delivery Personnel</a>
     <span id="accountLinks">
@@ -277,6 +277,16 @@
 </footer>
 
 <script>
+  function getCustomerToken() {
+    return localStorage.getItem("damic_customer_token") ||
+      sessionStorage.getItem("damic_customer_token");
+  }
+
+  function getCustomerText() {
+    return localStorage.getItem("damic_customer") ||
+      sessionStorage.getItem("damic_customer");
+  }
+
   function addToCart(name, price) {
     let cart = JSON.parse(
       localStorage.getItem("damicCart") || "[]"
@@ -299,10 +309,11 @@
   }
 
   function updateAccountDisplay() {
-    const token = sessionStorage.getItem("damic_customer_token");
-    const customerText = sessionStorage.getItem("damic_customer");
+    const token = getCustomerToken();
+    const customerText = getCustomerText();
     const links = document.getElementById("accountLinks");
     const status = document.getElementById("accountStatus");
+    const ordersLink = document.getElementById("myOrdersLink");
 
     if (token && customerText) {
       try {
@@ -311,10 +322,14 @@
 
         status.textContent = "Welcome, " + name + "! Happy shopping.";
 
+        ordersLink.hidden = false;
+
         links.innerHTML = `
           <a href="#" onclick="logoutCustomer(event)">Logout</a>
         `;
       } catch (error) {
+        localStorage.removeItem("damic_customer");
+        localStorage.removeItem("damic_customer_token");
         sessionStorage.removeItem("damic_customer");
         sessionStorage.removeItem("damic_customer_token");
       }
@@ -324,6 +339,8 @@
   function logoutCustomer(event) {
     event.preventDefault();
 
+    localStorage.removeItem("damic_customer_token");
+    localStorage.removeItem("damic_customer");
     sessionStorage.removeItem("damic_customer_token");
     sessionStorage.removeItem("damic_customer");
 
@@ -339,10 +356,8 @@
       "search.html?q=" + encodeURIComponent(term);
   }
 
-    async function updateSellerDisplay() {
-    const token =
-      localStorage.getItem("damic_customer_token") ||
-      sessionStorage.getItem("damic_customer_token");
+  async function updateSellerDisplay() {
+    const token = getCustomerToken();
 
     const addProduct = document.getElementById("addProductLink");
     const becomeSeller = document.getElementById("sellerRegisterLink");
@@ -370,13 +385,11 @@
       console.error("Seller verification failed:", error);
     }
   }
-updateAccountDisplay();
+
+  updateAccountDisplay();
   updateSellerDisplay();
 </script>
-
 
 <script src="universal-navigation.js" defer></script>
 </body>
 </html>
-
-
