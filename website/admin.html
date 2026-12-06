@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP | Administrator Login</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f4f8;
+      color: #202536;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px #0002;
+    }
+
+    h1 {
+      text-align: center;
+      color: #147a38;
+      margin-top: 0;
+    }
+
+    h2 { text-align: center; }
+
+    p {
+      text-align: center;
+      color: #666;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      background: #147a38;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: 0.6; }
+
+    #message {
+      color: #c0392b;
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-box">
+  <h1>DAMIC APP</h1>
+  <h2>Administrator Login</h2>
+  <p>Authorized administrators only.</p>
+
+  <form id="adminForm">
+    <input
+      id="email"
+      type="email"
+      placeholder="Administrator email"
+      autocomplete="username"
+      required
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Administrator password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button id="loginButton" type="submit">
+      Login to Dashboard
+    </button>
+  </form>
+
+  <p id="message" role="status"></p>
+</div>
+
+<script>
+  const API_URL = "https://damic-app-backend-api.onrender.com";
+
+  const existingToken = sessionStorage.getItem("damic_admin_token");
+
+  if (existingToken) {
+    window.location.replace("admin-dashboard.html");
+  }
+
+  document.getElementById("adminForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = document.getElementById("loginButton");
+    const message = document.getElementById("message");
+
+    button.disabled = true;
+    button.textContent = "Checking details...";
+    message.textContent = "";
+
+    try {
+      const response = await fetch(API_URL + "/api/admin/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: document.getElementById("email").value.trim(),
+          password: document.getElementById("password").value
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Administrator login failed.");
+      }
+
+      if (!result.token) {
+        throw new Error("The server did not return an administrator token.");
+      }
+
+      sessionStorage.setItem("damic_admin_token", result.token);
+
+      document.getElementById("password").value = "";
+
+      window.location.replace("admin-dashboard.html");
+
+    } catch (error) {
+      message.textContent = error.message;
+      button.disabled = false;
+      button.textContent = "Login to Dashboard";
+    }
+  });
+</script>
+
+</body>
+  </html>
