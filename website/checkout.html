@@ -5,30 +5,47 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DAMIC APP - Checkout</title>
+
   <style>
+    * { box-sizing: border-box; }
+
     body {
       font-family: Arial, sans-serif;
-      background: #f4f4f4;
+      background: #f1f7f2;
       margin: 0;
       padding: 20px;
+      color: #222;
     }
+
     .container {
       max-width: 500px;
       margin: auto;
       background: white;
-      padding: 20px;
+      padding: 22px;
       border-radius: 10px;
+      box-shadow: 0 3px 12px #0002;
     }
-    h1 { color: #087b45; text-align: center; }
-    label { display: block; margin-top: 15px; }
-    input, textarea, select {
+
+    h1 {
+      color: #087b45;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input, textarea {
       width: 100%;
       padding: 12px;
       margin-top: 6px;
-      box-sizing: border-box;
       border: 1px solid #ccc;
       border-radius: 5px;
+      font-size: 16px;
     }
+
     button {
       width: 100%;
       padding: 14px;
@@ -38,11 +55,33 @@
       border: none;
       border-radius: 5px;
       font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
-    #summary { margin-top: 20px; }
+
+    button:disabled { opacity: .6; }
+
+    #summary { margin-top: 15px; }
+
+    .notice {
+      background: #fff5d9;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    #message {
+      margin-top: 15px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    a { color: #087b45; }
   </style>
 </head>
+
 <body>
+
 <div class="container">
   <h1>DAMIC APP Checkout</h1>
 
@@ -50,67 +89,190 @@
   <div id="summary"></div>
   <h3 id="total">Total: UGX 0</h3>
 
+  <p class="notice">
+    Payment is currently arranged separately with the seller.
+    MTN and Airtel online payment integration is not yet available.
+  </p>
+
   <form id="checkoutForm">
+
     <label>Full Name</label>
-    <input id="name" required>
+    <input id="name" type="text" maxlength="150" required>
 
     <label>Phone Number</label>
-    <input id="phone" type="tel" placeholder="07XXXXXXXX" required>
+    <input id="phone" type="tel" maxlength="30"
+      placeholder="07XXXXXXXX" required>
 
     <label>Delivery Address</label>
-    <textarea id="address" required></textarea>
+    <textarea id="address" maxlength="500" required></textarea>
 
-    <label>Payment Method</label>
-    <select id="payment" required>
-      <option value="">Choose payment method</option>
-      <option>MTN Mobile Money</option>
-      <option>Airtel Money</option>
-      <option>Cash on Delivery</option>
-    </select>
+    <button type="submit" id="placeOrder">
+      Place Order
+    </button>
 
-    <button type="submit">Place Order</button>
   </form>
+
+  <p id="message" role="status" aria-live="polite"></p>
+
   <p><a href="cart.html">Back to Cart</a></p>
+  <p><a href="home.html">Back to Home</a></p>
 </div>
 
 <script>
-const cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
 const summary = document.getElementById("summary");
-let total = 0;
+const totalDisplay = document.getElementById("total");
+const form = document.getElementById("checkoutForm");
+const button = document.getElementById("placeOrder");
+const message = document.getElementById("message");
 
-cart.forEach(item => {
-  total += item.price * item.quantity;
-  summary.innerHTML +=
-    `<p>${item.name} × ${item.quantity} - UGX ${(item.price * item.quantity).toLocaleString()}</p>`;
-});
+let cart = [];
 
-document.getElementById("total").textContent =
-  "Total: UGX " + total.toLocaleString();
+try {
+  cart = JSON.parse(localStorage.getItem("damicCart") || "[]");
+  if (!Array.isArray(cart)) cart = [];
+} catch {
+  cart = [];
+}
 
-document.getElementById("checkoutForm").addEventListener("submit", function(e) {
-  e.preventDefault();
+function displayCart() {
+  summary.innerHTML = "";
+  let total = 0;
 
   if (cart.length === 0) {
-    alert("Your cart is empty!");
+    summary.textContent = "Your cart is empty.";
+    totalDisplay.textContent = "Total: UGX 0";
+    button.disabled = true;
+    return;
+  }
+
+  cart.forEach(item => {
+    const quantity = Number(item.quantity);
+    const price = Number(item.price);
+    const lineTotal = price * quantity;
+
+    if (
+      !item.name ||
+      !Number.isFinite(quantity) ||
+      quantity < 1 ||
+      !Number.isFinite(price) ||
+      price < 0
+    ) {
+      return;
+    }
+
+    total += lineTotal;
+
+    const line = document.createElement("p");
+    line.textContent =
+      `${item.name} × ${quantity} - UGX ${lineTotal.toLocaleString()}`;
+
+    summary.appendChild(line);
+  });
+
+  totalDisplay.textContent =
+    "Estimated Total: UGX " + total.toLocaleString();
+}
+
+displayCart();
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (cart.length === 0) {
+    message.style.color = "red";
+    message.textContent = "Your cart is empty.";
+    return;
+  }
+
+  const token = localStorage.getItem("damic_customer_token");
+
+  if (!token) {
+    message.style.color = "red";
+    message.textContent =
+      "Please log in to your customer account before placing an order.";
+    return;
+  }
+
+  const items = cart.map(item => ({
+    product_id: item.product_id,
+    quantity: Number(item.quantity)
+  }));
+
+  const invalidItems = items.some(item =>
+    !item.product_id ||
+    !Number.isInteger(item.quantity) ||
+    item.quantity < 1
+  );
+
+  if (invalidItems) {
+    message.style.color = "red";
+    message.textContent =
+      "Your cart contains an invalid product. Please return to your cart.";
     return;
   }
 
   const order = {
-    name: document.getElementById("name").value,
-    phone: document.getElementById("phone").value,
-    address: document.getElementById("address").value,
-    payment: document.getElementById("payment").value,
-    items: cart,
-    total: total,
-    date: new Date().toISOString()
+    full_name: document.getElementById("name").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    delivery_address: document.getElementById("address").value.trim(),
+    items: items
   };
 
-  localStorage.setItem("damicLastOrder", JSON.stringify(order));
+  button.disabled = true;
+  button.textContent = "Submitting Order...";
+  message.style.color = "#333";
+  message.textContent = "Please wait while your order is submitted.";
 
-  alert("Order details saved. Payment connection is the next step.");
+  try {
+    const response = await fetch(API_URL + "/api/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify(order)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not place your order.");
+    }
+
+    localStorage.setItem(
+      "damicLastOrder",
+      JSON.stringify({
+        response: result,
+        customer: order,
+        date: new Date().toISOString()
+      })
+    );
+
+    localStorage.removeItem("damicCart");
+
+    cart = [];
+    displayCart();
+    form.style.display = "none";
+
+    message.style.color = "green";
+    message.textContent =
+      result.message ||
+      "Your order has been submitted successfully. Payment will be arranged separately.";
+
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent =
+      error.message || "Connection failed. Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Place Order";
+  }
 });
 </script>
 
 <script src="universal-navigation.js" defer></script>
+
 </body>
 </html>
