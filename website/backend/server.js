@@ -821,139 +821,6 @@ app.post("/api/account/verify-email-change", authenticate, async (req, res) => {
   }
 });
 
-// ==========================================
-// PART 3 OF 5 — SELLER ACCOUNTS
-// ==========================================
-
-// LINK SELLER APPLICATIONS TO CUSTOMER ACCOUNTS
-async function addSellerCustomerLink() {
-  await pool.query(`
-    ALTER TABLE seller_applications
-    ADD COLUMN IF NOT EXISTS customer_id BIGINT
-  `);
-
-  await pool.query(`
-    CREATE UNIQUE INDEX IF NOT EXISTS
-    idx_seller_applications_customer
-    ON seller_applications(customer_id)
-    WHERE customer_id IS NOT NULL
-  `);
-}
-
-// CUSTOMER SELLER APPLICATION
-app.post("/api/seller/apply", authenticate, async (req, res) => {
-  try {
-    const {
-      business_name,
-      business_type,
-      phone,
-      location,
-      description
-    } = req.body;
-
-    if (
-      typeof business_name !== "string" ||
-      typeof business_type !== "string" ||
-      typeof phone !== "string" ||
-      typeof location !== "string" ||
-      !business_name.trim() ||
-      !business_type.trim() ||
-      !phone.trim() ||
-      !location.trim()
-    ) {
-      return res.status(400).json({
-        message: "Complete all required seller application details."
-      });
-    }
-
-    const customer = await pool.query(
-      `SELECT id, full_name, email, phone
-       FROM customers
-       WHERE id = $1`,
-      [req.customerId]
-    );
-
-    if (customer.rows.length === 0) {
-      return res.status(404).json({
-        message: "Customer account not found."
-      });
-    }
-
-    const existing = await pool.query(
-      `SELECT id, status
-       FROM seller_applications
-       WHERE customer_id = $1
-       LIMIT 1`,
-      [req.customerId]
-    );
-
-    if (existing.rows.length > 0) {
-      return res.status(409).json({
-        message: "You have already submitted a seller application.",
-        application: existing.rows[0]
-      });
-    }
-
-    const result = await pool.query(
-      `INSERT INTO seller_applications
-       (customer_id, full_name, email, phone, business_name,
-        business_type, location, description, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
-       RETURNING *`,
-      [
-        req.customerId,
-        customer.rows[0].full_name,
-        customer.rows[0].email,
-        phone.trim(),
-        business_name.trim(),
-        business_type.trim(),
-        location.trim(),
-        typeof description === "string" ? description.trim() : ""
-      ]
-    );
-
-    return res.status(201).json({
-      message: "Seller application submitted successfully.",
-      application: result.rows[0]
-    });
-  } catch (error) {
-    console.error("Seller application error:", error.message);
-    return res.status(500).json({
-      message: "Unable to submit seller application."
-    });
-  }
-});
-
-// GET CUSTOMER'S SELLER APPLICATION
-app.get("/api/seller/my-application", authenticate, async (req, res) => {
-  try {
-    const result = await pool.query(
-      `SELECT *
-       FROM seller_applications
-       WHERE customer_id = $1
-       ORDER BY id DESC
-       LIMIT 1`,
-      [req.customerId]
-    );
-
-    return res.json({
-      application: result.rows[0] || null
-    });
-  } catch (error) {
-    console.error("Seller application lookup error:", error.message);
-    return res.status(500).json({
-      message: "Unable to load seller application."
-    });
-  }
-});
-
-// SELLER AUTHENTICATION
-async function authenticateSeller(req, res, next) {
-  try {
-    const auth = req.headers.authorization || "";
-    const parts = auth.split(" ");
-
-    if (parts.length !== 2 || parts[0] !== "Bearer") {
 
 // ==========================================
 // PART 3 OF 5 — SELLER ACCOUNTS
@@ -1167,10 +1034,11 @@ app.get("/api/seller/profile", authenticateSeller, async (req, res) => {
 
 
 // ==========================================
-// PART 4 OF 5 — PRODUCTS AND ADMIN MANAGEMENT
+// PART 4 OF 5 — PRODUCTS
+// Compatible with original DAMIC APP structure
 // ==========================================
 
-// PRODUCT TABLE
+// CREATE PRODUCTS TABLE
 async function createProductsTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS products (
@@ -1180,35 +1048,32 @@ async function createProductsTable() {
       description TEXT DEFAULT '',
       category VARCHAR(100) NOT NULL,
       subcategory VARCHAR(100) DEFAULT '',
-      price NUMERIC(14,2) NOT NULL,
-      stock INTEGER NOT NULL DEFAULT 0,
+      price NUMERIC(14,2) NOT NULL CHECK (price > 0),
+      stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
       image_url TEXT DEFAULT '',
-      status VARCHAR(30) NOT NULL DEFAULT 'pending',
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
       created_at TIMESTAMPTZ DEFAULT NOW(),
       updated_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
 
   await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_products_status
-    ON products(status)
-  `);
-
-  await pool.query(`
     CREATE INDEX IF NOT EXISTS idx_products_seller
     ON products(seller_id)
   `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_products_status
+    ON products(status)
+  `);
 }
 
-// VALIDATE PRODUCT IMAGE URL
+// VALIDATE CLOUDINARY IMAGE URL
 function validProductImage(url) {
-  if (typeof url !== "string" || url.trim() === "") {
-    return true;
-  }
+  if (typeof url !== "string" || !url.trim()) return true;
 
   try {
     const parsed = new URL(url);
-
     return (
       parsed.protocol === "https:" &&
       parsed.hostname === "res.cloudinary.com"
@@ -1218,66 +1083,28 @@ function validProductImage(url) {
   }
 }
 
-// VALIDATE PRODUCT INPUT
+// VALIDATE PRODUCT DETAILS
 function validateProduct(body) {
-  const {
-    name,
-    description,
-    category,
-    subcategory,
-    price,
-    stock,
-    image_url
-  } = body;
-
-  if (
-    typeof name !== "string" ||
-    !name.trim() ||
-    name.trim().length > 200 ||
-    typeof category !== "string" ||
-    !category.trim() ||
-    category.trim().length > 100 ||
-    (description !== undefined &&
-      (typeof description !== "string" || description.length > 10000)) ||
-    (subcategory !== undefined &&
-      (typeof subcategory !== "string" || subcategory.length > 100)) ||
-    !Number.isFinite(Number(price)) ||
-    Number(price) <= 0 ||
-    !Number.isSafeInteger(Number(stock)) ||
-    Number(stock) < 0 ||
-    !validProductImage(image_url || "")
-  ) {
-    return false;
-  }
-
-  return true;
+  return (
+    typeof body.name === "string" &&
+    body.name.trim().length > 0 &&
+    body.name.trim().length <= 200 &&
+    typeof body.category === "string" &&
+    body.category.trim().length > 0 &&
+    body.category.trim().length <= 100 &&
+    (body.description === undefined ||
+      (typeof body.description === "string" &&
+       body.description.length <= 10000)) &&
+    (body.subcategory === undefined ||
+      (typeof body.subcategory === "string" &&
+       body.subcategory.length <= 100)) &&
+    Number.isFinite(Number(body.price)) &&
+    Number(body.price) > 0 &&
+    Number.isSafeInteger(Number(body.stock)) &&
+    Number(body.stock) >= 0 &&
+    validProductImage(body.image_url || "")
+  );
 }
-
-// SELLER DASHBOARD PROFILE
-app.get("/api/seller/me", authenticateSeller, async (req, res) => {
-  try {
-    const result = await pool.query(
-      `SELECT id, full_name, email, phone, business_name,
-              business_type, location, description, status
-       FROM seller_applications
-       WHERE id = $1 AND customer_id = $2`,
-      [req.sellerApplicationId, req.customerId]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        message: "Seller profile not found."
-      });
-    }
-
-    return res.json({ seller: result.rows[0] });
-  } catch (error) {
-    console.error("Seller dashboard profile error:", error.message);
-    return res.status(500).json({
-      message: "Unable to load seller profile."
-    });
-  }
-});
 
 // SELLER: GET OWN PRODUCTS
 app.get("/api/seller/products", authenticateSeller, async (req, res) => {
@@ -1287,14 +1114,37 @@ app.get("/api/seller/products", authenticateSeller, async (req, res) => {
        FROM products
        WHERE seller_id = $1
        ORDER BY created_at DESC`,
-      [String(req.customerId)]
+      [String(req.sellerApplicationId)]
     );
 
     return res.json({ products: result.rows });
   } catch (error) {
     console.error("Seller products error:", error.message);
     return res.status(500).json({
-      message: "Unable to load your products."
+      message: "Unable to load seller products."
+    });
+  }
+});
+
+// SELLER: PRODUCT DIAGNOSTICS
+app.get("/api/seller/products/diagnostics", authenticateSeller, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+         COUNT(*)::int AS total,
+         COUNT(*) FILTER (WHERE status = 'approved')::int AS approved,
+         COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
+         COUNT(*) FILTER (WHERE status = 'rejected')::int AS rejected
+       FROM products
+       WHERE seller_id = $1`,
+      [String(req.sellerApplicationId)]
+    );
+
+    return res.json({ diagnostics: result.rows[0] });
+  } catch (error) {
+    console.error("Product diagnostics error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load product diagnostics."
     });
   }
 });
@@ -1304,7 +1154,7 @@ app.post("/api/seller/products", authenticateSeller, async (req, res) => {
   try {
     if (!validateProduct(req.body)) {
       return res.status(400).json({
-        message: "Enter valid product details, price, stock and Cloudinary image URL."
+        message: "Enter valid product details, price, stock and image URL."
       });
     }
 
@@ -1325,7 +1175,7 @@ app.post("/api/seller/products", authenticateSeller, async (req, res) => {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
        RETURNING *`,
       [
-        String(req.customerId),
+        String(req.sellerApplicationId),
         name.trim(),
         description.trim(),
         category.trim(),
@@ -1351,15 +1201,9 @@ app.post("/api/seller/products", authenticateSeller, async (req, res) => {
 // SELLER: UPDATE OWN PRODUCT
 app.patch("/api/seller/products/:id", authenticateSeller, async (req, res) => {
   try {
-    if (!/^\d+$/.test(req.params.id)) {
+    if (!/^\d+$/.test(req.params.id) || !validateProduct(req.body)) {
       return res.status(400).json({
-        message: "Invalid product ID."
-      });
-    }
-
-    if (!validateProduct(req.body)) {
-      return res.status(400).json({
-        message: "Enter valid product details."
+        message: "Invalid product ID or product details."
       });
     }
 
@@ -1395,7 +1239,7 @@ app.patch("/api/seller/products/:id", authenticateSeller, async (req, res) => {
         Number(stock),
         image_url.trim(),
         req.params.id,
-        String(req.customerId)
+        String(req.sellerApplicationId)
       ]
     );
 
@@ -1430,7 +1274,7 @@ app.delete("/api/seller/products/:id", authenticateSeller, async (req, res) => {
       `DELETE FROM products
        WHERE id = $1 AND seller_id = $2
        RETURNING id`,
-      [req.params.id, String(req.customerId)]
+      [req.params.id, String(req.sellerApplicationId)]
     );
 
     if (result.rows.length === 0) {
@@ -1456,8 +1300,8 @@ app.get("/api/products", async (req, res) => {
     const { category, search } = req.query;
 
     let query = `
-      SELECT id, name, description, category, subcategory,
-             price, stock, image_url, created_at
+      SELECT id, seller_id, name, description, category,
+             subcategory, price, stock, image_url, created_at
       FROM products
       WHERE status = 'approved'
     `;
@@ -1482,9 +1326,7 @@ app.get("/api/products", async (req, res) => {
 
     const result = await pool.query(query, values);
 
-    return res.json({
-      products: result.rows
-    });
+    return res.json({ products: result.rows });
   } catch (error) {
     console.error("Public products error:", error.message);
     return res.status(500).json({
@@ -1493,51 +1335,19 @@ app.get("/api/products", async (req, res) => {
   }
 });
 
-// PUBLIC: GET ONE APPROVED PRODUCT
-app.get("/api/products/:id", async (req, res) => {
-  try {
-    if (!/^\d+$/.test(req.params.id)) {
-      return res.status(400).json({
-        message: "Invalid product ID."
-      });
-    }
-
-    const result = await pool.query(
-      `SELECT id, name, description, category, subcategory,
-              price, stock, image_url, created_at
-       FROM products
-       WHERE id = $1 AND status = 'approved'
-       LIMIT 1`,
-      [req.params.id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        message: "Product not found."
-      });
-    }
-
-    return res.json({ product: result.rows[0] });
-  } catch (error) {
-    console.error("Public product details error:", error.message);
-    return res.status(500).json({
-      message: "Unable to load product details."
-    });
-  }
-});
-
 // ADMIN: GET ALL PRODUCTS
 app.get("/api/admin/products", authenticateAdmin, async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT *
-       FROM products
-       ORDER BY created_at DESC`
+      `SELECT p.*,
+              s.business_name AS seller_business_name
+       FROM products p
+       LEFT JOIN seller_applications s
+         ON p.seller_id = s.id::text
+       ORDER BY p.created_at DESC`
     );
 
-    return res.json({
-      products: result.rows
-    });
+    return res.json({ products: result.rows });
   } catch (error) {
     console.error("Admin products error:", error.message);
     return res.status(500).json({
@@ -1556,7 +1366,6 @@ app.post("/api/admin/products", authenticateAdmin, async (req, res) => {
     }
 
     const {
-      seller_id,
       name,
       description = "",
       category,
@@ -1570,10 +1379,9 @@ app.post("/api/admin/products", authenticateAdmin, async (req, res) => {
       `INSERT INTO products
        (seller_id, name, description, category, subcategory,
         price, stock, image_url, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'approved')
+       VALUES ('admin', $1, $2, $3, $4, $5, $6, $7, 'approved')
        RETURNING *`,
       [
-        typeof seller_id === "string" ? seller_id : "admin",
         name.trim(),
         description.trim(),
         category.trim(),
@@ -1585,7 +1393,7 @@ app.post("/api/admin/products", authenticateAdmin, async (req, res) => {
     );
 
     return res.status(201).json({
-      message: "Product added successfully.",
+      message: "Administrator product added successfully.",
       product: result.rows[0]
     });
   } catch (error) {
@@ -1596,47 +1404,28 @@ app.post("/api/admin/products", authenticateAdmin, async (req, res) => {
   }
 });
 
-// ADMIN: UPDATE PRODUCT DETAILS
-app.patch("/api/admin/products/:id", authenticateAdmin, async (req, res) => {
+// ADMIN: CHANGE PRODUCT IMAGE
+app.patch("/api/admin/products/:id/image", authenticateAdmin, async (req, res) => {
   try {
-    if (!/^\d+$/.test(req.params.id) || !validateProduct(req.body)) {
+    const { image_url } = req.body;
+
+    if (
+      !/^\d+$/.test(req.params.id) ||
+      typeof image_url !== "string" ||
+      !validProductImage(image_url) ||
+      !image_url.trim()
+    ) {
       return res.status(400).json({
-        message: "Invalid product ID or product details."
+        message: "Enter a valid Cloudinary image URL."
       });
     }
 
-    const {
-      name,
-      description = "",
-      category,
-      subcategory = "",
-      price,
-      stock,
-      image_url = ""
-    } = req.body;
-
     const result = await pool.query(
       `UPDATE products
-       SET name = $1,
-           description = $2,
-           category = $3,
-           subcategory = $4,
-           price = $5,
-           stock = $6,
-           image_url = $7,
-           updated_at = NOW()
-       WHERE id = $8
+       SET image_url = $1, updated_at = NOW()
+       WHERE id = $2
        RETURNING *`,
-      [
-        name.trim(),
-        description.trim(),
-        category.trim(),
-        subcategory.trim(),
-        Number(price),
-        Number(stock),
-        image_url.trim(),
-        req.params.id
-      ]
+      [image_url.trim(), req.params.id]
     );
 
     if (result.rows.length === 0) {
@@ -1646,13 +1435,54 @@ app.patch("/api/admin/products/:id", authenticateAdmin, async (req, res) => {
     }
 
     return res.json({
-      message: "Product updated successfully.",
+      message: "Product image updated successfully.",
       product: result.rows[0]
     });
   } catch (error) {
-    console.error("Admin update product error:", error.message);
+    console.error("Admin image update error:", error.message);
     return res.status(500).json({
-      message: "Unable to update product."
+      message: "Unable to update product image."
+    });
+  }
+});
+
+// ADMIN: CHANGE PRODUCT PRICE
+app.patch("/api/admin/products/:id/price", authenticateAdmin, async (req, res) => {
+  try {
+    const { price } = req.body;
+
+    if (
+      !/^\d+$/.test(req.params.id) ||
+      !Number.isFinite(Number(price)) ||
+      Number(price) <= 0
+    ) {
+      return res.status(400).json({
+        message: "Enter a valid product ID and price."
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE products
+       SET price = $1, updated_at = NOW()
+       WHERE id = $2
+       RETURNING *`,
+      [Number(price), req.params.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Product not found."
+      });
+    }
+
+    return res.json({
+      message: "Product price updated successfully.",
+      product: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Admin price update error:", error.message);
+    return res.status(500).json({
+      message: "Unable to update product price."
     });
   }
 });
@@ -1686,7 +1516,7 @@ app.patch("/api/admin/products/:id/status", authenticateAdmin, async (req, res) 
     }
 
     return res.json({
-      message: `Product status changed to ${status}.`,
+      message: "Product status updated successfully.",
       product: result.rows[0]
     });
   } catch (error) {
@@ -1697,34 +1527,1029 @@ app.patch("/api/admin/products/:id/status", authenticateAdmin, async (req, res) 
   }
 });
 
-// ADMIN: DELETE PRODUCT
-app.delete("/api/admin/products/:id", authenticateAdmin, async (req, res) => {
+
+// ==========================================
+// PART 5 OF 5
+// ORDERS, ADMIN SECURITY AND SERVER STARTUP
+// ==========================================
+
+// CREATE ORDER TABLES
+async function createOrdersTables() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS orders (
+      id BIGSERIAL PRIMARY KEY,
+      order_number VARCHAR(50) UNIQUE NOT NULL,
+      customer_id BIGINT NOT NULL,
+      full_name VARCHAR(200) NOT NULL,
+      phone VARCHAR(50) NOT NULL,
+      delivery_address TEXT NOT NULL,
+      total NUMERIC(14,2) NOT NULL DEFAULT 0,
+      status VARCHAR(30) NOT NULL DEFAULT 'pending',
+      payment_method VARCHAR(50) DEFAULT 'cash_on_delivery',
+      payment_status VARCHAR(30) DEFAULT 'unpaid',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS order_items (
+      id BIGSERIAL PRIMARY KEY,
+      order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      product_id BIGINT NOT NULL,
+      seller_id TEXT NOT NULL,
+      product_name VARCHAR(200) NOT NULL,
+      unit_price NUMERIC(14,2) NOT NULL,
+      quantity INTEGER NOT NULL,
+      line_total NUMERIC(14,2) NOT NULL,
+      status VARCHAR(30) NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_orders_customer
+    ON orders(customer_id)
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_order_items_seller
+    ON order_items(seller_id)
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_order_items_order
+    ON order_items(order_id)
+  `);
+}
+
+// CUSTOMER: PLACE ORDER
+app.post("/api/orders", authenticate, async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const {
+      full_name,
+      phone,
+      delivery_address,
+      items
+    } = req.body;
+
+    if (
+      typeof full_name !== "string" ||
+      !full_name.trim() ||
+      typeof phone !== "string" ||
+      !phone.trim() ||
+      typeof delivery_address !== "string" ||
+      !delivery_address.trim() ||
+      !Array.isArray(items) ||
+      items.length === 0 ||
+      items.length > 50
+    ) {
+      return res.status(400).json({
+        message: "Enter your name, phone, delivery address and order items."
+      });
+    }
+
+    const quantities = new Map();
+
+    for (const item of items) {
+      const id = Number(item.product_id);
+      const quantity = Number(item.quantity);
+
+      if (
+        !Number.isSafeInteger(id) ||
+        id <= 0 ||
+        !Number.isSafeInteger(quantity) ||
+        quantity <= 0 ||
+        quantity > 1000
+      ) {
+        return res.status(400).json({
+          message: "One or more order items are invalid."
+        });
+      }
+
+      quantities.set(id, (quantities.get(id) || 0) + quantity);
+    }
+
+    await client.query("BEGIN");
+
+    const productIds = [...quantities.keys()];
+
+    const productsResult = await client.query(
+      `SELECT id, seller_id, name, price, stock
+       FROM products
+       WHERE id = ANY($1::bigint[])
+       AND status = 'approved'
+       FOR UPDATE`,
+      [productIds]
+    );
+
+    if (productsResult.rows.length !== productIds.length) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({
+        message: "One or more products are unavailable."
+      });
+    }
+
+    let total = 0;
+
+    for (const product of productsResult.rows) {
+      const quantity = quantities.get(Number(product.id));
+
+      if (Number(product.stock) < quantity) {
+        await client.query("ROLLBACK");
+        return res.status(400).json({
+          message: `Insufficient stock for ${product.name}.`
+        });
+      }
+
+      total += Number(product.price) * quantity;
+    }
+
+    const orderNumber =
+      "DAMIC-" + crypto.randomBytes(6).toString("hex").toUpperCase();
+
+    const orderResult = await client.query(
+      `INSERT INTO orders
+       (order_number, customer_id, full_name, phone,
+        delivery_address, total, status, payment_method, payment_status)
+       VALUES ($1, $2, $3, $4, $5, $6, 'pending',
+               'cash_on_delivery', 'unpaid')
+       RETURNING *`,
+      [
+        orderNumber,
+        req.customerId,
+        full_name.trim(),
+        phone.trim(),
+        delivery_address.trim(),
+        total
+      ]
+    );
+
+    const order = orderResult.rows[0];
+
+    for (const product of productsResult.rows) {
+      const quantity = quantities.get(Number(product.id));
+      const price = Number(product.price);
+      const lineTotal = price * quantity;
+
+      await client.query(
+        `INSERT INTO order_items
+         (order_id, product_id, seller_id, product_name,
+          unit_price, quantity, line_total, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending')`,
+        [
+          order.id,
+          product.id,
+          String(product.seller_id),
+          product.name,
+          price,
+          quantity,
+          lineTotal
+        ]
+      );
+
+      await client.query(
+        `UPDATE products
+         SET stock = stock - $1, updated_at = NOW()
+         WHERE id = $2`,
+        [quantity, product.id]
+      );
+    }
+
+    await client.query("COMMIT");
+
+    return res.status(201).json({
+      message: "Order placed successfully.",
+      order
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Place order error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to place your order."
+    });
+  } finally {
+    client.release();
+  }
+});
+
+// CUSTOMER: GET ORDER HISTORY
+app.get("/api/orders", authenticate, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT o.*,
+        COALESCE(
+          json_agg(
+            json_build_object(
+              'id', i.id,
+              'product_id', i.product_id,
+              'product_name', i.product_name,
+              'unit_price', i.unit_price,
+              'quantity', i.quantity,
+              'line_total', i.line_total,
+              'status', i.status
+            )
+          ) FILTER (WHERE i.id IS NOT NULL),
+          '[]'
+        ) AS items
+       FROM orders o
+       LEFT JOIN order_items i ON i.order_id = o.id
+       WHERE o.customer_id = $1
+       GROUP BY o.id
+       ORDER BY o.created_at DESC`,
+      [req.customerId]
+    );
+
+    return res.json({ orders: result.rows });
+  } catch (error) {
+    console.error("Customer order history error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load your orders."
+    });
+  }
+});
+
+// CUSTOMER: GET ONE ORDER
+app.get("/api/orders/:id", authenticate, async (req, res) => {
   try {
     if (!/^\d+$/.test(req.params.id)) {
       return res.status(400).json({
-        message: "Invalid product ID."
+        message: "Invalid order ID."
       });
     }
 
     const result = await pool.query(
-      `DELETE FROM products WHERE id = $1 RETURNING id`,
-      [req.params.id]
+      `SELECT o.*,
+        COALESCE(
+          json_agg(
+            json_build_object(
+              'id', i.id,
+              'product_id', i.product_id,
+              'product_name', i.product_name,
+              'unit_price', i.unit_price,
+              'quantity', i.quantity,
+              'line_total', i.line_total,
+              'status', i.status
+            )
+          ) FILTER (WHERE i.id IS NOT NULL),
+          '[]'
+        ) AS items
+       FROM orders o
+       LEFT JOIN order_items i ON i.order_id = o.id
+       WHERE o.id = $1 AND o.customer_id = $2
+       GROUP BY o.id
+       LIMIT 1`,
+      [req.params.id, req.customerId]
     );
 
     if (result.rows.length === 0) {
       return res.status(404).json({
-        message: "Product not found."
+        message: "Order not found."
+      });
+    }
+
+    return res.json({ order: result.rows[0] });
+  } catch (error) {
+    console.error("Customer order details error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load order details."
+    });
+  }
+});
+
+// SELLER: GET OWN ORDERS
+app.get("/api/seller/orders", authenticateSeller, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+         o.id AS order_id,
+         o.order_number,
+         o.full_name,
+         o.phone,
+         o.delivery_address,
+         o.status AS order_status,
+         o.payment_status,
+         o.created_at AS order_date,
+         i.id AS item_id,
+         i.product_id,
+         i.product_name,
+         i.unit_price,
+         i.quantity,
+         i.line_total,
+         i.status AS item_status
+       FROM order_items i
+       JOIN orders o ON o.id = i.order_id
+       WHERE i.seller_id = $1
+       ORDER BY o.created_at DESC`,
+      [String(req.sellerApplicationId)]
+    );
+
+    return res.json({ orders: result.rows });
+  } catch (error) {
+    console.error("Seller orders error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load seller orders."
+    });
+  }
+});
+
+// SELLER: UPDATE OWN ORDER ITEM STATUS
+app.patch(
+  "/api/seller/orders/items/:itemId/status",
+  authenticateSeller,
+  async (req, res) => {
+    try {
+      const { status } = req.body;
+
+      if (
+        !/^\d+$/.test(req.params.itemId) ||
+        !["processing", "dispatched"].includes(status)
+      ) {
+        return res.status(400).json({
+          message: "Invalid order item or status."
+        });
+      }
+
+      const result = await pool.query(
+        `UPDATE order_items
+         SET status = $1
+         WHERE id = $2 AND seller_id = $3
+         RETURNING *`,
+        [
+          status,
+          req.params.itemId,
+          String(req.sellerApplicationId)
+        ]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: "Order item not found."
+        });
+      }
+
+      return res.json({
+        message: "Order item status updated.",
+        item: result.rows[0]
+      });
+    } catch (error) {
+      console.error("Seller order update error:", error.message);
+      return res.status(500).json({
+        message: "Unable to update order item."
+      });
+    }
+  }
+);
+
+// ADMIN: GET ALL ORDERS
+app.get("/api/admin/orders", authenticateAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT o.*,
+        COALESCE(
+          json_agg(
+            json_build_object(
+              'id', i.id,
+              'product_id', i.product_id,
+              'seller_id', i.seller_id,
+              'product_name', i.product_name,
+              'unit_price', i.unit_price,
+              'quantity', i.quantity,
+              'line_total', i.line_total,
+              'status', i.status
+            )
+          ) FILTER (WHERE i.id IS NOT NULL),
+          '[]'
+        ) AS items
+       FROM orders o
+       LEFT JOIN order_items i ON i.order_id = o.id
+       GROUP BY o.id
+       ORDER BY o.created_at DESC`
+    );
+
+    return res.json({ orders: result.rows });
+  } catch (error) {
+    console.error("Admin orders error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load administrator orders."
+    });
+  }
+});
+
+// ADMIN: UPDATE ORDER STATUS
+app.patch("/api/admin/orders/:id/status", authenticateAdmin, async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const { status } = req.body;
+
+    const allowedStatuses = [
+      "pending",
+      "confirmed",
+      "processing",
+      "dispatched",
+      "delivered",
+      "cancelled"
+    ];
+
+    if (
+      !/^\d+$/.test(req.params.id) ||
+      !allowedStatuses.includes(status)
+    ) {
+      return res.status(400).json({
+        message: "Invalid order ID or status."
+      });
+    }
+
+    await client.query("BEGIN");
+
+    const orderResult = await client.query(
+      `SELECT id, status
+       FROM orders
+       WHERE id = $1
+       FOR UPDATE`,
+      [req.params.id]
+    );
+
+    if (orderResult.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({
+        message: "Order not found."
+      });
+    }
+
+    const previousStatus = orderResult.rows[0].status;
+
+    if (status === "cancelled" && previousStatus !== "cancelled") {
+      const items = await client.query(
+        `SELECT product_id, quantity
+         FROM order_items
+         WHERE order_id = $1`,
+        [req.params.id]
+      );
+
+      for (const item of items.rows) {
+        await client.query(
+          `UPDATE products
+           SET stock = stock + $1, updated_at = NOW()
+           WHERE id = $2`,
+          [item.quantity, item.product_id]
+        );
+      }
+
+      await client.query(
+        `UPDATE order_items
+         SET status = 'cancelled'
+         WHERE order_id = $1`,
+        [req.params.id]
+      );
+    }
+
+    const result = await client.query(
+      `UPDATE orders
+       SET status = $1, updated_at = NOW()
+       WHERE id = $2
+       RETURNING *`,
+      [status, req.params.id]
+    );
+
+    await client.query("COMMIT");
+
+    return res.json({
+      message: "Order status updated successfully.",
+      order: result.rows[0]
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Admin order status error:", error.message);
+    return res.status(500).json({
+      message: "Unable to update order status."
+    });
+  } finally {
+    client.release();
+  }
+});
+
+// ==========================================
+// ADMINISTRATOR ACCOUNT LOGIN AND RECOVERY
+// ==========================================
+
+// ADMIN LOGIN — USE DATABASE ACCOUNT
+app.post("/api/admin/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
+      return res.status(400).json({
+        message: "Enter administrator email and password."
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT id, email, password_hash
+       FROM admin_accounts
+       WHERE LOWER(email) = LOWER($1)
+       LIMIT 1`,
+      [email.trim()]
+    );
+
+    if (
+      result.rows.length === 0 ||
+      !(await bcrypt.compare(password, result.rows[0].password_hash))
+    ) {
+      return res.status(401).json({
+        message: "Invalid administrator email or password."
       });
     }
 
     return res.json({
-      message: "Product deleted successfully."
+      message: "Administrator login successful.",
+      token: createAdminToken()
     });
   } catch (error) {
-    console.error("Admin delete product error:", error.message);
+    console.error("Admin login error:", error.message);
     return res.status(500).json({
-      message: "Unable to delete product."
+      message: "Unable to log in as administrator."
     });
   }
 });
+
+// ADMIN FORGOT PASSWORD
+app.post("/api/admin/forgot-password", async (req, res) => {
+  const genericMessage =
+    "If the administrator email is registered, a reset link will be sent.";
+
+  try {
+    const { email } = req.body;
+
+    if (!validEmail(email)) {
+      return res.json({ message: genericMessage });
+    }
+
+    const result = await pool.query(
+      `SELECT id, email
+       FROM admin_accounts
+       WHERE LOWER(email) = LOWER($1)
+       LIMIT 1`,
+      [email.trim()]
+    );
+
+    if (result.rows.length === 0) {
+      return res.json({ message: genericMessage });
+    }
+
+    const admin = result.rows[0];
+    const token = createRandomToken();
+
+    await pool.query(
+      `UPDATE password_reset_tokens
+       SET used_at = NOW()
+       WHERE account_type = 'admin'
+       AND account_id = 'admin'
+       AND used_at IS NULL`
+    );
+
+    await pool.query(
+      `INSERT INTO password_reset_tokens
+       (account_type, account_id, token_hash, expires_at)
+       VALUES ('admin', 'admin', $1, NOW() + INTERVAL '30 minutes')`,
+      [hashToken(token)]
+    );
+
+    const resetLink =
+      `${WEBSITE_URL}/admin-reset-password.html?token=${encodeURIComponent(token)}`;
+
+    await sendEmail(
+      admin.email,
+      "DAMIC APP — Administrator Password Reset",
+      `<p>A request was made to reset the DAMIC APP administrator password.</p>
+       <p><a href="${resetLink}">Reset administrator password</a></p>
+       <p>This link expires in 30 minutes and can only be used once.</p>
+       <p>If you did not request this, ignore this email.</p>`
+    );
+
+    return res.json({ message: genericMessage });
+  } catch (error) {
+    console.error("Admin reset request error:", error.message);
+    return res.json({ message: genericMessage });
+  }
+});
+
+// ADMIN RESET PASSWORD
+app.post("/api/admin/reset-password", async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const { token, new_password } = req.body;
+
+    if (
+      typeof token !== "string" ||
+      typeof new_password !== "string" ||
+      new_password.length < 8 ||
+      new_password.length > 200
+    ) {
+      return res.status(400).json({
+        message: "Enter a valid reset link and a password of at least 8 characters."
+      });
+    }
+
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `SELECT id
+       FROM password_reset_tokens
+       WHERE account_type = 'admin'
+       AND account_id = 'admin'
+       AND token_hash = $1
+       AND used_at IS NULL
+       AND expires_at > NOW()
+       FOR UPDATE`,
+      [hashToken(token)]
+    );
+
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({
+        message: "This reset link is invalid, expired, or already used."
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(new_password, 12);
+
+    await client.query(
+      `UPDATE admin_accounts
+       SET password_hash = $1, updated_at = NOW()
+       WHERE id = (SELECT id FROM admin_accounts ORDER BY id LIMIT 1)`,
+      [passwordHash]
+    );
+
+    await client.query(
+      `UPDATE password_reset_tokens
+       SET used_at = NOW()
+       WHERE account_type = 'admin'
+       AND account_id = 'admin'
+       AND used_at IS NULL`
+    );
+
+    await client.query("COMMIT");
+
+    return res.json({
+      message: "Administrator password reset successfully. Please log in."
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Admin password reset error:", error.message);
+    return res.status(500).json({
+      message: "Unable to reset administrator password."
+    });
+  } finally {
+    client.release();
+  }
+});
+
+// ADMIN ACCOUNT SETTINGS
+app.get("/api/admin/settings", authenticateAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT email FROM admin_accounts ORDER BY id LIMIT 1`
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Administrator account not found."
+      });
+    }
+
+    return res.json({
+      administrator: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Admin settings error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load administrator settings."
+    });
+  }
+});
+
+// ADMIN CHANGE PASSWORD WHILE LOGGED IN
+app.post("/api/admin/change-password", authenticateAdmin, async (req, res) => {
+  try {
+    const { current_password, new_password } = req.body;
+
+    if (
+      typeof current_password !== "string" ||
+      typeof new_password !== "string" ||
+      new_password.length < 8 ||
+      new_password.length > 200
+    ) {
+      return res.status(400).json({
+        message: "Enter your current password and a new password of at least 8 characters."
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT id, password_hash
+       FROM admin_accounts
+       ORDER BY id
+       LIMIT 1`
+    );
+
+    if (
+      result.rows.length === 0 ||
+      !(await bcrypt.compare(current_password, result.rows[0].password_hash))
+    ) {
+      return res.status(401).json({
+        message: "Your current password is incorrect."
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(new_password, 12);
+
+    await pool.query(
+      `UPDATE admin_accounts
+       SET password_hash = $1, updated_at = NOW()
+       WHERE id = $2`,
+      [passwordHash, result.rows[0].id]
+    );
+
+    return res.json({
+      message: "Administrator password changed successfully. Please log in again."
+    });
+  } catch (error) {
+    console.error("Admin password change error:", error.message);
+    return res.status(500).json({
+      message: "Unable to change administrator password."
+    });
+  }
+});
+
+// ADMIN REQUEST EMAIL CHANGE
+app.post("/api/admin/request-email-change", authenticateAdmin, async (req, res) => {
+  try {
+    const { new_email, current_password } = req.body;
+
+    if (
+      !validEmail(new_email) ||
+      typeof current_password !== "string"
+    ) {
+      return res.status(400).json({
+        message: "Enter a valid new email and your current password."
+      });
+    }
+
+    const adminResult = await pool.query(
+      `SELECT id, email, password_hash
+       FROM admin_accounts
+       ORDER BY id
+       LIMIT 1`
+    );
+
+    if (
+      adminResult.rows.length === 0 ||
+      !(await bcrypt.compare(current_password, adminResult.rows[0].password_hash))
+    ) {
+      return res.status(401).json({
+        message: "Your current password is incorrect."
+      });
+    }
+
+    const admin = adminResult.rows[0];
+    const normalizedEmail = new_email.trim().toLowerCase();
+
+    if (normalizedEmail === admin.email.toLowerCase()) {
+      return res.status(400).json({
+        message: "That is already your administrator email."
+      });
+    }
+
+    const existing = await pool.query(
+      `SELECT id FROM admin_accounts
+       WHERE LOWER(email) = LOWER($1)`,
+      [normalizedEmail]
+    );
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({
+        message: "That email is already registered."
+      });
+    }
+
+    const token = createRandomToken();
+
+    await pool.query(
+      `UPDATE email_change_tokens
+       SET used_at = NOW()
+       WHERE account_type = 'admin'
+       AND account_id = 'admin'
+       AND used_at IS NULL`
+    );
+
+    await pool.query(
+      `INSERT INTO email_change_tokens
+       (account_type, account_id, new_email, token_hash, expires_at)
+       VALUES ('admin', 'admin', $1, $2, NOW() + INTERVAL '30 minutes')`,
+      [normalizedEmail, hashToken(token)]
+    );
+
+    const verificationLink =
+      `${WEBSITE_URL}/admin-settings.html?verify_email=${encodeURIComponent(token)}`;
+
+    await sendEmail(
+      normalizedEmail,
+      "DAMIC APP — Verify Administrator Email",
+      `<p>You requested to change the administrator email address.</p>
+       <p><a href="${verificationLink}">Verify this new email address</a></p>
+       <p>This link expires in 30 minutes.</p>
+       <p>If you did not request this, ignore this email.</p>`
+    );
+
+    return res.json({
+      message: "A verification link has been sent to your new email address."
+    });
+  } catch (error) {
+    console.error("Admin email change request error:", error.message);
+    return res.status(500).json({
+      message: "Unable to request administrator email change."
+    });
+  }
+});
+
+// ADMIN VERIFY NEW EMAIL
+app.post("/api/admin/verify-email-change", authenticateAdmin, async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const { token } = req.body;
+
+    if (typeof token !== "string") {
+      return res.status(400).json({
+        message: "Invalid verification link."
+      });
+    }
+
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `SELECT id, new_email
+       FROM email_change_tokens
+       WHERE account_type = 'admin'
+       AND account_id = 'admin'
+       AND token_hash = $1
+       AND used_at IS NULL
+       AND expires_at > NOW()
+       FOR UPDATE`,
+      [hashToken(token)]
+    );
+
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({
+        message: "This verification link is invalid, expired, or already used."
+      });
+    }
+
+    await client.query(
+      `UPDATE admin_accounts
+       SET email = $1, updated_at = NOW()
+       WHERE id = (SELECT id FROM admin_accounts ORDER BY id LIMIT 1)`,
+      [result.rows[0].new_email]
+    );
+
+    await client.query(
+      `UPDATE email_change_tokens
+       SET used_at = NOW()
+       WHERE id = $1`,
+      [result.rows[0].id]
+    );
+
+    await client.query("COMMIT");
+
+    return res.json({
+      message: "Administrator email updated successfully."
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Admin email verification error:", error.message);
+
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message: "That email address is already in use."
+      });
+    }
+
+    return res.status(500).json({
+      message: "Unable to verify administrator email."
+    });
+  } finally {
+    client.release();
+  }
+});
+
+// ADMIN: LIST SELLER APPLICATIONS
+app.get("/api/admin/seller-applications", authenticateAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT *
+       FROM seller_applications
+       ORDER BY created_at DESC`
+    );
+
+    return res.json({
+      applications: result.rows
+    });
+  } catch (error) {
+    console.error("Admin seller applications error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load seller applications."
+    });
+  }
+});
+
+// ADMIN: APPROVE OR REJECT SELLER APPLICATION
+app.patch(
+  "/api/admin/seller-applications/:id/status",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const { status } = req.body;
+
+      if (
+        !/^\d+$/.test(req.params.id) ||
+        !["approved", "rejected"].includes(status)
+      ) {
+        return res.status(400).json({
+          message: "Invalid application ID or status."
+        });
+      }
+
+      const result = await pool.query(
+        `UPDATE seller_applications
+         SET status = $1
+         WHERE id = $2
+         RETURNING *`,
+        [status, req.params.id]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: "Seller application not found."
+        });
+      }
+
+      return res.json({
+        message: `Seller application ${status}.`,
+        application: result.rows[0]
+      });
+    } catch (error) {
+      console.error("Seller application approval error:", error.message);
+      return res.status(500).json({
+        message: "Unable to update seller application."
+      });
+    }
+  }
+);
+
+// ==========================================
+// START SERVER — RUN ALL DATABASE MIGRATIONS
+// ==========================================
+
+const PORT = process.env.PORT || 3001;
+
+async function startServer() {
+  try {
+    if (!process.env.DATABASE_URL) {
+      throw new Error("DATABASE_URL is not configured.");
+    }
+
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not configured.");
+    }
+
+    await createAccountSecurityTables();
+    await addSellerCustomerLink();
+    await createProductsTable();
+    await createOrdersTables();
+
+    console.log("DAMIC APP database migrations completed.");
+
+    app.listen(PORT, () => {
+      console.log(`DAMIC APP API listening on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("DAMIC APP startup failed:", error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
+
+
+
+
 
