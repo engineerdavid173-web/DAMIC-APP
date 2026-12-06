@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP - My Orders</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: Arial, sans-serif;
+      background: #f1f7f2;
+      color: #222;
+    }
+
+    header {
+      background: #087b45;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-radius: 10px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 20px auto;
+    }
+
+    .order {
+      background: white;
+      padding: 18px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px #0001;
+    }
+
+    .order h3 { color: #087b45; }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      background: #e6f4ea;
+      color: #087b45;
+      border-radius: 5px;
+      font-weight: bold;
+      text-transform: capitalize;
+    }
+
+    .item {
+      border-top: 1px solid #eee;
+      padding: 10px 0;
+    }
+
+    .total {
+      font-weight: bold;
+      font-size: 18px;
+      color: #087b45;
+    }
+
+    button {
+      padding: 11px 16px;
+      margin: 8px 5px 8px 0;
+      border: none;
+      border-radius: 6px;
+      background: #087b45;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; }
+
+    a { color: #087b45; }
+
+    #message {
+      text-align: center;
+      padding: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .links {
+      text-align: center;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>DAMIC APP</h1>
+  <p>My Orders</p>
+</header>
+
+<div class="container">
+
+  <div class="links">
+    <button id="refreshButton">Refresh Orders</button>
+    <p><a href="home.html">Back to Home</a></p>
+  </div>
+
+  <p id="message" role="status" aria-live="polite">
+    Loading your orders...
+  </p>
+
+  <div id="orders"></div>
+
+</div>
+
+<script>
+const API_URL = "https://damic-app-backend-api.onrender.com";
+
+const ordersContainer = document.getElementById("orders");
+const message = document.getElementById("message");
+const refreshButton = document.getElementById("refreshButton");
+
+function addText(parent, tag, value, className) {
+  const element = document.createElement(tag);
+  element.textContent = value ?? "";
+
+  if (className) element.className = className;
+
+  parent.appendChild(element);
+  return element;
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
+
+  return date.toLocaleString();
+}
+
+function formatMoney(value) {
+  return "UGX " + Number(value).toLocaleString();
+}
+
+function displayOrders(orders) {
+  ordersContainer.replaceChildren();
+
+  if (!orders.length) {
+    addText(
+      ordersContainer,
+      "p",
+      "You have not placed any orders yet."
+    );
+    return;
+  }
+
+  orders.forEach(order => {
+    const card = document.createElement("div");
+    card.className = "order";
+
+    addText(card, "h3", "Order " + order.order_number);
+
+    addText(
+      card,
+      "p",
+      "Date: " + formatDate(order.created_at)
+    );
+
+    addText(
+      card,
+      "p",
+      "Order status: " + order.status,
+      "status"
+    );
+
+    addText(
+      card,
+      "p",
+      "Payment status: " + order.payment_status
+    );
+
+    addText(card, "h4", "Delivery Details");
+
+    addText(card, "p", "Name: " + order.full_name);
+    addText(card, "p", "Phone: " + order.phone);
+    addText(card, "p", "Address: " + order.delivery_address);
+
+    addText(card, "h4", "Products");
+
+    const items = Array.isArray(order.items) ? order.items : [];
+
+    items.forEach(item => {
+      const itemBox = document.createElement("div");
+      itemBox.className = "item";
+
+      addText(itemBox, "strong", item.product_name);
+
+      addText(
+        itemBox,
+        "p",
+        "Quantity: " + item.quantity
+      );
+
+      addText(
+        itemBox,
+        "p",
+        "Unit price: " + formatMoney(item.unit_price)
+      );
+
+      addText(
+        itemBox,
+        "p",
+        "Subtotal: " + formatMoney(item.line_total)
+      );
+
+      addText(
+        itemBox,
+        "p",
+        "Product status: " + item.status
+      );
+
+      card.appendChild(itemBox);
+    });
+
+    addText(
+      card,
+      "p",
+      "Total: " + formatMoney(order.total),
+      "total"
+    );
+
+    ordersContainer.appendChild(card);
+  });
+}
+
+async function loadOrders() {
+  const token = localStorage.getItem("damic_customer_token");
+
+  if (!token) {
+    message.style.color = "red";
+    message.textContent =
+      "Please log in to view your orders.";
+
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 1500);
+
+    return;
+  }
+
+  refreshButton.disabled = true;
+  message.style.color = "#333";
+  message.textContent = "Loading your orders...";
+
+  try {
+    const response = await fetch(API_URL + "/api/orders", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      localStorage.removeItem("damic_customer_token");
+      localStorage.removeItem("damic_customer");
+
+      throw new Error(
+        "Your login session has expired. Please log in again."
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || "Could not load your orders."
+      );
+    }
+
+    displayOrders(result.orders || []);
+
+    message.style.color = "green";
+    message.textContent =
+      result.orders && result.orders.length
+        ? "Your orders have been loaded."
+        : "No orders found.";
+
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent =
+      error.message || "Connection failed. Please try again.";
+  } finally {
+    refreshButton.disabled = false;
+  }
+}
+
+refreshButton.addEventListener("click", loadOrders);
+
+loadOrders();
+</script>
+
+<script src="universal-navigation.js" defer></script>
+
+</body>
+</html>
