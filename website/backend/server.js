@@ -821,3 +821,205 @@ app.post("/api/account/verify-email-change", authenticate, async (req, res) => {
   }
 });
 
+// ==========================================
+// PART 3 OF 5 — SELLER ACCOUNTS
+// ==========================================
+
+// LINK SELLER APPLICATIONS TO CUSTOMER ACCOUNTS
+async function addSellerCustomerLink() {
+  await pool.query(`
+    ALTER TABLE seller_applications
+    ADD COLUMN IF NOT EXISTS customer_id BIGINT
+  `);
+
+  await pool.query(`
+    CREATE UNIQUE INDEX IF NOT EXISTS
+    idx_seller_applications_customer
+    ON seller_applications(customer_id)
+    WHERE customer_id IS NOT NULL
+  `);
+}
+
+// CUSTOMER SELLER APPLICATION
+app.post("/api/seller/apply", authenticate, async (req, res) => {
+  try {
+    const {
+      business_name,
+      business_type,
+      phone,
+      location,
+      description
+    } = req.body;
+
+    if (
+      typeof business_name !== "string" ||
+      typeof business_type !== "string" ||
+      typeof phone !== "string" ||
+      typeof location !== "string" ||
+      !business_name.trim() ||
+      !business_type.trim() ||
+      !phone.trim() ||
+      !location.trim()
+    ) {
+      return res.status(400).json({
+        message: "Complete all required seller application details."
+      });
+    }
+
+    const customer = await pool.query(
+      `SELECT id, full_name, email, phone
+       FROM customers
+       WHERE id = $1`,
+      [req.customerId]
+    );
+
+    if (customer.rows.length === 0) {
+      return res.status(404).json({
+        message: "Customer account not found."
+      });
+    }
+
+    const existing = await pool.query(
+      `SELECT id, status
+       FROM seller_applications
+       WHERE customer_id = $1
+       LIMIT 1`,
+      [req.customerId]
+    );
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({
+        message: "You have already submitted a seller application.",
+        application: existing.rows[0]
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO seller_applications
+       (customer_id, full_name, email, phone, business_name,
+        business_type, location, description, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
+       RETURNING *`,
+      [
+        req.customerId,
+        customer.rows[0].full_name,
+        customer.rows[0].email,
+        phone.trim(),
+        business_name.trim(),
+        business_type.trim(),
+        location.trim(),
+        typeof description === "string" ? description.trim() : ""
+      ]
+    );
+
+    return res.status(201).json({
+      message: "Seller application submitted successfully.",
+      application: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Seller application error:", error.message);
+    return res.status(500).json({
+      message: "Unable to submit seller application."
+    });
+  }
+});
+
+// GET CUSTOMER'S SELLER APPLICATION
+app.get("/api/seller/my-application", authenticate, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT *
+       FROM seller_applications
+       WHERE customer_id = $1
+       ORDER BY id DESC
+       LIMIT 1`,
+      [req.customerId]
+    );
+
+    return res.json({
+      application: result.rows[0] || null
+    });
+  } catch (error) {
+    console.error("Seller application lookup error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load seller application."
+    });
+  }
+});
+
+// SELLER AUTHENTICATION
+async function authenticateSeller(req, res, next) {
+  try {
+    const auth = req.headers.authorization || "";
+    const parts = auth.split(" ");
+
+    if (parts.length !== 2 || parts[0] !== "Bearer") {
+      return res.status(401).json({
+        message: "Please log in to your seller account."
+      });
+    }
+
+    const payload = verifyJwt(parts[1]);
+
+    if (payload.role === "admin") {
+      return res.status(403).json({
+        message: "Seller account required."
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT id, customer_id, status
+       FROM seller_applications
+       WHERE customer_id = $1
+       LIMIT 1`,
+      [payload.sub]
+    );
+
+    if (
+      result.rows.length === 0 ||
+      result.rows[0].status !== "approved"
+    ) {
+      return res.status(403).json({
+        message: "Your seller application is not approved."
+      });
+    }
+
+    req.customerId = payload.sub;
+    req.sellerApplicationId = result.rows[0].id;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      message: "Seller session is invalid or expired. Please log in again."
+    });
+  }
+}
+
+// SELLER PROFILE
+app.get("/api/seller/profile", authenticateSeller, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, full_name, email, phone, business_name,
+              business_type, location, description, status
+       FROM seller_applications
+       WHERE id = $1 AND customer_id = $2`,
+      [req.sellerApplicationId, req.customerId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Seller profile not found."
+      });
+    }
+
+    return res.json({
+      seller: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Seller profile error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load seller profile."
+    });
+  }
+});
+
