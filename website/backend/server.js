@@ -5,7 +5,7 @@ const cors = require("cors");
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
-
+const nodemailer = require("nodemailer");
 const app = express();
 
 app.use(cors());
@@ -16,7 +16,19 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
+// =====================================
+// GMAIL EMAIL CONFIGURATION
+// =====================================
 
+const mailer = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_APP_PASSWORD
+  }
+});
+
+const WEBSITE_URL = "https://damic-app.onrender.com";
 // =====================================
 // CUSTOMER AUTHENTICATION
 // =====================================
