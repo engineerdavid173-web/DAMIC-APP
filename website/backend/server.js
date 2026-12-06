@@ -954,6 +954,147 @@ async function authenticateSeller(req, res, next) {
     const parts = auth.split(" ");
 
     if (parts.length !== 2 || parts[0] !== "Bearer") {
+
+// ==========================================
+// PART 3 OF 5 — SELLER ACCOUNTS
+// Compatible with original seller_applications columns
+// ==========================================
+
+// LINK SELLER APPLICATIONS TO CUSTOMER ACCOUNTS
+async function addSellerCustomerLink() {
+  await pool.query(`
+    ALTER TABLE seller_applications
+    ADD COLUMN IF NOT EXISTS customer_id BIGINT
+  `);
+
+  await pool.query(`
+    CREATE UNIQUE INDEX IF NOT EXISTS
+    idx_seller_applications_customer
+    ON seller_applications(customer_id)
+    WHERE customer_id IS NOT NULL
+  `);
+}
+
+// CUSTOMER SUBMITS SELLER APPLICATION
+app.post("/api/seller/apply", authenticate, async (req, res) => {
+  try {
+    const {
+      business_name,
+      contact_person,
+      phone,
+      business_location,
+      category,
+      description
+    } = req.body;
+
+    if (
+      typeof business_name !== "string" ||
+      typeof contact_person !== "string" ||
+      typeof phone !== "string" ||
+      typeof business_location !== "string" ||
+      typeof category !== "string" ||
+      !business_name.trim() ||
+      !contact_person.trim() ||
+      !phone.trim() ||
+      !business_location.trim() ||
+      !category.trim()
+    ) {
+      return res.status(400).json({
+        message: "Complete all required seller application details."
+      });
+    }
+
+    const customerResult = await pool.query(
+      `SELECT id, full_name, email
+       FROM customers
+       WHERE id = $1
+       LIMIT 1`,
+      [req.customerId]
+    );
+
+    if (customerResult.rows.length === 0) {
+      return res.status(404).json({
+        message: "Customer account not found."
+      });
+    }
+
+    const existing = await pool.query(
+      `SELECT id, status
+       FROM seller_applications
+       WHERE customer_id = $1
+       LIMIT 1`,
+      [req.customerId]
+    );
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({
+        message: "You already have a seller application.",
+        application: existing.rows[0]
+      });
+    }
+
+    const customer = customerResult.rows[0];
+
+    const result = await pool.query(
+      `INSERT INTO seller_applications
+       (customer_id, business_name, contact_person, email,
+        phone, business_location, category, description, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
+       RETURNING *`,
+      [
+        req.customerId,
+        business_name.trim(),
+        contact_person.trim(),
+        customer.email,
+        phone.trim(),
+        business_location.trim(),
+        category.trim(),
+        typeof description === "string" ? description.trim() : ""
+      ]
+    );
+
+    return res.status(201).json({
+      message: "Seller application submitted successfully.",
+      application: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Seller application error:", error.message);
+    return res.status(500).json({
+      message: "Unable to submit seller application."
+    });
+  }
+});
+
+// CUSTOMER CHECKS OWN SELLER APPLICATION
+app.get("/api/seller/my-application", authenticate, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT *
+       FROM seller_applications
+       WHERE customer_id = $1
+       ORDER BY id DESC
+       LIMIT 1`,
+      [req.customerId]
+    );
+
+    return res.json({
+      application: result.rows[0] || null
+    });
+  } catch (error) {
+    console.error("Seller application lookup error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load seller application."
+    });
+  }
+});
+
+// SELLER AUTHENTICATION
+async function authenticateSeller(req, res, next) {
+  try {
+    const auth = req.headers.authorization || "";
+    const parts = auth.split(" ");
+
+    if (parts.length !== 2 || parts[0] !== "Bearer") {
       return res.status(401).json({
         message: "Please log in to your seller account."
       });
@@ -999,10 +1140,11 @@ async function authenticateSeller(req, res, next) {
 app.get("/api/seller/profile", authenticateSeller, async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT id, full_name, email, phone, business_name,
-              business_type, location, description, status
+      `SELECT id, business_name, contact_person, email, phone,
+              business_location, category, description, status
        FROM seller_applications
-       WHERE id = $1 AND customer_id = $2`,
+       WHERE id = $1 AND customer_id = $2
+       LIMIT 1`,
       [req.sellerApplicationId, req.customerId]
     );
 
@@ -1022,6 +1164,7 @@ app.get("/api/seller/profile", authenticateSeller, async (req, res) => {
     });
   }
 });
+
 
 // ==========================================
 // PART 4 OF 5 — PRODUCTS AND ADMIN MANAGEMENT
