@@ -1,11 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAMIC APP | Administrator</title>
+  <title>DAMIC APP | Administrator Dashboard</title>
 
   <style>
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
@@ -36,14 +39,16 @@
 
     h2 { text-align: center; }
 
-    input {
+    input, textarea {
       width: 100%;
       padding: 13px;
       margin: 10px 0;
       border: 1px solid #ccc;
       border-radius: 6px;
-      box-sizing: border-box;
+      font-family: Arial, sans-serif;
     }
+
+    textarea { min-height: 100px; }
 
     button {
       padding: 12px 16px;
@@ -65,8 +70,11 @@
       color: white;
     }
 
-    .logout {
-      background: #ddd;
+    .logout { background: #ddd; }
+
+    .photo-button {
+      background: #16803c;
+      color: white;
     }
 
     .status {
@@ -75,42 +83,28 @@
     }
 
     .pending { color: #b77900; }
-    .approved { color: #16803c; }
+    .approved, .active { color: #16803c; }
     .rejected { color: #c0392b; }
-
-    #message {
-      text-align: center;
-      color: #1675ad;
-    }
-
-    .hidden { display: none; }
 
     .details {
       line-height: 1.7;
       overflow-wrap: anywhere;
     }
-    .photo-button {
-  background: #16803c;
-  color: white;
-}
-    textarea {
-  width: 100%;
-  min-height: 100px;
-  padding: 13px;
-  margin: 10px 0;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  box-sizing: border-box;
-  font-family: Arial, sans-serif;
-}
 
-.product-photo {
-  width: 150px;
-  max-height: 150px;
-  object-fit: contain;
-  display: block;
-  margin: 10px 0;
+    .product-photo {
+      width: 150px;
+      max-height: 150px;
+      object-fit: contain;
+      display: block;
+      margin: 10px 0;
     }
+
+    #message, #addProductMessage {
+      text-align: center;
+      color: #1675ad;
+    }
+
+    .hidden { display: none; }
   </style>
 </head>
 
@@ -118,38 +112,12 @@
 
 <header>
   <h1>DAMIC APP</h1>
-  <p>Administrator Portal</p>
+  <p>Administrator Dashboard</p>
 </header>
 
 <div class="container">
 
-  <section class="panel" id="loginPanel">
-    <h2>Administrator Login</h2>
-
-    <form id="adminForm">
-      <input
-        id="email"
-        type="email"
-        placeholder="Administrator email"
-        autocomplete="username"
-        required
-      >
-
-      <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        autocomplete="current-password"
-        required
-      >
-
-      <button id="loginButton" type="submit">Login</button>
-    </form>
-
-    <p id="message" role="status"></p>
-  </section>
-
-  <section id="dashboard" class="hidden">
+  <section id="dashboard">
 
     <div class="panel">
       <h2>Seller Applications</h2>
@@ -164,308 +132,315 @@
       </button>
     </div>
 
+    <p id="message" role="status"></p>
+
     <div id="applications"></div>
+
     <div class="panel">
-  <h2>Add New Product</h2>
-  <p>Products added by the administrator are published immediately.</p>
+      <h2>Add New Product</h2>
+      <p>Products added by the administrator are published immediately.</p>
 
-  <form id="adminProductForm">
-    <input
-      id="newProductName"
-      type="text"
-      placeholder="Product name"
-      maxlength="200"
-      required
-    >
+      <form id="adminProductForm">
 
-    <textarea
-      id="newProductDescription"
-      placeholder="Product description"
-      maxlength="5000"
-      required
-    ></textarea>
+        <input id="newProductName"
+          type="text"
+          placeholder="Product name"
+          maxlength="200"
+          required>
 
-    <input
-      id="newProductCategory"
-      type="text"
-      placeholder="Category"
-      maxlength="100"
-      required
-    >
+        <textarea id="newProductDescription"
+          placeholder="Product description"
+          maxlength="5000"
+          required></textarea>
 
-    <input
-      id="newProductSubcategory"
-      type="text"
-      placeholder="Subcategory (optional)"
-      maxlength="100"
-    >
+        <input id="newProductCategory"
+          type="text"
+          placeholder="Category"
+          maxlength="100"
+          required>
 
-    <input
-      id="newProductPrice"
-      type="number"
-      placeholder="Product price"
-      min="0.01"
-      step="0.01"
-      required
-    >
+        <input id="newProductSubcategory"
+          type="text"
+          placeholder="Subcategory (optional)"
+          maxlength="100">
 
-    <input
-      id="newProductStock"
-      type="number"
-      placeholder="Available stock"
-      min="0"
-      step="1"
-      required
-    >
+        <input id="newProductPrice"
+          type="number"
+          placeholder="Product price"
+          min="0.01"
+          step="0.01"
+          required>
 
-    <label for="newProductPhoto"><strong>Product photo</strong></label>
-    <input
-      id="newProductPhoto"
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-    >
+        <input id="newProductStock"
+          type="number"
+          placeholder="Available stock"
+          min="0"
+          step="1"
+          required>
 
-    <button id="addProductButton" type="submit">
-      Add and Publish Product
-    </button>
-  </form>
+        <label for="newProductPhoto">
+          <strong>Product photo</strong>
+        </label>
 
-  <p id="addProductMessage" role="status"></p>
-  </div>
-<div class="panel">
-  <h2>Product Approvals</h2>
-  <p id="productSummary">Products awaiting review</p>
+        <input id="newProductPhoto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp">
 
-  <button id="refreshProductsButton" type="button">
-    Refresh Products
-  </button>
-</div>
+        <button id="addProductButton" type="submit">
+          Add and Publish Product
+        </button>
 
-<div id="products"></div>
+      </form>
+
+      <p id="addProductMessage" role="status"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Product Approvals</h2>
+      <p id="productSummary">Loading products...</p>
+
+      <button id="refreshProductsButton" type="button">
+        Refresh Products
+      </button>
+    </div>
+
+    <div id="products"></div>
+
   </section>
-
 </div>
 
 <script>
-  const API_URL = "https://damic-app-backend-api.onrender.com";
+"use strict";
 
-  const loginPanel = document.getElementById("loginPanel");
-  const dashboard = document.getElementById("dashboard");
-  const message = document.getElementById("message");
-  const applications = document.getElementById("applications");
-  const summary = document.getElementById("summary");
+const API_URL = "https://damic-app-backend-api.onrender.com";
+const adminToken = sessionStorage.getItem("damic_admin_token");
+
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const applications = document.getElementById("applications");
+const summary = document.getElementById("summary");
 const products = document.getElementById("products");
 const productSummary = document.getElementById("productSummary");
-  let adminToken = sessionStorage.getItem("damic_admin_token");
 
-  function showDashboard() {
-  loginPanel.classList.add("hidden");
-  dashboard.classList.remove("hidden");
+function logout() {
+  sessionStorage.removeItem("damic_admin_token");
+  window.location.replace("admin.html");
+}
+
+// Require administrator login before loading dashboard data.
+if (!adminToken) {
+  window.location.replace("admin.html");
+} else {
   loadApplications();
   loadProducts();
-  }
+}
 
-  function logout() {
-    sessionStorage.removeItem("damic_admin_token");
-    adminToken = null;
-    dashboard.classList.add("hidden");
-    loginPanel.classList.remove("hidden");
-    document.getElementById("password").value = "";
-    message.textContent = "You have logged out.";
-  }
+// ---------------- SELLER APPLICATIONS ----------------
 
-  async function loadApplications() {
-    applications.replaceChildren();
-    summary.textContent = "Loading applications...";
+async function loadApplications() {
+  applications.replaceChildren();
+  summary.textContent = "Loading applications...";
 
-    try {
-      const response = await fetch(
-        API_URL + "/api/admin/seller-applications",
-        {
-          headers: {
-            Authorization: "Bearer " + adminToken
-          }
+  try {
+    const response = await fetch(
+      API_URL + "/api/admin/seller-applications",
+      {
+        headers: {
+          Authorization: "Bearer " + adminToken
         }
-      );
-
-      const result = await response.json();
-
-      if (response.status === 401) {
-        logout();
-        message.textContent = "Please log in again.";
-        return;
       }
+    );
 
-      if (!response.ok) {
-        throw new Error(result.message || "Could not load applications.");
-      }
+    const result = await response.json();
 
-      const list = result.applications || [];
-
-      const pending = list.filter(a => a.status === "pending").length;
-      const approved = list.filter(a => a.status === "approved").length;
-      const rejected = list.filter(a => a.status === "rejected").length;
-
-      summary.textContent =
-        "Total: " + list.length +
-        " | Pending: " + pending +
-        " | Approved: " + approved +
-        " | Rejected: " + rejected;
-
-      if (list.length === 0) {
-        applications.textContent = "No seller applications found.";
-        return;
-      }
-
-      list.forEach(app => {
-        const card = document.createElement("div");
-        card.className = "application";
-
-        const heading = document.createElement("h3");
-        heading.textContent = app.business_name;
-
-        const details = document.createElement("div");
-        details.className = "details";
-
-        const fields = [
-          ["Contact person", app.contact_person],
-          ["Email", app.email],
-          ["Phone", app.phone],
-          ["Location", app.business_location],
-          ["Category", app.category],
-          ["Description", app.description],
-          ["Submitted", new Date(app.created_at).toLocaleString()]
-        ];
-
-        fields.forEach(([label, value]) => {
-          const line = document.createElement("p");
-          const strong = document.createElement("strong");
-          strong.textContent = label + ": ";
-          line.append(strong, document.createTextNode(value || ""));
-          details.appendChild(line);
-        });
-
-        const status = document.createElement("p");
-        status.className = "status " + app.status;
-        status.textContent = "Status: " + app.status;
-
-        card.append(heading, details, status);
-        if (app.status === "approved") {
-          const activate = document.createElement("button");
-          activate.textContent = "Generate Activation Code";
-
-          activate.addEventListener("click", async () => {
-            if (!confirm("Generate an activation code for this seller?")) {
-              return;
-            }
-
-            activate.disabled = true;
-
-            try {
-              const response = await fetch(
-                API_URL + "/api/admin/seller-applications/" +
-                encodeURIComponent(app.id) + "/activation-code",
-                {
-                  method: "POST",
-                  headers: {
-                    Authorization: "Bearer " + adminToken
-                  }
-                }
-              );
-
-              const result = await response.json();
-
-              if (!response.ok) {
-                throw new Error(result.message || "Could not generate code.");
-              }
-
-              alert(
-                "SELLER ACTIVATION CODE\n\n" +
-                result.activation_code +
-                "\n\nExpires in 30 minutes. Share this code securely with the seller."
-              );
-
-            } catch (error) {
-              alert(error.message);
-            } finally {
-              activate.disabled = false;
-            }
-          });
-
-           card.appendChild(activate);
-        }
-        if (app.status === "pending") {
-          const approve = document.createElement("button");
-          approve.textContent = "Approve";
-
-          approve.addEventListener("click", () => {
-            updateStatus(app.id, "approved", approve, reject);
-          });
-
-          const reject = document.createElement("button");
-          reject.textContent = "Reject";
-          reject.className = "reject";
-
-          reject.addEventListener("click", () => {
-            updateStatus(app.id, "rejected", approve, reject);
-          });
-
-          card.append(approve, reject);
-        }
-
-        applications.appendChild(card);
-      });
-
-    } catch (error) {
-      summary.textContent = error.message;
-    }
-  }
-
-  async function updateStatus(id, status, approveButton, rejectButton) {
-    if (!confirm("Are you sure you want to " + status + " this application?")) {
+    if (response.status === 401) {
+      logout();
       return;
     }
 
-    approveButton.disabled = true;
-    rejectButton.disabled = true;
-
-    try {
-      const response = await fetch(
-        API_URL + "/api/admin/seller-applications/" +
-        encodeURIComponent(id) + "/status",
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + adminToken
-          },
-          body: JSON.stringify({ status })
-        }
-      );
-
-      const result = await response.json();
-
-      if (response.status === 401) {
-        logout();
-        message.textContent = "Please log in again.";
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(result.message || "Could not update application.");
-      }
-
-      alert(result.message);
-      await loadApplications();
-
-    } catch (error) {
-      alert(error.message);
-      approveButton.disabled = false;
-      rejectButton.disabled = false;
+    if (!response.ok) {
+      throw new Error(result.message || "Could not load applications.");
     }
+
+    const list = result.applications || [];
+
+    const pending = list.filter(a => a.status === "pending").length;
+    const approved = list.filter(a => a.status === "approved").length;
+    const rejected = list.filter(a => a.status === "rejected").length;
+
+    summary.textContent =
+      "Total: " + list.length +
+      " | Pending: " + pending +
+      " | Approved: " + approved +
+      " | Rejected: " + rejected;
+
+    if (list.length === 0) {
+      applications.textContent = "No seller applications found.";
+      return;
+    }
+
+    list.forEach(app => {
+      const card = document.createElement("div");
+      card.className = "application";
+
+      const heading = document.createElement("h3");
+      heading.textContent = app.business_name || "Seller application";
+
+      const details = document.createElement("div");
+      details.className = "details";
+
+      const fields = [
+        ["Contact person", app.contact_person],
+        ["Email", app.email],
+        ["Phone", app.phone],
+        ["Location", app.business_location],
+        ["Category", app.category],
+        ["Description", app.description],
+        ["Submitted", app.created_at
+          ? new Date(app.created_at).toLocaleString()
+          : ""]
+      ];
+
+      fields.forEach(([label, value]) => {
+        const line = document.createElement("p");
+        const strong = document.createElement("strong");
+
+        strong.textContent = label + ": ";
+        line.append(strong, document.createTextNode(value || ""));
+        details.appendChild(line);
+      });
+
+      const status = document.createElement("p");
+      status.className = "status " + app.status;
+      status.textContent = "Status: " + app.status;
+
+      card.append(heading, details, status);
+
+      if (app.status === "approved") {
+        const activate = document.createElement("button");
+        activate.textContent = "Generate Activation Code";
+
+        activate.addEventListener("click", async () => {
+          if (!confirm("Generate an activation code for this seller?")) {
+            return;
+          }
+
+          activate.disabled = true;
+
+          try {
+            const response = await fetch(
+              API_URL + "/api/admin/seller-applications/" +
+              encodeURIComponent(app.id) + "/activation-code",
+              {
+                method: "POST",
+                headers: {
+                  Authorization: "Bearer " + adminToken
+                }
+              }
+            );
+
+            const result = await response.json();
+
+            if (response.status === 401) {
+              logout();
+              return;
+            }
+
+            if (!response.ok) {
+              throw new Error(
+                result.message || "Could not generate code."
+              );
+            }
+
+            alert(
+              "SELLER ACTIVATION CODE\n\n" +
+              result.activation_code +
+              "\n\nExpires in 30 minutes. Share securely with the seller."
+            );
+
+          } catch (error) {
+            alert(error.message);
+          } finally {
+            activate.disabled = false;
+          }
+        });
+
+        card.appendChild(activate);
+      }
+
+      if (app.status === "pending") {
+        const approve = document.createElement("button");
+        approve.textContent = "Approve";
+
+        const reject = document.createElement("button");
+        reject.textContent = "Reject";
+        reject.className = "reject";
+
+        approve.addEventListener("click", () => {
+          updateSellerStatus(app.id, "approved", approve, reject);
+        });
+
+        reject.addEventListener("click", () => {
+          updateSellerStatus(app.id, "rejected", approve, reject);
+        });
+
+        card.append(approve, reject);
+      }
+
+      applications.appendChild(card);
+    });
+
+  } catch (error) {
+    summary.textContent = error.message;
   }
-  
-  async function loadProducts() {
+}
+
+async function updateSellerStatus(id, status, approveButton, rejectButton) {
+  if (!confirm("Are you sure you want to " + status + " this application?")) {
+    return;
+  }
+
+  approveButton.disabled = true;
+  rejectButton.disabled = true;
+
+  try {
+    const response = await fetch(
+      API_URL + "/api/admin/seller-applications/" +
+      encodeURIComponent(id) + "/status",
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + adminToken
+        },
+        body: JSON.stringify({ status })
+      }
+    );
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      logout();
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not update application.");
+    }
+
+    alert(result.message);
+    await loadApplications();
+
+  } catch (error) {
+    alert(error.message);
+    approveButton.disabled = false;
+    rejectButton.disabled = false;
+  }
+}
+
+// ---------------- PRODUCT LIST AND APPROVALS ----------------
+
+async function loadProducts() {
   products.replaceChildren();
   productSummary.textContent = "Loading products...";
 
@@ -480,7 +455,6 @@ const productSummary = document.getElementById("productSummary");
 
     if (response.status === 401) {
       logout();
-      message.textContent = "Please log in again.";
       return;
     }
 
@@ -528,7 +502,6 @@ const productSummary = document.getElementById("productSummary");
       const fileInput = document.createElement("input");
       fileInput.type = "file";
       fileInput.accept = "image/jpeg,image/png,image/webp";
-      fileInput.className = "photo-input";
 
       const uploadButton = document.createElement("button");
       uploadButton.type = "button";
@@ -578,10 +551,12 @@ const productSummary = document.getElementById("productSummary");
       ].forEach(([label, value]) => {
         const line = document.createElement("p");
         const strong = document.createElement("strong");
+
         strong.textContent = label + ": ";
         line.append(strong, document.createTextNode(String(value ?? "")));
         details.appendChild(line);
       });
+
       const priceLabel = document.createElement("label");
       priceLabel.textContent = "Change product price:";
 
@@ -642,13 +617,14 @@ const productSummary = document.getElementById("productSummary");
           priceButton.textContent = "Update Price";
         }
       });
+
       const status = document.createElement("p");
       status.className = "status " + product.status;
       status.textContent =
         "Status: " +
         (product.status === "active" ? "Approved" : product.status);
 
-            card.append(
+      card.append(
         heading,
         photo,
         photoLabel,
@@ -687,6 +663,8 @@ const productSummary = document.getElementById("productSummary");
     productSummary.textContent = error.message;
   }
 }
+
+// ---------------- PRODUCT PHOTO UPLOAD ----------------
 
 async function uploadProductPhoto(productId, fileInput, button) {
   const file = fileInput.files[0];
@@ -739,7 +717,6 @@ async function uploadProductPhoto(productId, fileInput, button) {
 
     if (response.status === 401) {
       logout();
-      message.textContent = "Please log in again.";
       return;
     }
 
@@ -756,6 +733,8 @@ async function uploadProductPhoto(productId, fileInput, button) {
     button.textContent = "Upload New Photo";
   }
 }
+
+// ---------------- PRODUCT APPROVE / REJECT ----------------
 
 async function updateProductStatus(id, status, approveButton, rejectButton) {
   if (!confirm("Are you sure you want to " + status + " this product?")) {
@@ -783,7 +762,6 @@ async function updateProductStatus(id, status, approveButton, rejectButton) {
 
     if (response.status === 401) {
       logout();
-      message.textContent = "Please log in again.";
       return;
     }
 
@@ -799,158 +777,123 @@ async function updateProductStatus(id, status, approveButton, rejectButton) {
     approveButton.disabled = false;
     rejectButton.disabled = false;
   }
-  }
-  document.getElementById("refreshProductsButton")
-  .addEventListener("click", loadProducts);
-document.getElementById("adminForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-      const button = document.getElementById("loginButton");
-      button.disabled = true;
-      message.textContent = "Checking administrator details...";
+}
 
-      try {
-        const response = await fetch(API_URL + "/api/admin/login", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            email: document.getElementById("email").value.trim(),
-            password: document.getElementById("password").value
-          })
-        });
+// ---------------- ADD ADMIN PRODUCT ----------------
 
-        const result = await response.json();
+document.getElementById("adminProductForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-        if (!response.ok) {
-          throw new Error(result.message || "Login failed.");
-        }
+    const button = document.getElementById("addProductButton");
+    const status = document.getElementById("addProductMessage");
+    const photo = document.getElementById("newProductPhoto").files[0];
 
-        adminToken = result.token;
-        sessionStorage.setItem("damic_admin_token", adminToken);
-
-        document.getElementById("password").value = "";
-        message.textContent = "";
-
-        showDashboard();
-
-      } catch (error) {
-        message.textContent = error.message;
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-document.getElementById("adminProductForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const button = document.getElementById("addProductButton");
-  const status = document.getElementById("addProductMessage");
-  const photo = document.getElementById("newProductPhoto").files[0];
-
-  const name = document.getElementById("newProductName").value.trim();
-  const description = document.getElementById("newProductDescription").value.trim();
-  const category = document.getElementById("newProductCategory").value.trim();
-  const subcategory = document.getElementById("newProductSubcategory").value.trim();
-  const price = document.getElementById("newProductPrice").value;
-  const stock = document.getElementById("newProductStock").value;
-
-  if (photo) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
-      status.textContent = "Choose a JPG, PNG or WebP photo.";
-      return;
-    }
-
-    if (photo.size > 5 * 1024 * 1024) {
-      status.textContent = "Photo must not exceed 5MB.";
-      return;
-    }
-  }
-
-  button.disabled = true;
-  status.textContent = "Adding product...";
-
-  try {
-    let image_url = null;
+    const name = document.getElementById("newProductName").value.trim();
+    const description = document.getElementById("newProductDescription").value.trim();
+    const category = document.getElementById("newProductCategory").value.trim();
+    const subcategory = document.getElementById("newProductSubcategory").value.trim();
+    const price = document.getElementById("newProductPrice").value;
+    const stock = document.getElementById("newProductStock").value;
 
     if (photo) {
-      status.textContent = "Uploading product photo...";
-
-      const formData = new FormData();
-      formData.append("file", photo);
-      formData.append("upload_preset", "damicapp_images_2026");
-
-      const uploadResponse = await fetch(
-        "https://api.cloudinary.com/v1_1/scinzts6/image/upload",
-        {
-          method: "POST",
-          body: formData
-        }
-      );
-
-      const uploadResult = await uploadResponse.json();
-
-      if (!uploadResponse.ok || !uploadResult.secure_url) {
-        throw new Error(uploadResult.error?.message || "Photo upload failed.");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+        status.textContent = "Choose a JPG, PNG or WebP photo.";
+        return;
       }
 
-      image_url = uploadResult.secure_url;
+      if (photo.size > 5 * 1024 * 1024) {
+        status.textContent = "Photo must not exceed 5MB.";
+        return;
+      }
     }
 
-    status.textContent = "Publishing product...";
+    button.disabled = true;
+    status.textContent = "Adding product...";
 
-    const response = await fetch(API_URL + "/api/admin/products", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + adminToken
-      },
-      body: JSON.stringify({
-        name,
-        description,
-        category,
-        subcategory,
-        price,
-        stock,
-        image_url
-      })
-    });
+    try {
+      let image_url = null;
 
-    const result = await response.json();
+      if (photo) {
+        status.textContent = "Uploading product photo...";
 
-    if (response.status === 401) {
-      logout();
-      return;
+        const formData = new FormData();
+        formData.append("file", photo);
+        formData.append("upload_preset", "damicapp_images_2026");
+
+        const uploadResponse = await fetch(
+          "https://api.cloudinary.com/v1_1/scinzts6/image/upload",
+          {
+            method: "POST",
+            body: formData
+          }
+        );
+
+        const uploadResult = await uploadResponse.json();
+
+        if (!uploadResponse.ok || !uploadResult.secure_url) {
+          throw new Error(
+            uploadResult.error?.message || "Photo upload failed."
+          );
+        }
+
+        image_url = uploadResult.secure_url;
+      }
+
+      status.textContent = "Publishing product...";
+
+      const response = await fetch(API_URL + "/api/admin/products", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + adminToken
+        },
+        body: JSON.stringify({
+          name,
+          description,
+          category,
+          subcategory,
+          price,
+          stock,
+          image_url
+        })
+      });
+
+      const result = await response.json();
+
+      if (response.status === 401) {
+        logout();
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(result.message || "Could not add product.");
+      }
+
+      status.textContent = "Product added and published successfully!";
+      document.getElementById("adminProductForm").reset();
+
+      await loadProducts();
+
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
     }
+  });
 
-    if (!response.ok) {
-      throw new Error(result.message || "Could not add product.");
-    }
+// ---------------- DASHBOARD BUTTONS ----------------
 
-    status.textContent = "Product added and published successfully!";
-    document.getElementById("adminProductForm").reset();
+document.getElementById("refreshButton")
+  .addEventListener("click", loadApplications);
 
-    await loadProducts();
+document.getElementById("refreshProductsButton")
+  .addEventListener("click", loadProducts);
 
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
+document.getElementById("logoutButton")
+  .addEventListener("click", logout);
 
-  document.getElementById("refreshButton")
-    .addEventListener("click", loadApplications);
-
-  document.getElementById("logoutButton")
-    .addEventListener("click", logout);
-
-  if (adminToken) {
-    showDashboard();
-  }
 </script>
 
-
-<script src="universal-navigation.js" defer></script>
 </body>
 </html>
