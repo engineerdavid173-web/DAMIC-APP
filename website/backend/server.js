@@ -484,59 +484,6 @@ app.get("/api/me", authenticate, async (req, res) => {
   }
 });
 
-// CUSTOMER FORGOT EMAIL — PHONE NUMBER RECOVERY
-app.post("/api/forgot-email", async (req, res) => {
-  try {
-    const { phone } = req.body;
-
-    if (
-      typeof phone !== "string" ||
-      !phone.trim() ||
-      phone.length > 50
-    ) {
-      return res.status(400).json({
-        message: "Enter your registered phone number."
-      });
-    }
-
-    const result = await pool.query(
-      `SELECT email
-       FROM customers
-       WHERE phone = $1
-       LIMIT 1`,
-      [phone.trim()]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        message: "No account was found with those details."
-      });
-    }
-
-    const email = result.rows[0].email;
-    const parts = email.split("@");
-    const username = parts[0];
-    const domain = parts[1];
-
-    const maskedUsername =
-      username.length <= 2
-        ? username[0] + "*"
-        : username[0] +
-          "*".repeat(Math.min(username.length - 1, 6));
-
-    return res.json({
-      message: "Your registered email was found.",
-      masked_email: `${maskedUsername}@${domain}`
-    });
-
-  } catch (error) {
-    console.error("Forgot email error:", error.message);
-
-    return res.status(500).json({
-      message: "Unable to recover your email address."
-    });
-  }
-});
 
 // REQUEST CUSTOMER PASSWORD RESET
 app.post("/api/forgot-password", async (req, res) => {
