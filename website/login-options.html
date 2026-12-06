@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAMIC APP | Choose Login</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f7f2;
+      color: #202536;
+    }
+
+    header {
+      background: #064e3b;
+      color: white;
+      padding: 35px 15px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+
+    .option {
+      background: white;
+      padding: 25px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0002;
+      text-align: center;
+    }
+
+    .option h2 {
+      color: #147a38;
+    }
+
+    .option p {
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .option a {
+      display: block;
+      background: #147a38;
+      color: white;
+      padding: 15px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    .option a:hover {
+      background: #064e3b;
+    }
+
+    .register {
+      text-align: center;
+      margin: 25px 0;
+    }
+
+    .register a {
+      color: #147a38;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>DAMIC APP</h1>
+  <h2>Welcome to Your Marketplace</h2>
+  <p>Choose how you want to access your account.</p>
+</header>
+
+<main class="container">
+
+  <section class="option">
+    <h2>Login as Customer</h2>
+    <p>
+      Shop products, manage your orders,
+      view your account and enjoy the marketplace.
+    </p>
+
+    <a href="login.html">Login as Customer</a>
+    
+    <div class="register">
+      New customer?
+      <a href="login.html">Create an Account</a>
+    </div>
+  </section>
+
+  <section class="option">
+    <h2>Login as Administrator</h2>
+    <p>
+      Authorized administrators can manage sellers,
+      approve products and operate the marketplace.
+    </p>
+
+    <a href="admin.html">Login as Administrator</a>
+  </section>
+
+</main>
+
+<script src="universal-navigation.js" defer></script>
+
+</body>
+  </html>
