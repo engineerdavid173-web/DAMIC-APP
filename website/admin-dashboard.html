@@ -4,47 +4,127 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAMIC APP | Administrator Dashboard</title>
+<meta name="description" content="DAMIC APP Administrator Control Centre">
+<title>DAMIC APP | Administrator</title>
 
 <style>
 * { box-sizing: border-box; }
 
+html { scroll-behavior: smooth; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f1f4f8;
+  background: #f3f5fa;
   color: #202536;
 }
 
 header {
-  background: #102b50;
+  background: #087a45;
   color: white;
-  padding: 22px;
   text-align: center;
+  padding: 22px 12px;
+}
+
+header h1 {
+  font-size: 30px;
+  margin: 5px 0 12px;
+}
+
+header p {
+  font-size: 18px;
+  margin: 5px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px 22px;
+  padding: 15px 5px 5px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+nav a:hover { text-decoration: underline; }
+
+.welcome {
+  background: #e1f5e8;
+  color: #147a38;
+  text-align: center;
+  padding: 17px 10px;
+  font-size: 18px;
 }
 
 .container {
-  max-width: 1000px;
-  margin: 25px auto;
-  padding: 15px;
+  max-width: 1100px;
+  margin: 20px auto;
+  padding: 12px;
 }
 
 .panel, .application {
   background: white;
   padding: 20px;
   margin-bottom: 18px;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px #0002;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #0001;
 }
 
 h2 { text-align: center; }
+
+.dashboard-grid, .category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.dashboard-card, .category-card {
+  display: block;
+  background: white;
+  color: #202536;
+  text-decoration: none;
+  text-align: center;
+  padding: 22px 10px;
+  border-radius: 14px;
+  border: 1px solid #edf0f2;
+  box-shadow: 0 3px 12px #0001;
+  min-height: 125px;
+}
+
+.dashboard-card:hover, .category-card:hover {
+  background: #e8f7ed;
+  border-color: #087a45;
+}
+
+.emoji {
+  display: block;
+  font-size: 34px;
+  margin-bottom: 10px;
+}
+
+.dashboard-card strong, .category-card strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.dashboard-card small, .category-card small {
+  color: #555;
+  font-size: 13px;
+}
 
 input, textarea, select {
   width: 100%;
   padding: 13px;
   margin: 9px 0;
   border: 1px solid #ccc;
-  border-radius: 6px;
+  border-radius: 8px;
   font-family: Arial, sans-serif;
   font-size: 15px;
 }
@@ -53,30 +133,25 @@ textarea { min-height: 100px; }
 
 button {
   padding: 12px 16px;
-  background: #f2a900;
+  background: #087a45;
+  color: white;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   font-weight: bold;
   cursor: pointer;
   margin: 5px;
 }
 
+button:hover { opacity: .9; }
+
 button:disabled {
-  opacity: 0.5;
+  opacity: .5;
   cursor: not-allowed;
 }
 
-.reject {
-  background: #d9534f;
-  color: white;
-}
-
-.logout { background: #ddd; }
-
-.photo-button {
-  background: #16803c;
-  color: white;
-}
+.reject { background: #c0392b; }
+.logout { background: #555; }
+.photo-button { background: #16803c; }
 
 .status {
   font-weight: bold;
@@ -94,10 +169,12 @@ button:disabled {
 
 .product-photo {
   width: 150px;
-  max-height: 150px;
+  height: 150px;
   object-fit: contain;
   display: block;
   margin: 10px 0;
+  background: #f7f7f7;
+  border-radius: 8px;
 }
 
 .category-heading {
@@ -109,9 +186,40 @@ button:disabled {
 #message, #addProductMessage {
   text-align: center;
   color: #1675ad;
+  overflow-wrap: anywhere;
 }
 
-.hidden { display: none; }
+#summary, #productSummary {
+  text-align: center;
+  line-height: 1.7;
+}
+
+.section-note {
+  text-align: center;
+  color: #666;
+  line-height: 1.6;
+}
+
+.application h3 { overflow-wrap: anywhere; }
+
+footer {
+  background: #087a45;
+  color: white;
+  text-align: center;
+  padding: 18px;
+  margin-top: 30px;
+}
+
+@media (min-width: 700px) {
+  .dashboard-grid, .category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .dashboard-card, .category-card { padding: 17px 7px; }
+  .dashboard-card strong, .category-card strong { font-size: 14px; }
+}
 </style>
 </head>
 
@@ -119,117 +227,228 @@ button:disabled {
 
 <header>
   <h1>DAMIC APP</h1>
-  <p>Administrator Dashboard</p>
+  <p>Administrator Control Centre</p>
+
+  <nav>
+    <a href="#controlPanel">Dashboard</a>
+    <a href="#sellerApplications">Sellers</a>
+    <a href="#addProduct">Add Product</a>
+    <a href="#allCategories">Categories</a>
+    <a href="#allProducts">Products</a>
+  </nav>
 </header>
 
-<div class="container">
+<div class="welcome">
+  Welcome to DAMIC APP Administrator. Manage your marketplace here.
+</div>
 
-  <section id="dashboard">
+<main class="container">
 
-    <div class="panel">
-      <h2>Administrator Control Panel</h2>
-      <p>Manage all DAMIC APP categories, sellers and products using one administrator account.</p>
+  <section id="controlPanel" class="panel">
+    <h2>Administrator Control Panel</h2>
+    <p class="section-note">
+      Manage seller applications, add products and control product listings.
+    </p>
 
+    <div class="dashboard-grid">
+
+      <a class="dashboard-card" href="#sellerApplications">
+        <span class="emoji">👥</span>
+        <strong>Seller Applications</strong>
+        <small>Review and approve sellers</small>
+      </a>
+
+      <a class="dashboard-card" href="#addProduct">
+        <span class="emoji">➕</span>
+        <strong>Add New Product</strong>
+        <small>Publish products in any category</small>
+      </a>
+
+      <a class="dashboard-card" href="#allCategories">
+        <span class="emoji">🛍️</span>
+        <strong>All Categories</strong>
+        <small>Open any of the nine categories</small>
+      </a>
+
+      <a class="dashboard-card" href="#allProducts">
+        <span class="emoji">📦</span>
+        <strong>All Products</strong>
+        <small>Review and update listings</small>
+      </a>
+
+    </div>
+
+    <div style="text-align:center">
       <button id="refreshButton" type="button">
         Refresh Seller Applications
+      </button>
+
+      <button id="refreshProductsButton" type="button">
+        Refresh Products
       </button>
 
       <button id="logoutButton" class="logout" type="button">
         Logout
       </button>
     </div>
-
-    <p id="message" role="status"></p>
-
-    <div class="panel">
-      <h2>Seller Applications</h2>
-      <p id="summary">Loading applications...</p>
-    </div>
-
-    <div id="applications"></div>
-
-    <div class="panel">
-      <h2>Add New Product</h2>
-      <p>Choose any category. Administrator-added products are published immediately.</p>
-
-      <form id="adminProductForm">
-
-        <label for="newProductName"><strong>Product name</strong></label>
-        <input id="newProductName"
-          type="text"
-          placeholder="Product name"
-          maxlength="200"
-          required>
-
-        <label for="newProductDescription"><strong>Description</strong></label>
-        <textarea id="newProductDescription"
-          placeholder="Product description"
-          maxlength="5000"
-          required></textarea>
-
-        <label for="newProductCategory"><strong>Product category</strong></label>
-        <select id="newProductCategory" required>
-          <option value="">Select Product Category</option>
-          <option value="Electronics">Electronics</option>
-          <option value="Fashion">Fashion</option>
-          <option value="Groceries">Groceries</option>
-          <option value="Home & Living">Home & Living</option>
-          <option value="Beauty">Beauty</option>
-          <option value="Sports">Sports</option>
-          <option value="Land">Land</option>
-          <option value="Cars & Vehicles">Cars & Vehicles</option>
-          <option value="Houses">Houses</option>
-        </select>
-
-        <label for="newProductSubcategory"><strong>Subcategory</strong></label>
-        <input id="newProductSubcategory"
-          type="text"
-          placeholder="Example: Phones, Shoes, Sofas"
-          maxlength="100">
-
-        <label for="newProductPrice"><strong>Price (UGX)</strong></label>
-        <input id="newProductPrice"
-          type="number"
-          placeholder="Product price"
-          min="0.01"
-          step="0.01"
-          required>
-
-        <label for="newProductStock"><strong>Available stock</strong></label>
-        <input id="newProductStock"
-          type="number"
-          placeholder="Available stock"
-          min="0"
-          step="1"
-          required>
-
-        <label for="newProductPhoto"><strong>Product photo</strong></label>
-        <input id="newProductPhoto"
-          type="file"
-          accept="image/jpeg,image/png,image/webp">
-
-        <button id="addProductButton" type="submit">
-          Add and Publish Product
-        </button>
-
-      </form>
-
-      <p id="addProductMessage" role="status"></p>
-    </div>
-
-    <div class="panel">
-      <h2>All Product Categories</h2>
-      <p id="productSummary">Loading products...</p>
-
-      <button id="refreshProductsButton" type="button">
-        Refresh All Products
-      </button>
-    </div>
-
-    <div id="products"></div>
-
   </section>
-</div>
+
+  <p id="message" role="status"></p>
+
+  <section id="sellerApplications" class="panel">
+    <h2>👥 Seller Applications</h2>
+    <p id="summary">Loading applications...</p>
+  </section>
+
+  <div id="applications"></div>
+
+  <section id="addProduct" class="panel">
+    <h2>➕ Add New Product</h2>
+    <p class="section-note">
+      Add products directly using your administrator account.
+    </p>
+
+    <form id="adminProductForm">
+
+      <label for="newProductName"><strong>Product name</strong></label>
+      <input id="newProductName"
+        type="text"
+        placeholder="Product name"
+        maxlength="200"
+        required>
+
+      <label for="newProductDescription"><strong>Description</strong></label>
+      <textarea id="newProductDescription"
+        placeholder="Product description"
+        maxlength="5000"
+        required></textarea>
+
+      <label for="newProductCategory"><strong>Product category</strong></label>
+      <select id="newProductCategory" required>
+        <option value="">Select Product Category</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Groceries">Groceries</option>
+        <option value="Home & Living">Home & Living</option>
+        <option value="Beauty">Beauty</option>
+        <option value="Sports">Sports</option>
+        <option value="Land">Land</option>
+        <option value="Cars & Vehicles">Cars & Vehicles</option>
+        <option value="Houses">Houses</option>
+      </select>
+
+      <label for="newProductSubcategory"><strong>Subcategory</strong></label>
+      <input id="newProductSubcategory"
+        type="text"
+        placeholder="Example: Phones, Shoes, Sofas"
+        maxlength="100">
+
+      <label for="newProductPrice"><strong>Price (UGX)</strong></label>
+      <input id="newProductPrice"
+        type="number"
+        placeholder="Product price"
+        min="0.01"
+        step="0.01"
+        required>
+
+      <label for="newProductStock"><strong>Available stock</strong></label>
+      <input id="newProductStock"
+        type="number"
+        placeholder="Available stock"
+        min="0"
+        step="1"
+        required>
+
+      <label for="newProductPhoto"><strong>Product photo</strong></label>
+      <input id="newProductPhoto"
+        type="file"
+        accept="image/jpeg,image/png,image/webp">
+
+      <button id="addProductButton" type="submit">
+        Add and Publish Product
+      </button>
+    </form>
+
+    <p id="addProductMessage" role="status"></p>
+  </section>
+
+  <section id="allCategories" class="panel">
+    <h2>🛍️ Shop and Manage by Category</h2>
+    <p class="section-note">
+      Select a category to jump directly to its product listings below.
+    </p>
+
+    <div class="category-grid">
+
+      <a class="category-card" href="#category-electronics">
+        <span class="emoji">📱</span>
+        <strong>Electronics</strong>
+        <small>Manage Electronics</small>
+      </a>
+
+      <a class="category-card" href="#category-fashion">
+        <span class="emoji">👗</span>
+        <strong>Fashion</strong>
+        <small>Manage Fashion</small>
+      </a>
+
+      <a class="category-card" href="#category-groceries">
+        <span class="emoji">🛒</span>
+        <strong>Groceries</strong>
+        <small>Manage Groceries</small>
+      </a>
+
+      <a class="category-card" href="#category-home-living">
+        <span class="emoji">🏠</span>
+        <strong>Home & Living</strong>
+        <small>Manage Home & Living</small>
+      </a>
+
+      <a class="category-card" href="#category-beauty">
+        <span class="emoji">💄</span>
+        <strong>Beauty</strong>
+        <small>Manage Beauty</small>
+      </a>
+
+      <a class="category-card" href="#category-sports">
+        <span class="emoji">⚽</span>
+        <strong>Sports</strong>
+        <small>Manage Sports</small>
+      </a>
+
+      <a class="category-card" href="#category-land">
+        <span class="emoji">🌍</span>
+        <strong>Land</strong>
+        <small>Manage Land</small>
+      </a>
+
+      <a class="category-card" href="#category-cars-vehicles">
+        <span class="emoji">🚗</span>
+        <strong>Cars & Vehicles</strong>
+        <small>Manage Vehicles</small>
+      </a>
+
+      <a class="category-card" href="#category-houses">
+        <span class="emoji">🏡</span>
+        <strong>Houses</strong>
+        <small>Manage Houses</small>
+      </a>
+
+    </div>
+  </section>
+
+  <section id="allProducts" class="panel">
+    <h2>📦 All Product Listings</h2>
+    <p id="productSummary">Loading products...</p>
+  </section>
+
+  <div id="products"></div>
+
+</main>
+
+<footer>
+  DAMIC APP Administrator Control Centre
+</footer>
 
 <script>
 "use strict";
@@ -260,7 +479,22 @@ function logout() {
   window.location.replace("admin.html");
 }
 
-// Check administrator login.
+function categoryId(category) {
+  const ids = {
+    "Electronics": "category-electronics",
+    "Fashion": "category-fashion",
+    "Groceries": "category-groceries",
+    "Home & Living": "category-home-living",
+    "Beauty": "category-beauty",
+    "Sports": "category-sports",
+    "Land": "category-land",
+    "Cars & Vehicles": "category-cars-vehicles",
+    "Houses": "category-houses"
+  };
+
+  return ids[category] || "category-other";
+}
+
 if (!adminToken) {
   window.location.replace("admin.html");
 } else {
@@ -458,7 +692,7 @@ async function updateSellerStatus(id, status, approveButton, rejectButton) {
       throw new Error(result.message || "Could not update application.");
     }
 
-    alert(result.message);
+    alert(result.message || "Seller application updated.");
     await loadApplications();
 
   } catch (error) {
@@ -495,7 +729,9 @@ async function loadProducts() {
     const list = result.products || [];
 
     const pending = list.filter(p => p.status === "pending").length;
-    const approved = list.filter(p => p.status === "active").length;
+    const approved = list.filter(p =>
+      p.status === "active" || p.status === "approved"
+    ).length;
     const rejected = list.filter(p => p.status === "rejected").length;
 
     productSummary.textContent =
@@ -504,12 +740,12 @@ async function loadProducts() {
       " | Approved: " + approved +
       " | Rejected: " + rejected;
 
-    // Create all nine sections, including empty categories.
     const groups = new Map();
 
     categories.forEach(category => {
-      const section = document.createElement("div");
+      const section = document.createElement("section");
       section.className = "panel";
+      section.id = categoryId(category);
 
       const heading = document.createElement("h2");
       heading.className = "category-heading";
@@ -523,10 +759,12 @@ async function loadProducts() {
       groups.set(category.toLowerCase(), categoryProducts);
     });
 
-    const otherSection = document.createElement("div");
+    const otherSection = document.createElement("section");
     otherSection.className = "panel";
+    otherSection.id = "category-other";
 
     const otherHeading = document.createElement("h2");
+    otherHeading.className = "category-heading";
     otherHeading.textContent = "Other / Uncategorized";
 
     const otherProducts = document.createElement("div");
@@ -534,7 +772,10 @@ async function loadProducts() {
     otherSection.append(otherHeading, otherProducts);
 
     list.forEach(product => {
-      const categoryKey = String(product.category || "").trim().toLowerCase();
+      const categoryKey = String(product.category || "")
+        .trim()
+        .toLowerCase();
+
       const target = groups.get(categoryKey) || otherProducts;
 
       const card = document.createElement("div");
@@ -546,8 +787,11 @@ async function loadProducts() {
       const photo = document.createElement("img");
       photo.className = "product-photo";
       photo.alt = "Product photo";
-      photo.src = product.image_url || "";
       photo.hidden = !product.image_url;
+
+      if (product.image_url) {
+        photo.src = product.image_url;
+      }
 
       photo.onerror = () => {
         photo.hidden = true;
@@ -828,7 +1072,7 @@ async function updateProductStatus(id, status, approveButton, rejectButton) {
       throw new Error(result.message || "Could not update product.");
     }
 
-    alert(result.message);
+    alert(result.message || "Product status updated.");
     await loadProducts();
 
   } catch (error) {
@@ -849,9 +1093,11 @@ document.getElementById("adminProductForm")
   const photo = document.getElementById("newProductPhoto").files[0];
 
   const name = document.getElementById("newProductName").value.trim();
-  const description = document.getElementById("newProductDescription").value.trim();
+  const description =
+    document.getElementById("newProductDescription").value.trim();
   const category = document.getElementById("newProductCategory").value;
-  const subcategory = document.getElementById("newProductSubcategory").value.trim();
+  const subcategory =
+    document.getElementById("newProductSubcategory").value.trim();
   const price = document.getElementById("newProductPrice").value;
   const stock = document.getElementById("newProductStock").value;
 
