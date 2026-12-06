@@ -1,0 +1,8 @@
+{
+  "appId": "com.damic.app",
+  "appName": "DAMIC APP",
+  "webDir": "website",
+  "server": {
+    "androidScheme": "https"
+  }
+}
