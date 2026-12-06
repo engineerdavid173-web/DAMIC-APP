@@ -1023,3 +1023,565 @@ app.get("/api/seller/profile", authenticateSeller, async (req, res) => {
   }
 });
 
+// ==========================================
+// PART 4 OF 5 — PRODUCTS AND ADMIN MANAGEMENT
+// ==========================================
+
+// PRODUCT TABLE
+async function createProductsTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS products (
+      id BIGSERIAL PRIMARY KEY,
+      seller_id TEXT NOT NULL,
+      name VARCHAR(200) NOT NULL,
+      description TEXT DEFAULT '',
+      category VARCHAR(100) NOT NULL,
+      subcategory VARCHAR(100) DEFAULT '',
+      price NUMERIC(14,2) NOT NULL,
+      stock INTEGER NOT NULL DEFAULT 0,
+      image_url TEXT DEFAULT '',
+      status VARCHAR(30) NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_products_status
+    ON products(status)
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_products_seller
+    ON products(seller_id)
+  `);
+}
+
+// VALIDATE PRODUCT IMAGE URL
+function validProductImage(url) {
+  if (typeof url !== "string" || url.trim() === "") {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname === "res.cloudinary.com"
+    );
+  } catch {
+    return false;
+  }
+}
+
+// VALIDATE PRODUCT INPUT
+function validateProduct(body) {
+  const {
+    name,
+    description,
+    category,
+    subcategory,
+    price,
+    stock,
+    image_url
+  } = body;
+
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    name.trim().length > 200 ||
+    typeof category !== "string" ||
+    !category.trim() ||
+    category.trim().length > 100 ||
+    (description !== undefined &&
+      (typeof description !== "string" || description.length > 10000)) ||
+    (subcategory !== undefined &&
+      (typeof subcategory !== "string" || subcategory.length > 100)) ||
+    !Number.isFinite(Number(price)) ||
+    Number(price) <= 0 ||
+    !Number.isSafeInteger(Number(stock)) ||
+    Number(stock) < 0 ||
+    !validProductImage(image_url || "")
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+// SELLER DASHBOARD PROFILE
+app.get("/api/seller/me", authenticateSeller, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, full_name, email, phone, business_name,
+              business_type, location, description, status
+       FROM seller_applications
+       WHERE id = $1 AND customer_id = $2`,
+      [req.sellerApplicationId, req.customerId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Seller profile not found."
+      });
+    }
+
+    return res.json({ seller: result.rows[0] });
+  } catch (error) {
+    console.error("Seller dashboard profile error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load seller profile."
+    });
+  }
+});
+
+// SELLER: GET OWN PRODUCTS
+app.get("/api/seller/products", authenticateSeller, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT *
+       FROM products
+       WHERE seller_id = $1
+       ORDER BY created_at DESC`,
+      [String(req.customerId)]
+    );
+
+    return res.json({ products: result.rows });
+  } catch (error) {
+    console.error("Seller products error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load your products."
+    });
+  }
+});
+
+// SELLER: ADD PRODUCT
+app.post("/api/seller/products", authenticateSeller, async (req, res) => {
+  try {
+    if (!validateProduct(req.body)) {
+      return res.status(400).json({
+        message: "Enter valid product details, price, stock and Cloudinary image URL."
+      });
+    }
+
+    const {
+      name,
+      description = "",
+      category,
+      subcategory = "",
+      price,
+      stock,
+      image_url = ""
+    } = req.body;
+
+    const result = await pool.query(
+      `INSERT INTO products
+       (seller_id, name, description, category, subcategory,
+        price, stock, image_url, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
+       RETURNING *`,
+      [
+        String(req.customerId),
+        name.trim(),
+        description.trim(),
+        category.trim(),
+        subcategory.trim(),
+        Number(price),
+        Number(stock),
+        image_url.trim()
+      ]
+    );
+
+    return res.status(201).json({
+      message: "Product submitted for administrator approval.",
+      product: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Seller add product error:", error.message);
+    return res.status(500).json({
+      message: "Unable to add product."
+    });
+  }
+});
+
+// SELLER: UPDATE OWN PRODUCT
+app.patch("/api/seller/products/:id", authenticateSeller, async (req, res) => {
+  try {
+    if (!/^\d+$/.test(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid product ID."
+      });
+    }
+
+    if (!validateProduct(req.body)) {
+      return res.status(400).json({
+        message: "Enter valid product details."
+      });
+    }
+
+    const {
+      name,
+      description = "",
+      category,
+      subcategory = "",
+      price,
+      stock,
+      image_url = ""
+    } = req.body;
+
+    const result = await pool.query(
+      `UPDATE products
+       SET name = $1,
+           description = $2,
+           category = $3,
+           subcategory = $4,
+           price = $5,
+           stock = $6,
+           image_url = $7,
+           status = 'pending',
+           updated_at = NOW()
+       WHERE id = $8 AND seller_id = $9
+       RETURNING *`,
+      [
+        name.trim(),
+        description.trim(),
+        category.trim(),
+        subcategory.trim(),
+        Number(price),
+        Number(stock),
+        image_url.trim(),
+        req.params.id,
+        String(req.customerId)
+      ]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Product not found or you do not own it."
+      });
+    }
+
+    return res.json({
+      message: "Product updated and submitted for approval.",
+      product: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Seller update product error:", error.message);
+    return res.status(500).json({
+      message: "Unable to update product."
+    });
+  }
+});
+
+// SELLER: DELETE OWN PRODUCT
+app.delete("/api/seller/products/:id", authenticateSeller, async (req, res) => {
+  try {
+    if (!/^\d+$/.test(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid product ID."
+      });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM products
+       WHERE id = $1 AND seller_id = $2
+       RETURNING id`,
+      [req.params.id, String(req.customerId)]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Product not found or you do not own it."
+      });
+    }
+
+    return res.json({
+      message: "Product deleted successfully."
+    });
+  } catch (error) {
+    console.error("Seller delete product error:", error.message);
+    return res.status(500).json({
+      message: "Unable to delete product."
+    });
+  }
+});
+
+// PUBLIC: GET APPROVED PRODUCTS
+app.get("/api/products", async (req, res) => {
+  try {
+    const { category, search } = req.query;
+
+    let query = `
+      SELECT id, name, description, category, subcategory,
+             price, stock, image_url, created_at
+      FROM products
+      WHERE status = 'approved'
+    `;
+
+    const values = [];
+
+    if (typeof category === "string" && category.trim()) {
+      values.push(category.trim());
+      query += ` AND LOWER(category) = LOWER($${values.length})`;
+    }
+
+    if (typeof search === "string" && search.trim()) {
+      values.push(`%${search.trim()}%`);
+      query += ` AND (
+        name ILIKE $${values.length}
+        OR description ILIKE $${values.length}
+        OR category ILIKE $${values.length}
+      )`;
+    }
+
+    query += " ORDER BY created_at DESC";
+
+    const result = await pool.query(query, values);
+
+    return res.json({
+      products: result.rows
+    });
+  } catch (error) {
+    console.error("Public products error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load products."
+    });
+  }
+});
+
+// PUBLIC: GET ONE APPROVED PRODUCT
+app.get("/api/products/:id", async (req, res) => {
+  try {
+    if (!/^\d+$/.test(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid product ID."
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT id, name, description, category, subcategory,
+              price, stock, image_url, created_at
+       FROM products
+       WHERE id = $1 AND status = 'approved'
+       LIMIT 1`,
+      [req.params.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Product not found."
+      });
+    }
+
+    return res.json({ product: result.rows[0] });
+  } catch (error) {
+    console.error("Public product details error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load product details."
+    });
+  }
+});
+
+// ADMIN: GET ALL PRODUCTS
+app.get("/api/admin/products", authenticateAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT *
+       FROM products
+       ORDER BY created_at DESC`
+    );
+
+    return res.json({
+      products: result.rows
+    });
+  } catch (error) {
+    console.error("Admin products error:", error.message);
+    return res.status(500).json({
+      message: "Unable to load administrator products."
+    });
+  }
+});
+
+// ADMIN: ADD PRODUCT
+app.post("/api/admin/products", authenticateAdmin, async (req, res) => {
+  try {
+    if (!validateProduct(req.body)) {
+      return res.status(400).json({
+        message: "Enter valid product details."
+      });
+    }
+
+    const {
+      seller_id,
+      name,
+      description = "",
+      category,
+      subcategory = "",
+      price,
+      stock,
+      image_url = ""
+    } = req.body;
+
+    const result = await pool.query(
+      `INSERT INTO products
+       (seller_id, name, description, category, subcategory,
+        price, stock, image_url, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'approved')
+       RETURNING *`,
+      [
+        typeof seller_id === "string" ? seller_id : "admin",
+        name.trim(),
+        description.trim(),
+        category.trim(),
+        subcategory.trim(),
+        Number(price),
+        Number(stock),
+        image_url.trim()
+      ]
+    );
+
+    return res.status(201).json({
+      message: "Product added successfully.",
+      product: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Admin add product error:", error.message);
+    return res.status(500).json({
+      message: "Unable to add product."
+    });
+  }
+});
+
+// ADMIN: UPDATE PRODUCT DETAILS
+app.patch("/api/admin/products/:id", authenticateAdmin, async (req, res) => {
+  try {
+    if (!/^\d+$/.test(req.params.id) || !validateProduct(req.body)) {
+      return res.status(400).json({
+        message: "Invalid product ID or product details."
+      });
+    }
+
+    const {
+      name,
+      description = "",
+      category,
+      subcategory = "",
+      price,
+      stock,
+      image_url = ""
+    } = req.body;
+
+    const result = await pool.query(
+      `UPDATE products
+       SET name = $1,
+           description = $2,
+           category = $3,
+           subcategory = $4,
+           price = $5,
+           stock = $6,
+           image_url = $7,
+           updated_at = NOW()
+       WHERE id = $8
+       RETURNING *`,
+      [
+        name.trim(),
+        description.trim(),
+        category.trim(),
+        subcategory.trim(),
+        Number(price),
+        Number(stock),
+        image_url.trim(),
+        req.params.id
+      ]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Product not found."
+      });
+    }
+
+    return res.json({
+      message: "Product updated successfully.",
+      product: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Admin update product error:", error.message);
+    return res.status(500).json({
+      message: "Unable to update product."
+    });
+  }
+});
+
+// ADMIN: APPROVE OR REJECT PRODUCT
+app.patch("/api/admin/products/:id/status", authenticateAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    if (
+      !/^\d+$/.test(req.params.id) ||
+      !["approved", "rejected", "pending"].includes(status)
+    ) {
+      return res.status(400).json({
+        message: "Invalid product ID or status."
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE products
+       SET status = $1, updated_at = NOW()
+       WHERE id = $2
+       RETURNING *`,
+      [status, req.params.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Product not found."
+      });
+    }
+
+    return res.json({
+      message: `Product status changed to ${status}.`,
+      product: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Admin product status error:", error.message);
+    return res.status(500).json({
+      message: "Unable to update product status."
+    });
+  }
+});
+
+// ADMIN: DELETE PRODUCT
+app.delete("/api/admin/products/:id", authenticateAdmin, async (req, res) => {
+  try {
+    if (!/^\d+$/.test(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid product ID."
+      });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM products WHERE id = $1 RETURNING id`,
+      [req.params.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Product not found."
+      });
+    }
+
+    return res.json({
+      message: "Product deleted successfully."
+    });
+  } catch (error) {
+    console.error("Admin delete product error:", error.message);
+    return res.status(500).json({
+      message: "Unable to delete product."
+    });
+  }
+});
+
