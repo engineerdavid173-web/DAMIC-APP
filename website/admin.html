@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DAMIC APP | Administrator Login</title>
+
   <style>
     * { box-sizing: border-box; }
 
@@ -69,16 +70,34 @@
       color: #c0392b;
       min-height: 22px;
     }
+
+    .forgot-password {
+      text-align: right;
+      margin-top: 15px;
+    }
+
+    .forgot-password a {
+      color: #147a38;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .forgot-password a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
+
 <body>
 
 <div class="login-box">
+
   <h1>DAMIC APP</h1>
   <h2>Administrator Login</h2>
   <p>Authorized administrators only.</p>
 
   <form id="adminForm">
+
     <input
       id="email"
       type="email"
@@ -98,15 +117,25 @@
     <button id="loginButton" type="submit">
       Login to Dashboard
     </button>
+
   </form>
 
-  <p id="message" role="status"></p>
+  <div class="forgot-password">
+    <a href="admin-forgot-password.html">
+      Forgot Password?
+    </a>
+  </div>
+
+  <p id="message" role="status" aria-live="polite"></p>
+
 </div>
 
 <script>
-  const API_URL = "https://damic-app-backend-api.onrender.com";
+  const API_URL =
+    "https://damic-app-backend-api.onrender.com";
 
-  const existingToken = sessionStorage.getItem("damic_admin_token");
+  const existingToken =
+    sessionStorage.getItem("damic_admin_token");
 
   if (existingToken) {
     window.location.replace("admin-dashboard.html");
@@ -123,28 +152,38 @@
     message.textContent = "";
 
     try {
-      const response = await fetch(API_URL + "/api/admin/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email: document.getElementById("email").value.trim(),
-          password: document.getElementById("password").value
-        })
-      });
+      const response = await fetch(
+        API_URL + "/api/admin/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value
+          })
+        }
+      );
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Administrator login failed.");
+        throw new Error(
+          result.message || "Administrator login failed."
+        );
       }
 
       if (!result.token) {
-        throw new Error("The server did not return an administrator token.");
+        throw new Error(
+          "The server did not return an administrator token."
+        );
       }
 
-      sessionStorage.setItem("damic_admin_token", result.token);
+      sessionStorage.setItem(
+        "damic_admin_token",
+        result.token
+      );
 
       document.getElementById("password").value = "";
 
@@ -159,4 +198,4 @@
 </script>
 
 </body>
-  </html>
+</html>
