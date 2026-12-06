@@ -56,6 +56,11 @@
 
     button:disabled { opacity: .6; }
 
+    .forgot-password {
+      text-align: center;
+      margin-top: 15px;
+    }
+
     .switch {
       text-align: center;
       margin-top: 20px;
@@ -125,6 +130,10 @@
 
   </form>
 
+  <div class="forgot-password" id="forgotPassword">
+    <a href="forgot-password.html">Forgot Password?</a>
+  </div>
+
   <div class="switch">
     <span id="switchText">New customer?</span>
     <a href="#" id="switchLink">Create account</a>
@@ -149,6 +158,7 @@
   const fields = document.getElementById("registrationFields");
   const switchText = document.getElementById("switchText");
   const switchLink = document.getElementById("switchLink");
+  const forgotPassword = document.getElementById("forgotPassword");
 
   const nameInput = document.getElementById("full_name");
   const phoneInput = document.getElementById("phone");
@@ -163,6 +173,7 @@
     const registering = mode === "register";
 
     fields.hidden = !registering;
+    forgotPassword.hidden = registering;
 
     nameInput.required = registering;
     phoneInput.required = registering;
@@ -256,25 +267,25 @@
           throw new Error("Invalid login response.");
         }
 
-      localStorage.setItem(
-  "damic_customer_token",
-  result.token
-);
+        localStorage.setItem(
+          "damic_customer_token",
+          result.token
+        );
 
-localStorage.setItem(
-  "damic_customer",
-  JSON.stringify(result.customer)
-);
+        localStorage.setItem(
+          "damic_customer",
+          JSON.stringify(result.customer)
+        );
 
-sessionStorage.setItem(
-  "damic_customer_token",
-  result.token
-);
+        sessionStorage.setItem(
+          "damic_customer_token",
+          result.token
+        );
 
-sessionStorage.setItem(
-  "damic_customer",
-  JSON.stringify(result.customer)
-);
+        sessionStorage.setItem(
+          "damic_customer",
+          JSON.stringify(result.customer)
+        );
 
         message.style.color = "green";
         message.textContent =
@@ -297,8 +308,6 @@ sessionStorage.setItem(
   setMode("login");
 </script>
 
-
 <script src="universal-navigation.js" defer></script>
 </body>
 </html>
-
