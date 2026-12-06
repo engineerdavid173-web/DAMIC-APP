@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP - Seller Orders</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f7f2;
+  color:#222;
+}
+header{
+  background:#147a38;
+  color:white;
+  padding:22px 15px;
+  text-align:center;
+}
+nav{
+  background:#08632e;
+  padding:13px;
+  text-align:center;
+}
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:0 10px;
+}
+.container{
+  max-width:900px;
+  margin:25px auto;
+  padding:0 15px;
+}
+.toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+button{
+  border:0;
+  border-radius:6px;
+  padding:12px 16px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.refresh{background:#147a38;color:white}
+.action{background:#f2a900;color:#222}
+button:disabled{opacity:.6;cursor:not-allowed}
+.message{
+  background:white;
+  padding:16px;
+  border-radius:8px;
+  margin-bottom:15px;
+}
+.order{
+  background:white;
+  border-radius:10px;
+  padding:22px;
+  margin-bottom:18px;
+  box-shadow:0 2px 8px #00000012;
+}
+.order h2{
+  color:#147a38;
+  overflow-wrap:anywhere;
+}
+.order p{line-height:1.6}
+.status{
+  display:inline-block;
+  padding:7px 12px;
+  border-radius:6px;
+  background:#e5f4e9;
+  color:#147a38;
+  font-weight:bold;
+}
+.product{
+  border-top:1px solid #ddd;
+  margin-top:18px;
+  padding-top:16px;
+}
+.total{
+  color:#147a38;
+  font-size:20px;
+  font-weight:bold;
+}
+.empty{
+  background:white;
+  padding:25px;
+  text-align:center;
+  border-radius:8px;
+}
+.error{color:#b00020}
+footer{
+  background:#147a38;
+  color:white;
+  padding:20px;
+  text-align:center;
+  margin-top:35px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>DAMIC APP</h1>
+  <p>Seller Order Management</p>
+</header>
+
+<nav>
+  <a href="home.html">Home</a>
+  <a href="seller-dashboard.html">Seller Dashboard</a>
+  <a href="seller-orders.html">My Orders</a>
+</nav>
+
+<div class="container">
+
+  <div class="toolbar">
+    <h2>Customer Orders</h2>
+    <button class="refresh" id="refreshButton" onclick="loadOrders()">
+      Refresh Orders
+    </button>
+  </div>
+
+  <div id="message" class="message">
+    Loading your orders...
+  </div>
+
+  <div id="orders"></div>
+
+</div>
+
+<footer>
+  <p>© 2026 DAMIC APP</p>
+  <p>Seller Order Management</p>
+</footer>
+
+<script>
+const API = "https://damic-app-backend-api.onrender.com";
+
+function getToken(){
+  return localStorage.getItem("damic_customer_token") ||
+    sessionStorage.getItem("damic_customer_token");
+}
+
+function showMessage(message, error=false){
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.className = error ? "message error" : "message";
+}
+
+function money(value){
+  return "UGX " + Number(value || 0).toLocaleString("en-US");
+}
+
+function makeText(tag, text, className){
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if(className) element.className = className;
+  return element;
+}
+
+function createOrderCard(order){
+  const card = document.createElement("div");
+  card.className = "order";
+
+  card.appendChild(makeText(
+    "h2",
+    "Order " + (order.order_number || order.order_id)
+  ));
+
+  card.appendChild(makeText(
+    "p",
+    "Date: " + new Date(order.created_at).toLocaleString()
+  ));
+
+  card.appendChild(makeText(
+    "p",
+    "Customer: " + (order.full_name || "Not provided")
+  ));
+
+  card.appendChild(makeText(
+    "p",
+    "Phone: " + (order.phone || "Not provided")
+  ));
+
+  card.appendChild(makeText(
+    "p",
+    "Delivery address: " + (order.delivery_address || "Not provided")
+  ));
+
+  card.appendChild(makeText(
+    "p",
+    "Payment status: " + (order.payment_status || "Unknown")
+  ));
+
+  card.appendChild(makeText(
+    "p",
+    "Overall order status: " + (order.order_status || "Unknown"),
+    "status"
+  ));
+
+  const product = document.createElement("div");
+  product.className = "product";
+
+  product.appendChild(makeText(
+    "h3",
+    order.product_name || "Product"
+  ));
+
+  product.appendChild(makeText(
+    "p",
+    "Quantity: " + order.quantity
+  ));
+
+  product.appendChild(makeText(
+    "p",
+    "Unit price: " + money(order.unit_price)
+  ));
+
+  product.appendChild(makeText(
+    "p",
+    "Subtotal: " + money(order.line_total)
+  ));
+
+  product.appendChild(makeText(
+    "p",
+    "Product status: " + (order.item_status || "pending"),
+    "status"
+  ));
+
+  const itemId = order.order_item_id;
+  const currentStatus = String(order.item_status || "pending").toLowerCase();
+
+  if(currentStatus === "pending"){
+    const button = makeText("button", "Mark as Processing", "action");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      updateItemStatus(itemId, "processing", button);
+    });
+    product.appendChild(button);
+  }else if(currentStatus === "processing"){
+    const button = makeText("button", "Mark as Dispatched", "action");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      updateItemStatus(itemId, "dispatched", button);
+    });
+    product.appendChild(button);
+  }else if(currentStatus === "dispatched"){
+    product.appendChild(makeText("p", "This product has been dispatched."));
+  }else{
+    product.appendChild(makeText("p", "No further seller action is available."));
+  }
+
+  card.appendChild(product);
+  return card;
+}
+
+async function loadOrders(){
+  const token = getToken();
+  const container = document.getElementById("orders");
+  const refresh = document.getElementById("refreshButton");
+
+  container.replaceChildren();
+
+  if(!token){
+    showMessage("Please log in to your approved seller account.", true);
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 1500);
+    return;
+  }
+
+  refresh.disabled = true;
+  showMessage("Loading your orders...");
+
+  try{
+    const response = await fetch(API + "/api/seller/orders", {
+      headers:{
+        Authorization:"Bearer " + token
+      }
+    });
+
+    const data = await response.json();
+
+    if(response.status === 401 || response.status === 403){
+      showMessage(
+        data.message || "Your seller access could not be verified. Please log in with your approved seller account.",
+        true
+      );
+      return;
+    }
+
+    if(!response.ok){
+      throw new Error(data.message || "Could not load seller orders.");
+    }
+
+    const orders = Array.isArray(data.orders) ? data.orders : [];
+
+    if(orders.length === 0){
+      showMessage("No customer orders have been placed for your products yet.");
+      return;
+    }
+
+    showMessage("Your orders have been loaded.");
+
+    orders.forEach(order => {
+      container.appendChild(createOrderCard(order));
+    });
+
+  }catch(error){
+    showMessage(error.message || "Could not connect to the server.", true);
+  }finally{
+    refresh.disabled = false;
+  }
+}
+
+async function updateItemStatus(itemId, status, button){
+  const token = getToken();
+
+  if(!token){
+    showMessage("Please log in again.", true);
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  try{
+    const response = await fetch(
+      API + "/api/seller/orders/items/" +
+      encodeURIComponent(itemId) + "/status",
+      {
+        method:"PATCH",
+        headers:{
+          "Content-Type":"application/json",
+          Authorization:"Bearer " + token
+        },
+        body:JSON.stringify({status:status})
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.message || "Could not update order status.");
+    }
+
+    showMessage(data.message || "Order status updated successfully.");
+    await loadOrders();
+
+  }catch(error){
+    showMessage(error.message || "Status update failed.", true);
+    button.disabled = false;
+    button.textContent =
+      status === "processing" ? "Mark as Processing" : "Mark as Dispatched";
+  }
+}
+
+loadOrders();
+</script>
+
+<script src="universal-navigation.js" defer></script>
+
+</body>
+</html>
