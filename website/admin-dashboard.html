@@ -2,110 +2,117 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAMIC APP | Administrator Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMIC APP | Administrator Dashboard</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f4f8;
-      color: #202536;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f4f8;
+  color: #202536;
+}
 
-    header {
-      background: #102b50;
-      color: white;
-      padding: 22px;
-      text-align: center;
-    }
+header {
+  background: #102b50;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
 
-    .container {
-      max-width: 900px;
-      margin: 30px auto;
-      padding: 22px;
-    }
+.container {
+  max-width: 1000px;
+  margin: 25px auto;
+  padding: 15px;
+}
 
-    .panel, .application {
-      background: white;
-      padding: 22px;
-      margin-bottom: 20px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #0002;
-    }
+.panel, .application {
+  background: white;
+  padding: 20px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0002;
+}
 
-    h2 { text-align: center; }
+h2 { text-align: center; }
 
-    input, textarea {
-      width: 100%;
-      padding: 13px;
-      margin: 10px 0;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-family: Arial, sans-serif;
-    }
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+}
 
-    textarea { min-height: 100px; }
+textarea { min-height: 100px; }
 
-    button {
-      padding: 12px 16px;
-      background: #f2a900;
-      border: 0;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-      margin: 5px;
-    }
+button {
+  padding: 12px 16px;
+  background: #f2a900;
+  border: 0;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-    .reject {
-      background: #d9534f;
-      color: white;
-    }
+.reject {
+  background: #d9534f;
+  color: white;
+}
 
-    .logout { background: #ddd; }
+.logout { background: #ddd; }
 
-    .photo-button {
-      background: #16803c;
-      color: white;
-    }
+.photo-button {
+  background: #16803c;
+  color: white;
+}
 
-    .status {
-      font-weight: bold;
-      text-transform: capitalize;
-    }
+.status {
+  font-weight: bold;
+  text-transform: capitalize;
+}
 
-    .pending { color: #b77900; }
-    .approved, .active { color: #16803c; }
-    .rejected { color: #c0392b; }
+.pending { color: #b77900; }
+.approved, .active { color: #16803c; }
+.rejected { color: #c0392b; }
 
-    .details {
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
+.details {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
 
-    .product-photo {
-      width: 150px;
-      max-height: 150px;
-      object-fit: contain;
-      display: block;
-      margin: 10px 0;
-    }
+.product-photo {
+  width: 150px;
+  max-height: 150px;
+  object-fit: contain;
+  display: block;
+  margin: 10px 0;
+}
 
-    #message, #addProductMessage {
-      text-align: center;
-      color: #1675ad;
-    }
+.category-heading {
+  color: #147a38;
+  border-bottom: 2px solid #147a38;
+  padding-bottom: 10px;
+}
 
-    .hidden { display: none; }
-  </style>
+#message, #addProductMessage {
+  text-align: center;
+  color: #1675ad;
+}
+
+.hidden { display: none; }
+</style>
 </head>
 
 <body>
@@ -120,11 +127,11 @@
   <section id="dashboard">
 
     <div class="panel">
-      <h2>Seller Applications</h2>
-      <p id="summary">Loading applications...</p>
+      <h2>Administrator Control Panel</h2>
+      <p>Manage all DAMIC APP categories, sellers and products using one administrator account.</p>
 
       <button id="refreshButton" type="button">
-        Refresh Applications
+        Refresh Seller Applications
       </button>
 
       <button id="logoutButton" class="logout" type="button">
@@ -134,36 +141,53 @@
 
     <p id="message" role="status"></p>
 
+    <div class="panel">
+      <h2>Seller Applications</h2>
+      <p id="summary">Loading applications...</p>
+    </div>
+
     <div id="applications"></div>
 
     <div class="panel">
       <h2>Add New Product</h2>
-      <p>Products added by the administrator are published immediately.</p>
+      <p>Choose any category. Administrator-added products are published immediately.</p>
 
       <form id="adminProductForm">
 
+        <label for="newProductName"><strong>Product name</strong></label>
         <input id="newProductName"
           type="text"
           placeholder="Product name"
           maxlength="200"
           required>
 
+        <label for="newProductDescription"><strong>Description</strong></label>
         <textarea id="newProductDescription"
           placeholder="Product description"
           maxlength="5000"
           required></textarea>
 
-        <input id="newProductCategory"
-          type="text"
-          placeholder="Category"
-          maxlength="100"
-          required>
+        <label for="newProductCategory"><strong>Product category</strong></label>
+        <select id="newProductCategory" required>
+          <option value="">Select Product Category</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Fashion">Fashion</option>
+          <option value="Groceries">Groceries</option>
+          <option value="Home & Living">Home & Living</option>
+          <option value="Beauty">Beauty</option>
+          <option value="Sports">Sports</option>
+          <option value="Land">Land</option>
+          <option value="Cars & Vehicles">Cars & Vehicles</option>
+          <option value="Houses">Houses</option>
+        </select>
 
+        <label for="newProductSubcategory"><strong>Subcategory</strong></label>
         <input id="newProductSubcategory"
           type="text"
-          placeholder="Subcategory (optional)"
+          placeholder="Example: Phones, Shoes, Sofas"
           maxlength="100">
 
+        <label for="newProductPrice"><strong>Price (UGX)</strong></label>
         <input id="newProductPrice"
           type="number"
           placeholder="Product price"
@@ -171,6 +195,7 @@
           step="0.01"
           required>
 
+        <label for="newProductStock"><strong>Available stock</strong></label>
         <input id="newProductStock"
           type="number"
           placeholder="Available stock"
@@ -178,10 +203,7 @@
           step="1"
           required>
 
-        <label for="newProductPhoto">
-          <strong>Product photo</strong>
-        </label>
-
+        <label for="newProductPhoto"><strong>Product photo</strong></label>
         <input id="newProductPhoto"
           type="file"
           accept="image/jpeg,image/png,image/webp">
@@ -196,11 +218,11 @@
     </div>
 
     <div class="panel">
-      <h2>Product Approvals</h2>
+      <h2>All Product Categories</h2>
       <p id="productSummary">Loading products...</p>
 
       <button id="refreshProductsButton" type="button">
-        Refresh Products
+        Refresh All Products
       </button>
     </div>
 
@@ -215,7 +237,18 @@
 const API_URL = "https://damic-app-backend-api.onrender.com";
 const adminToken = sessionStorage.getItem("damic_admin_token");
 
-const dashboard = document.getElementById("dashboard");
+const categories = [
+  "Electronics",
+  "Fashion",
+  "Groceries",
+  "Home & Living",
+  "Beauty",
+  "Sports",
+  "Land",
+  "Cars & Vehicles",
+  "Houses"
+];
+
 const message = document.getElementById("message");
 const applications = document.getElementById("applications");
 const summary = document.getElementById("summary");
@@ -227,7 +260,7 @@ function logout() {
   window.location.replace("admin.html");
 }
 
-// Require administrator login before loading dashboard data.
+// Check administrator login.
 if (!adminToken) {
   window.location.replace("admin.html");
 } else {
@@ -304,7 +337,6 @@ async function loadApplications() {
       fields.forEach(([label, value]) => {
         const line = document.createElement("p");
         const strong = document.createElement("strong");
-
         strong.textContent = label + ": ";
         line.append(strong, document.createTextNode(value || ""));
         details.appendChild(line);
@@ -347,9 +379,7 @@ async function loadApplications() {
             }
 
             if (!response.ok) {
-              throw new Error(
-                result.message || "Could not generate code."
-              );
+              throw new Error(result.message || "Could not generate code.");
             }
 
             alert(
@@ -438,7 +468,7 @@ async function updateSellerStatus(id, status, approveButton, rejectButton) {
   }
 }
 
-// ---------------- PRODUCT LIST AND APPROVALS ----------------
+// ---------------- ALL NINE PRODUCT CATEGORIES ----------------
 
 async function loadProducts() {
   products.replaceChildren();
@@ -474,12 +504,39 @@ async function loadProducts() {
       " | Approved: " + approved +
       " | Rejected: " + rejected;
 
-    if (list.length === 0) {
-      products.textContent = "No products found.";
-      return;
-    }
+    // Create all nine sections, including empty categories.
+    const groups = new Map();
+
+    categories.forEach(category => {
+      const section = document.createElement("div");
+      section.className = "panel";
+
+      const heading = document.createElement("h2");
+      heading.className = "category-heading";
+      heading.textContent = category;
+
+      const categoryProducts = document.createElement("div");
+
+      section.append(heading, categoryProducts);
+      products.appendChild(section);
+
+      groups.set(category.toLowerCase(), categoryProducts);
+    });
+
+    const otherSection = document.createElement("div");
+    otherSection.className = "panel";
+
+    const otherHeading = document.createElement("h2");
+    otherHeading.textContent = "Other / Uncategorized";
+
+    const otherProducts = document.createElement("div");
+
+    otherSection.append(otherHeading, otherProducts);
 
     list.forEach(product => {
+      const categoryKey = String(product.category || "").trim().toLowerCase();
+      const target = groups.get(categoryKey) || otherProducts;
+
       const card = document.createElement("div");
       card.className = "application";
 
@@ -511,7 +568,6 @@ async function loadProducts() {
 
       fileInput.addEventListener("change", () => {
         const file = fileInput.files[0];
-
         uploadButton.disabled = !file;
 
         if (!file) return;
@@ -546,12 +602,11 @@ async function loadProducts() {
         ["Description", product.description],
         ["Category", product.category],
         ["Subcategory", product.subcategory],
-        ["Price", product.price],
+        ["Price (UGX)", product.price],
         ["Stock", product.stock]
       ].forEach(([label, value]) => {
         const line = document.createElement("p");
         const strong = document.createElement("strong");
-
         strong.textContent = label + ": ";
         line.append(strong, document.createTextNode(String(value ?? "")));
         details.appendChild(line);
@@ -656,8 +711,12 @@ async function loadProducts() {
         card.append(approve, reject);
       }
 
-      products.appendChild(card);
+      target.appendChild(card);
     });
+
+    if (otherProducts.childElementCount > 0) {
+      products.appendChild(otherSection);
+    }
 
   } catch (error) {
     productSummary.textContent = error.message;
@@ -734,7 +793,7 @@ async function uploadProductPhoto(productId, fileInput, button) {
   }
 }
 
-// ---------------- PRODUCT APPROVE / REJECT ----------------
+// ---------------- APPROVE OR REJECT PRODUCTS ----------------
 
 async function updateProductStatus(id, status, approveButton, rejectButton) {
   if (!confirm("Are you sure you want to " + status + " this product?")) {
@@ -782,116 +841,121 @@ async function updateProductStatus(id, status, approveButton, rejectButton) {
 // ---------------- ADD ADMIN PRODUCT ----------------
 
 document.getElementById("adminProductForm")
-  .addEventListener("submit", async (event) => {
-    event.preventDefault();
+.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-    const button = document.getElementById("addProductButton");
-    const status = document.getElementById("addProductMessage");
-    const photo = document.getElementById("newProductPhoto").files[0];
+  const button = document.getElementById("addProductButton");
+  const status = document.getElementById("addProductMessage");
+  const photo = document.getElementById("newProductPhoto").files[0];
 
-    const name = document.getElementById("newProductName").value.trim();
-    const description = document.getElementById("newProductDescription").value.trim();
-    const category = document.getElementById("newProductCategory").value.trim();
-    const subcategory = document.getElementById("newProductSubcategory").value.trim();
-    const price = document.getElementById("newProductPrice").value;
-    const stock = document.getElementById("newProductStock").value;
+  const name = document.getElementById("newProductName").value.trim();
+  const description = document.getElementById("newProductDescription").value.trim();
+  const category = document.getElementById("newProductCategory").value;
+  const subcategory = document.getElementById("newProductSubcategory").value.trim();
+  const price = document.getElementById("newProductPrice").value;
+  const stock = document.getElementById("newProductStock").value;
+
+  if (!categories.includes(category)) {
+    status.textContent = "Please select a valid category.";
+    return;
+  }
+
+  if (photo) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+      status.textContent = "Choose a JPG, PNG or WebP photo.";
+      return;
+    }
+
+    if (photo.size > 5 * 1024 * 1024) {
+      status.textContent = "Photo must not exceed 5MB.";
+      return;
+    }
+  }
+
+  button.disabled = true;
+  status.textContent = "Adding product...";
+
+  try {
+    let image_url = null;
 
     if (photo) {
-      if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
-        status.textContent = "Choose a JPG, PNG or WebP photo.";
-        return;
-      }
+      status.textContent = "Uploading product photo...";
 
-      if (photo.size > 5 * 1024 * 1024) {
-        status.textContent = "Photo must not exceed 5MB.";
-        return;
-      }
-    }
+      const formData = new FormData();
+      formData.append("file", photo);
+      formData.append("upload_preset", "damicapp_images_2026");
 
-    button.disabled = true;
-    status.textContent = "Adding product...";
-
-    try {
-      let image_url = null;
-
-      if (photo) {
-        status.textContent = "Uploading product photo...";
-
-        const formData = new FormData();
-        formData.append("file", photo);
-        formData.append("upload_preset", "damicapp_images_2026");
-
-        const uploadResponse = await fetch(
-          "https://api.cloudinary.com/v1_1/scinzts6/image/upload",
-          {
-            method: "POST",
-            body: formData
-          }
-        );
-
-        const uploadResult = await uploadResponse.json();
-
-        if (!uploadResponse.ok || !uploadResult.secure_url) {
-          throw new Error(
-            uploadResult.error?.message || "Photo upload failed."
-          );
+      const uploadResponse = await fetch(
+        "https://api.cloudinary.com/v1_1/scinzts6/image/upload",
+        {
+          method: "POST",
+          body: formData
         }
+      );
 
-        image_url = uploadResult.secure_url;
+      const uploadResult = await uploadResponse.json();
+
+      if (!uploadResponse.ok || !uploadResult.secure_url) {
+        throw new Error(
+          uploadResult.error?.message || "Photo upload failed."
+        );
       }
 
-      status.textContent = "Publishing product...";
-
-      const response = await fetch(API_URL + "/api/admin/products", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + adminToken
-        },
-        body: JSON.stringify({
-          name,
-          description,
-          category,
-          subcategory,
-          price,
-          stock,
-          image_url
-        })
-      });
-
-      const result = await response.json();
-
-      if (response.status === 401) {
-        logout();
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(result.message || "Could not add product.");
-      }
-
-      status.textContent = "Product added and published successfully!";
-      document.getElementById("adminProductForm").reset();
-
-      await loadProducts();
-
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      button.disabled = false;
+      image_url = uploadResult.secure_url;
     }
-  });
+
+    status.textContent = "Publishing product...";
+
+    const response = await fetch(API_URL + "/api/admin/products", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + adminToken
+      },
+      body: JSON.stringify({
+        name,
+        description,
+        category,
+        subcategory,
+        price,
+        stock,
+        image_url
+      })
+    });
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      logout();
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not add product.");
+    }
+
+    status.textContent = "Product added and published successfully!";
+    document.getElementById("adminProductForm").reset();
+
+    await loadProducts();
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // ---------------- DASHBOARD BUTTONS ----------------
 
 document.getElementById("refreshButton")
-  .addEventListener("click", loadApplications);
+.addEventListener("click", loadApplications);
 
 document.getElementById("refreshProductsButton")
-  .addEventListener("click", loadProducts);
+.addEventListener("click", loadProducts);
 
 document.getElementById("logoutButton")
-  .addEventListener("click", logout);
+.addEventListener("click", logout);
 
 </script>
 
